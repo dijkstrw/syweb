@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# $Id: install_rrdtool.sh,v 1.2 2003/06/19 06:20:59 dijkstra Exp $
+# $Id: install_rrdtool.sh,v 1.1 2004/02/13 16:30:30 dijkstra Exp $
 #
 # Script to install rrdtool inside apache chroot
 

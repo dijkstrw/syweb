@@ -1,0 +1,26 @@
+@comment $OpenBSD: $
+htdocs/syweb/class_cache.inc
+htdocs/syweb/class_graph.inc
+htdocs/syweb/class_layout.inc
+htdocs/syweb/class_lexer.inc
+htdocs/syweb/class_rrdtool.inc
+htdocs/syweb/class_session.inc
+htdocs/syweb/class_text.inc
+htdocs/syweb/class_vars.inc
+htdocs/syweb/configtest.php
+htdocs/syweb/graph.php
+htdocs/syweb/graph_defaults.inc
+htdocs/syweb/index.php
+htdocs/syweb/setup.inc
+htdocs/syweb/spacer.png
+htdocs/syweb/symon.css
+htdocs/syweb/symon.png
+htdocs/syweb/tools.inc
+symon/install_rrdtool.sh
+symon/hifn_test.layout
+symon/pf.layout
+symon/total_firewall.layout
+@dirrm htdocs/syweb
+@dirrm htdocs/symon/cache
+@exec mkdir -p %D/symon/cache
+@exec mkdir -p %D/symon/rrds
