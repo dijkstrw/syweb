@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_layout.inc,v 1.12 2004/02/26 22:47:31 dijkstra Exp $ */
+/* $Id: class_layout.inc,v 1.13 2005/01/16 15:36:26 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -99,16 +99,21 @@ class Layout {
 		$this->_add_group($groupvars);
 		/* get all graphs */
 		$graph_dir = dir($symon["host_tree"].'/'.$machine);
+		$files = array();
 		while ($item = $graph_dir->read()) {
 		    if ($item != '.' &&
 			$item != '..' &&
 			preg_match("/.rrd$/", $item)) {
-			$v = new Vars();
-			$v->set('rrdfile', $symon["host_tree"].'/'.$machine.'/'.$item);
-			$g = new Graph($groupvars);
-			$g->set_graph_vars($v);
-			$this->_add_item($machine, $g);
+			$files[] = $item;
 		    }
+		}
+		asort($files);
+		foreach ($files as $key => $item) {
+		    $v = new Vars();
+		    $v->set('rrdfile', $symon["host_tree"].'/'.$machine.'/'.$item);
+		    $g = new Graph($groupvars);
+		    $g->set_graph_vars($v);
+		    $this->_add_item($machine, $g);
 		}
 	    }
 	}
@@ -218,8 +223,7 @@ class Layout {
 	    foreach($this->groups as $group => $items) {
 		print '
 <div class="group">
-<div class="header">
-<a class="header" name="'. $group . '">'. $group. '</a>
+<h3 class="header"><a name="'. $group . '">'. $group. '</a></h3>
 </div>
 ';
 		reset($items);
@@ -227,7 +231,6 @@ class Layout {
 		    $item->render();
 		}
 		print '
-</div>
 <div class="item-footer"></div>
 ';
 	    }

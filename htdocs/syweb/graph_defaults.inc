@@ -1,5 +1,5 @@
 <?php
-/* $Id: graph_defaults.inc,v 1.8 2004/02/26 22:47:31 dijkstra Exp $ */
+/* $Id: graph_defaults.inc,v 1.9 2005/01/16 15:36:26 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -480,11 +480,7 @@ GPRINT:value:MAX:%3.2lf %s
 GPRINT:value:LAST:%3.2lf %s\n
 ';
 	    default:
-		return'
--t %title%
--w %width%
--h %heigth%
-COMMENT: no default for %rrdwhat% (%rrdfile%)';
+		return "";
     }
 }
 ?>

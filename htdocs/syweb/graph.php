@@ -1,5 +1,5 @@
-<?
-/* $Id: graph.php,v 1.8 2004/02/13 16:51:36 dijkstra Exp $*/
+<?php
+/* $Id: graph.php,v 1.9 2005/01/16 15:36:26 dijkstra Exp $*/
 
 /*
  * Copyright (c) 2003 Willem Dijkstra

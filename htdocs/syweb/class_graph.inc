@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.15 2004/03/28 18:02:08 dijkstra Exp $ */
+/* $Id: class_graph.inc,v 1.16 2005/01/16 15:36:26 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -61,6 +61,7 @@ class Graph {
 
     function _makevars() {
 	global $session;
+	global $symon;
 
 	$this->definition = '';
 	unset($this->url);
@@ -100,11 +101,16 @@ class Graph {
 
 	if (!$this->vars->defp('template')) {
 	    if (!$this->vars->defp('rrdtype')) {
-		$this->_display();
-		runtime_error('graph: trying to load default template, but rrdtype is not set');
+		if (isset($symon['graph_debug'])) {
+		    $this->_display();
+		    warning('graph: trying to load default template, but rrdtype is not set');
+		}
+	    } else {
+		$template = get_default_template($this->vars->get('rrdtype'));
+		if ($template != "") {
+		    $this->template = preg_split("/\n/", $template);
+		}
 	    }
-	    $template = get_default_template($this->vars->get('rrdtype'));
-	    $this->template = preg_split("/\n/", $template);
 	} else {
 	    $this->template = preg_split("/\n/", $this->vars->get('template'));
 	}
@@ -117,11 +123,11 @@ class Graph {
 
     function render() {
 	$this->_save();
-			print '
-<div class="graph">
-<img src="graph.php?'. $this->_url() . '">
-</div>
+	if (isset($this->template)) {
+	    print '
+<img src="graph.php?'. $this->_url() . '" class="graph">
 ';
+	}
     }
 
     function _url() {
@@ -150,8 +156,10 @@ class Graph {
 
 	if (isset($symon['graph_debug'])) {
 	    print "<pre>\xa preprocessed template = ";
-	    foreach ($this->definition as $line) {
-		print "\xa    '$line'";
+	    if (isset($this->definition) && $this->definition != "") {
+		foreach ($this->definition as $line) {
+		    print "\xa    '$line'";
+		}
 	    }
 	    print "</pre>";
 	}
@@ -160,18 +168,22 @@ class Graph {
 
 	if (isset($symon['graph_debug'])) {
 	    print "<pre>\xa constrained template = ";
-	    foreach ($this->definition as $line) {
-		print "\xa    '$line'";
+	    if (isset($this->definition) && $this->definition != "") {
+		foreach ($this->definition as $line) {
+		    print "\xa    '$line'";
+		}
 	    }
 	    print "</pre>";
 	}
 
-	$seed = $this->vars->tostring();
-	$graph_command = implode("\n", $this->definition);
-	$this->url = $cache->insert($graph_command, '.txt', $seed);
+	if ($this->definition != "") {
+	    $seed = $this->vars->tostring();
+	    $graph_command = implode("\n", $this->definition);
+	    $this->url = $cache->insert($graph_command, '.txt', $seed);
 
-	if (isset($symon['graph_debug'])) {
-	    print "<pre>\xa url = ". $this->url. "</pre>";
+	    if (isset($symon['graph_debug'])) {
+		print "<pre>\xa url = ". $this->url. "</pre>";
+	    }
 	}
     }
 

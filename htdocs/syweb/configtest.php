@@ -1,11 +1,17 @@
 <?php
-/* $Id: configtest.php,v 1.8 2004/02/13 16:51:36 dijkstra Exp $ */
+/* $Id: configtest.php,v 1.9 2005/01/16 15:36:26 dijkstra Exp $ */
 
 require_once("setup.inc");
 
+/* force full error reporting */
 ini_set("display_errors", 1);
 ini_set("log_errors", 1);
 ini_set("error_reporting" , E_ALL);
+
+$symon['rrdtool_debug']=1;
+$symon['layout_debug']=1;
+$symon['graph_debug']=1;
+
 
 /* Test PHP configuration */
 print '<pre>Printing apache configuration: ';

@@ -1,5 +1,5 @@
 <?php
-/* $Id: tools.inc,v 1.6 2004/02/13 16:51:36 dijkstra Exp $ */
+/* $Id: tools.inc,v 1.7 2005/01/16 15:36:26 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -105,12 +105,20 @@ function load($filename) {
 }
 
 function config_error($item, $problem) {
-    print("\xa\xa".'<b>check setup.inc: $symbol["'.$item.'"] '. $problem);
+    global $symon;
+    print("\xa\xa".'<b>check setup.inc: $symon["'.$item.'"]="'.
+	$symon[$item].'" '.$problem);
     exit(1);
 }
 
 function runtime_error($problem) {
     print("\xa\xa<b>".$problem.'</b>');
+    error_log($problem);
     exit(1);
+}
+
+function warning($problem) {
+    print("\xa\xa<b>".$problem.'</b>');
+    error_log($problem);
 }
 ?>

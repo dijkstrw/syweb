@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_session.inc,v 1.10 2004/02/13 16:51:36 dijkstra Exp $ */
+/* $Id: class_session.inc,v 1.11 2005/01/16 15:36:26 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -91,7 +91,7 @@ class Session {
 
     function printoptions($name, $options) {
 	foreach($options as $k => $v) {
-	    print '<option ';
+	    print '    <option ';
 	    if ($this->vars->defp($name) &&
 		$this->vars->get($name) == $k) {
 		print 'selected ';

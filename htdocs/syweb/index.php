@@ -1,5 +1,5 @@
 <?php
-/* $Id: index.php,v 1.8 2004/02/13 16:51:36 dijkstra Exp $ */
+/* $Id: index.php,v 1.9 2005/01/16 15:36:26 dijkstra Exp $ */
 
 require_once("class_session.inc");
 require_once("class_layout.inc");
@@ -57,7 +57,7 @@ $hidden = '';
 	 <form action="index.php" method="post">
 	  <input type="hidden" name="action" value="view">
 	  <table>
-<?
+<?php
 if (isset($symon['layout_dir'])) {
 ?>
 	   <tr>
@@ -70,14 +70,14 @@ $session->printoptions('layout', $symon['defaults']['layout']['namedvalues']);
 	     </select>
 	    </td>
 	   </tr>
-<?
+<?php
 } // endif layout_dir
 ?>
 	   <tr>
 	    <td>Timespan</td>
 	    <td>
 	     <select size="1" name="timespan">
-<?
+<?php
 $values = array();
 foreach ($symon['defaults']['timespan']['namedvalues'] as $key => $value) {
     $values[$key] = $key;
@@ -87,7 +87,7 @@ $session->printoptions('timespan', $values);
 	     </select>
 	    </td>
 	   </tr>
-<?
+<?php
 if ($session->get('timespan') == 'custom') {
     print '<tr><td>Start</td>
 	    <td><input type="text" name="start" value="'. $session->get("start") . '"></td>
@@ -104,7 +104,7 @@ if ($session->get('timespan') == 'custom') {
 	    <td>Size</td>
 	    <td>
 	     <select size="1" name="size">
-<?
+<?php
 $values = array();
 foreach ($symon['defaults']['size']['namedvalues'] as $key => $value) {
     $values[$key] = $key;
@@ -114,7 +114,7 @@ $session->printoptions('size', $values);
 	     </select>
 	    </td>
 	   </tr>
-<?
+<?php
 if ($session->get('size') == 'custom') {
     print '<tr>
 	    <td>Width</td>
@@ -130,7 +130,7 @@ if ($session->get('size') == 'custom') {
 }
 ?>
 	  </table>
-	  <? print $hidden ?>
+	  <?php print $hidden ?>
 	  <input type="submit" value="redraw">
 	  </form>
 	</div>
@@ -140,7 +140,7 @@ if ($session->get('size') == 'custom') {
      <!-- main window -->
       <td width="1" bgcolor="#555599"><img src="spacer.png" width="1" height="1"></td>
       <td bgcolor="#FFFFFF" valign="top">
-<?
+<?php
 	 $layout = $session->get("layout");
 	 if ($layout == 'default') {
 	     $layout = '';
@@ -149,15 +149,15 @@ if ($session->get('size') == 'custom') {
 ?>
        <div align="center" class="blue">
 	<table align="center" bgcolor="#6699CC" border="0" cellpadding="0" cellspacing="0">
-	 <tr>
-<?
+	 <tr><td>
+<?php
 	 // get machines
 	 $gts = $l->getgrouptitles();
 	 foreach($gts as $gt) {
-	     print '<td><a class="blue" href="index.php#' . $gt .'">'. $gt . '</a>&nbsp;&nbsp;&nbsp;</td>';
+	     print '<a class="blue" href="index.php#' . $gt .'">'. $gt . '</a>';
 	 }
 ?>
-	 </tr>
+	 </td></tr>
 	</table>
        </div>
 
@@ -166,7 +166,7 @@ if ($session->get('size') == 'custom') {
 <?php
 	 $l->render($session);
 ?>
-       <div class="copyright">Copyright &copy; 2003 Willem Dijkstra</div>
+       <div class="copyright">Copyright &copy; 2003-2005 Willem Dijkstra</div>
       </div> <!-- end items div -->
       </td> <!-- end main window -->
 
