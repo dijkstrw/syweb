@@ -1,5 +1,5 @@
 <?php
-/* $Id: setup.inc,v 1.1 2003/03/07 10:56:44 dijkstra Exp $
+/* $Id: setup.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
  * 
  * Configuration directives
  */
@@ -48,7 +48,7 @@ $symon['host_tree']='/symon/rrds';
 /* 
  * layout_dir      : location of layout files
  */
-$symon['layout_dir']='/symon/layout/';
+$symon['layout_dir']='/symon/layout';
 
 /*
  * group_add       : allow addition of groups

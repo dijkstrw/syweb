@@ -1,5 +1,5 @@
 <?php
-/* $Id: index.php,v 1.1 2003/03/07 10:56:44 dijkstra Exp $
+/* $Id: index.php,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
  *
  * Generate the main screen
  *
@@ -16,7 +16,6 @@
 require_once("class_session.inc");
 require_once("class_layout.inc");
 
-$session = new Session();
 $session->getform('start');
 $session->getform('end');
 $session->getform('width');

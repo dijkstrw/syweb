@@ -1,5 +1,5 @@
 <?
-/* $Id: graph.php,v 1.1 2003/03/07 10:56:44 dijkstra Exp $
+/* $Id: graph.php,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
  *
  * Construct a graph from a posted set of parameters
  *
@@ -23,12 +23,10 @@ function output_picture($filename) {
 if ($_REQUEST) {
     list($k) = array_keys($_REQUEST);
     if (preg_match("/^([0-9a-z]+)(.*)$/", $k, $match)) {
-	$s = new Session();
 	/* check if the image is available */
-	$c = $s->getcache();
-	$c->add($match[1].'.txt');
+	$cache->add($match[1].'.txt');
 	$picture = $match[1].'.png';
-	$recipe  = $c->getfile($match[1].'.txt');
+	$recipe  = $cache->getfile($match[1].'.txt');
 	if (is_readable($picture)) {
 	    output_picture($picture);
 	}
@@ -36,9 +34,10 @@ if ($_REQUEST) {
 	$v = new Vars(); $t = new Vars();
 	$v->set('recipe', $recipe);
 	$v->set('cachename', $picture);
-	$g = new Graph($s, $v, $t);
-//	$g->render();
-	$picture = $c->getfile($picture);
+	$g = new Graph($v, $t);
+	$g->render();
+	sleep(1);
+	$picture = $cache->getfile($picture);
 	output_picture($picture);
     }
 }

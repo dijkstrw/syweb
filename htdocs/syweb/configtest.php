@@ -1,6 +1,6 @@
 <?php
 /* 
- * $Id: configtest.php,v 1.1 2003/03/07 10:56:44 dijkstra Exp $
+ * $Id: configtest.php,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
  *
  * Test the current configuration for problems
  */
@@ -31,6 +31,17 @@ if (isset($HTTP_SERVER_VARS["DOCUMENT_ROOT"])) {
 	} 
 }
 print "\xa"."done</pre>";
+/* Test session */
+print "<pre>Testing session: ";
+require_once("class_session.inc");
+$session->getform('start');
+$session->getform('end');
+$session->getform('width');
+$session->getform('heigth');
+$session->getform('layout');
+$session->getform('timespan');
+$session->getform('size');
+print "\xa"."done</pre>";
 /* Test rrdtool  */
 print "<pre>Testing rrdtool: ";
 require_once("class_rrdtool.inc");
@@ -39,8 +50,7 @@ print "\xa"."done</pre>";
 /* Test cache */
 print "<pre>Testing cache: ";
 require_once("class_cache.inc");
-$c = new Cache("keepstale");
-$cache = $c->_display();
+$cache->_display();
 print "\xa"."done</pre>";
 /* Test layout */
 print "<pre>Testing layout: ";

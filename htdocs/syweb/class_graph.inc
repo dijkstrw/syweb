@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.1 2003/03/07 10:56:44 dijkstra Exp $
+/* $Id: class_graph.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
  * 
  * Graph class
  * - manage inputs from user, standard graph definitions and constraints
@@ -7,18 +7,20 @@
  * 
  */
 require_once('class_session.inc');
+require_once('class_cache.inc');
 require_once('setup.inc');
 require_once('class_vars.inc');
+
 class Graph {
     var $template;
     var $vars;
     var $layout_vars;
     var $graph_vars;
-    var $session;
     var $definition;
 
-    function Graph(&$session, &$layout_vars, &$graph_vars) {
-	
+    function Graph(&$layout_vars, &$graph_vars) {
+	global $session;
+
 	$this->definition = '';
 
 	/* create local state by combining group and local graph args */
@@ -26,9 +28,8 @@ class Graph {
 	$this->vars = new Vars();
 	$this->layout_vars = $layout_vars;
 	$this->graph_vars = $graph_vars;
-	$this->session = $session;
 	$temp_vars->merge($layout_vars, $graph_vars);
-	$this->vars->merge($temp_vars, $this->session->getvars());
+	$this->vars->merge($temp_vars, $session->getvars());
 
 	/* load graph defaults if 'file' and 'graphdefault' are set */
 	if ($this->vars->defp('rrdfile') && $this->vars->defp('graphdefault')) {
@@ -71,11 +72,15 @@ class Graph {
     }
 
     function url() {
+	global $cache;
+
 	/* $this->save needs to be called first! */
-	print '<img src="graph.php?'.$this->session->cache->getlink($this->vars->get('cache_img')).'">';	
+	print '<img src="graph.php?'.$cache->getlink($this->vars->get('cache_img')).'">';	
     }
     
     function save() {
+	global $cache;
+
 	/* cache_code is where the graph recipe is to be stored */
 	if (!$this->vars->defp('cache_code')) {
 	    runtime_error("have no cache_code for graph!");
@@ -84,9 +89,9 @@ class Graph {
 	$this->preprocess();
 	$this->constrain();
 	/* write out */
-	$this->session->cache->insert($this->vars->get('cache_img'), $this->vars->tostring());
-	$this->session->cache->insert($this->vars->get('cache_code'), $this->vars->tostring());
-	save($this->session->cache->getfile($this->vars->get('cache_code')), $this->definition);
+	$cache->insert($this->vars->get('cache_img'), $this->vars->tostring());
+	$cache->insert($this->vars->get('cache_code'), $this->vars->tostring());
+	save($cache->getfile($this->vars->get('cache_code')), $this->definition);
     }
 
     function load($filename) {
@@ -95,8 +100,8 @@ class Graph {
     }
 
     function render() {
-	global $symon;
-	$cache = $this->session->getcache();
+	global $symon, $cache;
+
 	require_once("class_rrdtool.inc");
 	$rt = new RRDTool();
 	if (!$this->vars->defp('cachename')) {
@@ -112,14 +117,7 @@ class Graph {
 	    $rt->graph($t, $this->definition);
 	}
     }
-//	if ($symon["graph_edit"] == TRUE) {
-//	    print '
-    //           <a href="edit.php?"><img src="'.$cache->getlink($this->vars->get('cachename')).'"></a>';
-//	} else {
-//	    print '
-    //       <img src="'.$cache->getlink($this->vars->get('cachename')).'"> ';
-//	}
-//    }
+
     /* fill template with variables */
     function preprocess() {
 	$definition = '';

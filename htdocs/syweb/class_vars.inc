@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_vars.inc,v 1.1 2003/03/07 10:56:44 dijkstra Exp $
+/* $Id: class_vars.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
  * 
  * Vars class
  * - provide a repository of user variables
@@ -9,18 +9,19 @@
 require_once("error.inc");
 require_once("tools.inc");
 
+
+$chr2html = array(
+    "\xa" => '&#10;',
+    '|' => '&#124;', 
+    '=' => '&#61;',
+    '&' => '&#38;',
+    ';' => '&#59;');
+$html2chr = array_flip($chr2html);
+
 class Vars {
     var $vars;
-    var $chr2html;
-    var $html2chr;
 	
     function Vars($frozen="") {
-	$this->chr2html = array('|' => '&#124;', 
-				'=' => '&#61;',
-				'&' => '&#38;',
-				';' => '&#59;');
-	$this->html2chr = array_flip($this->chr2html);
-
 	unset($this->vars);
 	if ($frozen != "") {
 	    $this->inject($frozen);
@@ -28,13 +29,15 @@ class Vars {
     }
 
     function inject($s) {
+	global $html2chr;
+
 	$tokens = preg_split("/\|/", $s);
 	reset($tokens);
 	foreach ($tokens as $t) {
 	    if ($t == '') continue;
 	    if (preg_match("/^([^=]+)=(.*)$/", $t, $match)) {
-		$k = strtr($match[1], $this->html2chr);
-		$v = strtr($match[2], $this->html2chr);
+		$k = strtr($match[1], $html2chr);
+		$v = strtr($match[2], $html2chr);
 		$this->set($k, $v);
 	    } else {
 		runtime_error('vars: could not parse "'.$t.'" as a var string');
@@ -43,11 +46,13 @@ class Vars {
     }
 
     function tostring() {
+	global $chr2html;
+
 	$r = '';
 	reset($this->vars);
 	foreach ($this->vars as $k => $v) {
-	    $r .= strtr($k, $this->chr2html).'='.
-		strtr($v, $this->chr2html).'|';
+	    $r .= strtr($k, $chr2html).'='.
+		strtr($v, $chr2html).'|';
 	}
 	return $r;
     }
@@ -77,7 +82,7 @@ class Vars {
     }
 
     function _display() {
-	print "\xa vars=".$this->id;
+	print "\xa vars=";
 	if (is_array($this->vars)) {
 	    foreach ($this->vars as $key => $value) {
 		print "\xa  ".$key.'='.$value;

@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_session.inc,v 1.1 2003/03/07 10:56:44 dijkstra Exp $
+/* $Id: class_session.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
  * 
  * Session class
  * - provides support for user interaction
@@ -11,21 +11,14 @@
  * Currently this class does not persist user supplied information across
  * multiple requests.
  */
-require_once("class_cache.inc");
 require_once("class_vars.inc");
 require_once("tools.inc");
 
 class Session {
-    var $cache;
     var $vars;
 
     function Session() {
-	$this->cache = new Cache();
 	$this->vars = new Vars();
-    }
-
-    function getcache() {
-	return $this->cache;
     }
 
     function getvars() {
@@ -83,5 +76,8 @@ class Session {
     function _display() {
 	$this->vars->_display();
     }
+}
+if (!isset($session)) {
+    $session = new Session();
 }
 ?>

@@ -1,14 +1,16 @@
 <?php
 /*
- * $Id: error.inc,v 1.1 2003/03/07 10:56:44 dijkstra Exp $
+ * $Id: error.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
  *
  * Error
  */
 
 function config_error($item, $problem) { /* called for setup.inc problems */
-    trigger_error('check setup.inc: $symbol["'.$item.'"] '. $problem, E_USER_ERROR);
+    print("\xa\xa".'<b>check setup.inc: $symbol["'.$item.'"] '. $problem);
+    exit(1);
 }
 function runtime_error($problem) { /* called for http arg errors */
-    trigger_error($problem, E_USER_ERROR);
+    print("\xa\xa<b>".$problem.'</b>');
+    exit(1);
 }
 ?>

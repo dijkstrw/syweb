@@ -1,12 +1,14 @@
 #!/usr/bin/perl
 #
-# $Id: syrrd.pl,v 1.1 2003/03/07 10:56:44 dijkstra Exp $
+# $Id: syrrd.pl,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
 #
 # Listen to a fifo for rrdtool commands
 
-my %conf = (
-    'rrdtool' => '/usr/local/bin/rrdtool',
-    'fifo'    => '/var/www/symon/syrrd-fifo',
+my %conf = 
+    ('rrdtool'     => '/usr/local/bin/rrdtool',
+     'fifo'        => '/var/www/symon/syrrd-fifo',
+     'chroot_tree' => '/symon',
+     'real_tree'   => '/var/www/symon',
 );
 
 while (1) {
@@ -21,8 +23,12 @@ while (1) {
     open(FIFO, "< $conf{'fifo'}") || die 'cannot read fifo!';
     $s = <FIFO>;
 
+    # translate all file requests from chrooted into real
+    $s =~ s/\/symon/\/var\/www\/symon/g;
+#    $s =~ s/\$conf{'host_tree'}\//\$conf{'real_tree'}\//g;
     print $s;
-    sleep(2);
+
+    system $conf{'rrdtool'}." ".$s;
 }
     
 

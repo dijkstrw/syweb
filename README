@@ -11,4 +11,6 @@ Values that need a place:
 - constraints for graph values
   apply just before rendering
 
-	
+
+The Cache and Session classes create singleton instances of themselves for
+global use when loaded.

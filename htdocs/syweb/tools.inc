@@ -1,9 +1,20 @@
 <?php
-/* $Id: tools.inc,v 1.1 2003/03/07 10:56:44 dijkstra Exp $
+/* $Id: tools.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
  * 
  * Misc. helper functions
  */
 require_once("setup.inc");
+
+function hash2cmdline(&$args) {
+    reset($args);
+    $cmdline = '';
+
+    foreach($args as $key => $value) {
+	$cmdline .= " ".escapeshellarg($value);
+    }
+
+    return $cmdline;
+}
 
 function get_extension($filename) {
     preg_match("/\.([^\.]+)$/", $filename, $match);
@@ -54,7 +65,7 @@ function load($filename) {
     $fh = fopen($filename, 'r');
 	
     if (!$fh) {
-	runtime_error('tools: cannot open file "'.$file.'" for reading');
+	runtime_error('tools: cannot open file "'.$filename.'" for reading');
 	return 0;
     }
 
@@ -63,12 +74,6 @@ function load($filename) {
     fclose($fh);
 
     return $data;
-}
-
-function fwriten(&$handle, $data, &$write_errors) {
-    if (fwrite($handle, $data) == FALSE) {
-	$write_errors++;
-    }
 }
 
 function getformdefault($name) {
@@ -82,6 +87,7 @@ function getformdefault($name) {
     
     return $value;
 }
+
 function getformconstrained($name, $value) {
     global $symon;
 

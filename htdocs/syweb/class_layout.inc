@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_layout.inc,v 1.1 2003/03/07 10:56:44 dijkstra Exp $
+/* $Id: class_layout.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
  * 
  * Layout class
  * - load a layout from disk if a layout was specified
@@ -146,17 +146,19 @@ class Layout {
 	$buffer = load($file);
 	$lines = preg_split("/\n/", $buffer);
 
-	if (!preg_match("/^id (.*)$/", $buffer, $match)) {
+	if (!preg_match("/^id (.*)$/", $lines[0], $match)) {
+	    print $lines[0];
 	    runtime_error('layout: layout file "'.$file.'" does not start with an id');
 	    return 0;
 	}
 	$this->id = $match[1];
+	array_shift($lines);
 
 	$new_group = '';
 
 	foreach ($lines as $line) {
 	    /* check group */
-	    if (preg_match("/^group (.*)\n$/", $line, $match)) {
+	    if (preg_match("/^group (.*)$/", $line, $match)) {
 		$new_group = $match[1];
 		if (isset($this->groups[$new_group])) {
 		    runtime_error('layout: '.$file.': group '.$new_group.' encountered more than once');
@@ -166,7 +168,7 @@ class Layout {
 		continue;
 	    }
 	    /* item */
-	    if (preg_match("/^([^ ]+) (.*)\n$/", $line, $match)) {
+	    if (preg_match("/^([^ ]+) (.*)$/", $line, $match)) {
 		if (!isset($this->groups[$new_group]) || 
 		    !is_array($this->groups[$new_group])) {
 		    runtime_error('layout: '.$file.': item before group statement');
@@ -179,15 +181,20 @@ class Layout {
 		}
 		continue;
 	    }
+	    /* whitespace */
+	    if (preg_match("/^\s*$/", $line)) {
+		continue;
+	    }
 	    /* unknown */
 	    $this->_display();
 	    runtime_error('layout: '.$file.': unknown statement: "'.$line.'"');
 	    return 0;
 	}
-	fclose($fh);
     }
 
-    function render(&$session) {
+    function render() {
+	global $session;
+
 	reset($this->groups);
 	if (is_array($this->groups)) {
 	    foreach($this->groups as $group => $items) {
@@ -211,7 +218,7 @@ class Layout {
 			$v = new Vars($arguments);
 			$v->set('group', $group);
 			$v->set('cachename', $group.'_'.$key);
-			$g = new Graph($session, $this->groupvars[$group], $v);
+			$g = new Graph($this->groupvars[$group], $v);
 			$g->save();
 			$g->url();
 		    }

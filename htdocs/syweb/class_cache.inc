@@ -1,11 +1,14 @@
 <?php
-/* $Id: class_cache.inc,v 1.1 2003/03/07 10:56:44 dijkstra Exp $
+/* $Id: class_cache.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
  *
  * This class provides a filesystem cache. Cache entries can be requested and
  * are dated at the time of the request.
  *
  * The current implementation gets the date once at class creation. All files
  * in the cache are evaluated on class creation and are deleted if eligable.
+ * 
+ * $runtime['cache_keepstale'] : set to true before load to disable file
+ *                               deletion.
  */
 require_once("setup.inc");
 require_once("error.inc");
@@ -36,10 +39,6 @@ class Cache {
 	if (!is_dir($symon["cache_dir"])) {
 		config_error("cache_dir", "does not point to a directory");
 		return 0;
-	}
-	if (!isset($symon["cache_link"])) {
-		config_error("cache_link", "is not set");
-	    return 0;
 	}
 
 	return $this->_load($opt);
@@ -131,18 +130,6 @@ class Cache {
 	}
     }
 
-    /* get a deeplinked url to the cached file */
-    function getdeeplink($filename) {
-	global $symon;
-
-	if (!$this->iscached($filename)) {
-	    runtime_error('requested link to uncached entity "'.$filename.'"');
-	    return 0;
-	}
-
-	return $symon["cache_link"].'/'.$this->db[$filename];
-    }
-
     /* get a 'link' that can be used in subsequent Cache calls */
     function getlink($filename) {
 	global $symon;
@@ -173,5 +160,13 @@ class Cache {
 	unset($this->db[$filename]);
     }
 }
-
+/* start global cache if it does not exist already */
+if (!isset($cache)) {
+    if (isset($runtime_args['cache_keepstale'])) {
+	$opt['keepstale'] = true;
+	$cache = new Cache($opt);
+    } else {
+	$cache = new Cache();
+    }
+}
 ?>

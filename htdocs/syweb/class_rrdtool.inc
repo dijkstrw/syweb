@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_rrdtool.inc,v 1.1 2003/03/07 10:56:44 dijkstra Exp $ 
+/* $Id: class_rrdtool.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $ 
  *
  * This class provides a generic interface to rrdtool. RRDTool can either be
  * available through a php module/extension, or as a command line executable.
@@ -12,6 +12,8 @@ class RRDTool {
     var $cmdline;
     var $fifo;
 
+    var $error;
+
     function RRDTool() {
 	global $symon;
 
@@ -20,9 +22,7 @@ class RRDTool {
 	switch ($symon['rrdtool_usage']) {
 	case 'extension':
 	    /* determine if rrdtool is available as extension */
-	    if (extension_loaded('RRDTool')) {
-		return 1;
-	    } else {
+	    if (!extension_loaded('RRDTool')) {
 		config_error('rrdtool_usage', '= extension, but rrdtool.so is not loaded into php');
 		return 0;
 	    }
@@ -35,7 +35,6 @@ class RRDTool {
 		    return 0;
 		} else {
 		    $this->cmdline = $symon['rrdtool_cmdline'];
-		    return 1;
 		}
 	    } else {
 		config_error('rrdtool_usage', 'is set to cmdline, but rrdtool_cmdline is not set');
@@ -53,8 +52,11 @@ class RRDTool {
 		    config_error('rrdtool_fifo', "cannot write to '".$symon['rrdtool_fifo']."'");
 		    return 0;
 		}
+
+		$this->fifo = $symon['rrdtool_fifo'];
 	    } else {
 		config_error('rrdtool_usage', 'is set to fifo, but rrdtool_fifo is not set');
+		return 0;
 	    }
 	    break;
 	default:
@@ -63,9 +65,12 @@ class RRDTool {
 	}
 
 	$this->method = $symon['rrdtool_usage'];
+	return 1;
     }
 
     function graph($filename, $args) {
+	global $symon;
+
 	/* remove cruft */
 	if (!is_array($args)) {
 	    $temp = preg_split("/\n/", $args);
@@ -80,37 +85,42 @@ class RRDTool {
 	    array_push($args, $t);
 	}
 
-	
-	/* run via php module or cmdline */
-	if ($this->extension) {
+	$this->error = '';
+
+	switch ($symon['rrdtool_usage']) {
+	case 'extension':
 	    $ret = rrd_graph($filename, $args, count($args));
 	    if (!is_array($ret)) {
-		$ret = rrd_error();
-		print_r($args);
-		runtime_error("rrdtool reports: '".$ret."'");
+		$this->error = rrd_error();
 		return 0;
 	    }
-	} else {
-	    $cmdline = $this->cmdline . ' graph '. $filename;
-	    reset($args);
-
-	    foreach($args as $key => $value) {
-		$cmdline .= " '".escapeshellarg($value)."'";
-	    }
-	    $cmdline .= ' 2>&1';
+	    break;
+	case 'cmdline':
+	    $cmdline = $this->cmdline . ' graph '. $filename . 
+		hash2cmdline($args) . ' 2>&1';
 	    
 	    unset($reta);
 	    exec($cmdline, $reta, $ret);
 	    if ($ret != 0) {
 		unset($ret);
 		foreach($reta as $key => $value) {
-		    $ret .= '<pre>'.$value.'</pre><br>';
+		    $this->error .= '<pre>'.$value.'</pre><br>';
 		}
-		runtime_error("rrdtool reports: '".$ret."'");
 		return 0;
 	    }
+	    break;
+	case 'fifo':
+	    $cmdline = 'graph ' . $filename . hash2cmdline($args) . "\xa";
+	    save($this->fifo, $cmdline);
+	    break;
+	default:
+	    $this->error = "class_rrdtool: illegal rrdtool method '".$this->method."' selected";
+	    return 0;
 	}
 	return 1;
+    }
+    function get_error() {
+	return $this->error;
     }
 }
 ?>
