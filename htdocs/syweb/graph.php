@@ -1,8 +1,7 @@
 <?
-/* $Id: graph.php,v 1.4 2003/07/12 12:01:55 dijkstra Exp $*/
+/* $Id: graph.php,v 1.5 2003/07/25 12:31:04 dijkstra Exp $*/
 
 $runtime_args['cache_keepstale']=1;
-$runtime_args['rrdtool_debug']=1;
 
 require_once("setup.inc");
 require_once("class_cache.inc");

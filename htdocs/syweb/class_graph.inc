@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.5 2003/07/13 14:52:28 dijkstra Exp $ */
+/* $Id: class_graph.inc,v 1.6 2003/07/25 12:31:04 dijkstra Exp $ */
 
 /*
  * Graph class
@@ -61,8 +61,17 @@ class Graph {
 	    $this->template = preg_split("/\n/", $this->vars->get('template'));
 	}
     }
+    
+    function render() {
+	$this->_save();
+			print '
+<div class="graph">
+<img src="graph.php?'. $this->_url() . '">
+</div>
+';
+    }
 
-    function url() {
+    function _url() {
 	if (!isset($this->url)) {
 	    runtime_error("need to save the graph before an url can be requested");
 	    return '';
@@ -71,20 +80,21 @@ class Graph {
 	}
     }
 
-    function anchor() {
-    }
-       
-    function save() {
+    
+    function _save() {
 	global $cache;
-
+	
 	$this->preprocess();
 	$this->constrain();
-
+	
 	$seed = $this->vars->tostring();
 	$graph_command = implode("\n", $this->definition); 
 	$this->url = $cache->insert($graph_command, '.txt', $seed);
     }
 
+    function anchor() {
+    }
+       
     /* fill template with variables */
     function preprocess() {
 	$definition = '';
@@ -150,6 +160,21 @@ class Graph {
 	}
 	$this->definition = preg_split("/\n/", $definition);
     }
+    
+    function _display() {
+	print "\xa template = ";
+	foreach ($this->template as $line) {
+	    print $line . "|";
+	}
+	print "\xa vars = ". $this->vars->tostring();
+	print "\xa layout_vars = ". $this->layout_vars->tostring();
+	print "\xa graph_vars = ". $this->graph_vars->tostring();
+	print "\xa definition = ". $this->definition;
+	if (isset($this->url)) {
+	    print "\xa url = ". $this->url;
+	}
+    }
+
 }
     
 ?>

@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_layout.inc,v 1.5 2003/07/13 14:52:28 dijkstra Exp $ */
+/* $Id: class_layout.inc,v 1.6 2003/07/25 12:31:04 dijkstra Exp $ */
 
 /* 
  * Layout class
@@ -10,6 +10,8 @@
  */
 require_once('class_vars.inc');
 require_once('class_graph.inc');
+require_once('class_text.inc');
+require_once('class_lexer.inc');
 
 require_once('setup.inc');
 require_once('error.inc');
@@ -59,10 +61,12 @@ class Layout {
 	    if ($machine != '.' && 
 		$machine != '..' && 
 		is_dir($symon["host_tree"]."/".$machine)) {
-		$v = new Vars();
-		$v->set('host', $machine);
-		$v->set('dir', $symon["host_tree"].'/'.$machine);
-		$this->add_group($machine, $v);
+		$groupvars = new Vars();
+		$groupvars->set('host', $machine);
+		$groupvars->set('dir', $symon["host_tree"].'/'.$machine);
+		$groupvars->set('group', $machine);
+		$groupvars->set('name', $machine);
+		$this->add_group($groupvars);
 		/* get all graphs */
 		$graph_dir = dir($symon["host_tree"].'/'.$machine);
 		while ($item = $graph_dir->read()) {
@@ -72,7 +76,8 @@ class Layout {
 			$v = new Vars();
 			$v->set('graphdefault', 'true');
 			$v->set('rrdfile', $symon["host_tree"].'/'.$machine.'/'.$item);
-			$this->add_item($machine, 'graph '.$v->tostring());
+			$g = new Graph($groupvars, $v);
+			$this->add_item($machine, $g);
 		    }
 		}
 	    }
@@ -91,7 +96,18 @@ class Layout {
 	$this->name = $name;
     }
 
-    function add_group($name, $vars='') {
+    function add_group(&$vars) {
+	if (get_class($vars) != 'vars') {
+	    print_r($vars);
+	    runtime_error('layout: internal: add_group(vars) - vars are not variables');
+	}
+
+	if (!$vars->defp('name')) {
+	    $this->_display();
+	    runtime_error('layout: need a valid name for a group to add');
+	}
+
+	$name = $vars->get('name');
 	if (isset($this->groupvars[$name])) {
 	    $this->_display();
 	    runtime_error("layout: group $name has already been defined");
@@ -100,15 +116,7 @@ class Layout {
 	$this->groups[$name] = array();
     }
 
-    function set_group_vars($name, &$vars) {
-	if (!isset($this->groupvars[$name])) {
-	    $this->_display();
-	    runtime_error("layout: cannot add vars to group $name: group has not been defined");
-	}
-	$this->groupvars[$name] = $vars;
-    }
-
-    function add_item($groupname, $value) {
+    function add_item($groupname, &$value) {
 	if (!isset($this->groupvars[$groupname])) {
 	    $this->_display();
 	    runtime_error("layout: cannot add item $value : group $groupname has not been defined");
@@ -134,49 +142,88 @@ class Layout {
 	$name = normalise_filename($name);
 	$file = $symon["layout_dir"].'/'.$name.'.layout';
 
-	/* expect: id */
-	$buffer = load($file);
-	$lines = preg_split("/\n/", $buffer);
+	$lexer = new Lexer();
+	$lexer->load($name);
+	$groupvars = 0;
+	while (!$lexer->is_eof()) {
+	    $token = $lexer->next_token();
 
-	if (!preg_match("/^name (.*)$/", $lines[0], $match)) {
-	    print $lines[0];
-	    runtime_error('layout: layout file "'.$file.'" does not start with <name>');
-	    return 0;
-	}
-	$this->set_name($match[1]);
-	array_shift($lines);
+	    if ($token === 0) {
+		$token_string = '';
+	    } else {
+		$token_string = $token;
+	    }
+	    print_r($token);
+	    print_r($token_string);
 
-	$new_group = '';
-
-	foreach ($lines as $line) {
-	    /* check group */
-	    if (preg_match("/^group (.*)$/", $line, $match)) {
-		$new_group = $match[1];
-		$this->add_group($new_group);
-		continue;
+	    switch ($token_string) {
+	    case 'name':
+		$name = $lexer->next_token();
+		$this->set_name($name);
+		$this->parse_semicolon($lexer);
+		break;
+	    case 'group':
+		$groupvars = $this->parse_vars($lexer);
+		$this->add_group($groupvars);
+		$this->parse_semicolon($lexer);
+		break;
+	    case 'graph':
+		$vars = $this->parse_vars($lexer);
+		$item = new Graph($groupvars, $vars);
+		$this->add_item($item);
+		$this->parse_semicolon($lexer);
+		break;
+	    case 'text':
+		$text = $lexer->next_token();
+		$item = new Text($text);
+		$this->add_item($item);
+		$this->parse_semicolon($lexer);		
+		break;
+	    default:
+		$lexer->parse_error('Expected name|group|graph');
+		break;
 	    }
-	    /* item */
-	    if (preg_match("/^([^ ]+) (.*)$/", $line, $match)) {
-		if ($match[1] == 'vars') {
-		    $this->set_group_vars($new_group, $match[2]);
-		} else {
-		    $this->add_item($new_group, $match[1].' '.$match[2]);
-		}
-		continue;
-	    }
-	    /* whitespace */
-	    if (preg_match("/^\s*$/", $line)) {
-		continue;
-	    }
-	    /* unknown */
-	    $this->_display();
-	    runtime_error('layout: '.$file.': unknown statement: "'.$line.'"');
-	    return 0;
 	}
     }
+    
+    function parse_vars(&$lexer) {
+	$vars = new Vars();
 
+	$token = '';
+
+	while ($token != ';') {
+	    $name = $lexer->next_token();
+
+	    $equals = $lexer->next_token();
+	    if ($equals != '=') {
+		$this->_display();
+		$lexer->parse_error('Expecting name=value');
+	    }
+
+	    $value = $lexer->next_token();
+	    $vars->set($name, $value);
+
+	    print "name = $name, value = $value";
+
+	    $token = $lexer->next_token();
+	    if ($token != ',' && $token != ';') {
+		$lexer->parse_error('Expecting , or ;');
+	    }
+	}
+
+	$lexer->unget_chr($token);
+
+	return $vars;
+    }
+
+    function parse_semicolon(&$lexer) {
+	$token = $lexer->next_token();
+	if ($token != ';') {
+	    $lexer->parse_error('Expected ;');
+	}
+    }
+	
     function render() {
-
 	reset($this->groups);
 	if (is_array($this->groups)) {
 	    foreach($this->groups as $group => $items) {
@@ -187,27 +234,10 @@ class Layout {
 </div>
 ';
 		reset($items);
-		foreach($items as $key => $value) {
-		    if (!preg_match("/^([^ ]+) (.*)$/", $value, $match)) {
-			runtime_error('layout: "'.$value.'" unknown statement');
-			return 0;
-		    }
-
-		    $class = $match[1];
-		    $arguments = $match[2];
-		    if ($class == 'graph') {
-			$v = new Vars($arguments);
-			$v->set('group', $group);
-			$g = new Graph($this->groupvars[$group], $v);
-			$g->save();
-			print '
-<div class="graph">
-<img src="graph.php?'. $g->url() . '">
-</div>
-';
-		    }
+		foreach($items as $item) {
+		    $item->render();
 		}
-      print '
+		print '
 </div>
 <div class="item-footer"></div>
 ';
@@ -235,7 +265,7 @@ class Layout {
 		print "\xa  ".$group.'=';
 		print "\xa   vars ".$this->groupvars[$group]->tostring();
 		foreach ($items as $key => $value) {
-		    print "\xa   ".$key.'='.$value;
+		    print "\xa   ".$key.'='.$value->_display();
 		}
 	    }
 	}

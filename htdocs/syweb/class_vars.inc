@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_vars.inc,v 1.3 2003/07/12 12:01:55 dijkstra Exp $ */
+/* $Id: class_vars.inc,v 1.4 2003/07/25 12:31:04 dijkstra Exp $ */
 
 /* 
  * Vars class
@@ -29,31 +29,17 @@ class Vars {
 	}
     }
 
-    function inject($s) {
-	global $html2chr;
-
-	$tokens = preg_split("/\|/", $s);
-	reset($tokens);
-	foreach ($tokens as $t) {
-	    if ($t == '') continue;
-	    if (preg_match("/^([^=]+)=(.*)$/", $t, $match)) {
-		$k = strtr($match[1], $html2chr);
-		$v = strtr($match[2], $html2chr);
-		$this->set($k, $v);
-	    } else {
-		runtime_error('vars: could not parse "'.$t.'" as a var string');
-	    }
-	}
-    }
-
     function tostring() {
 	global $chr2html;
 
-	$r = '';
 	reset($this->vars);
-	foreach ($this->vars as $k => $v) {
-	    $r .= strtr($k, $chr2html).'='.
-		strtr($v, $chr2html).'|';
+	list($k, $v) = each($this->vars);
+	$r = strtr($k, $chr2html).'='.
+		strtr($v, $chr2html);
+
+	while (list($k, $v) = each($this->vars)) {
+	    $r .= ', '.strtr($k, $chr2html).'='.
+		strtr($v, $chr2html);
 	}
 	return $r;
     }

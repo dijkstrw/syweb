@@ -1,5 +1,5 @@
 <?php
-/* $Id: index.php,v 1.3 2003/07/12 12:01:55 dijkstra Exp $ */
+/* $Id: index.php,v 1.4 2003/07/25 12:31:04 dijkstra Exp $ */
 
 /*
  * Generate the main screen
@@ -16,6 +16,20 @@
  */
 require_once("class_session.inc");
 require_once("class_layout.inc");
+
+if (isset($symon['layout_dir'])) {
+    $layout_dir = dir($symon['layout_dir']);
+    $layouts = array();
+    while ($layout = $layout_dir->read()) {
+	$file_layout = $symon['layout_dir'].'/'.$layout;
+	$extension = get_extension($layout);
+	$layout = basename($layout, '.layout');
+	if (is_file($file_layout) && $extension == 'layout') {
+	    $symon['defaults']['layout']['namedvalues'][$layout] = $layout;
+	}
+    }
+    $symon['defaults']['layout']['namedvalues']['default'] = 'default';
+}
 
 $session->getform('start');
 $session->getform('end');
@@ -59,6 +73,22 @@ $hidden = '';
 	 <form action="index.php" method="post">
  	  <input type="hidden" name="action" value="view">
 	  <table>
+<?
+if (isset($symon['layout_dir'])) {
+?>
+           <tr>
+            <td>Layout</td>
+	    <td>
+	     <select size="1" name="layout">
+<?
+$session->printoptions('layout', $symon['defaults']['layout']['namedvalues']);
+?>
+             </select>
+	    </td>
+	   </tr>
+<?
+} // layout
+?>
 	   <tr>
 	    <td>Timespan</td>
 	    <td>
@@ -133,7 +163,12 @@ if ($session->get('size') == 'custom') {
         <table bgcolor="#6699CC" border="0" cellpadding="0" cellspacing="0">
          <tr>
 <?
-	 $l = new Layout();
+	 $layout = $session->get("layout");
+         if ($layout == 'default') {
+	     $layout = '';
+	 }
+$session->_display();
+	 $l = new Layout($layout);
          // get machines
          $gts = $l->getgrouptitles();
          foreach($gts as $gt) {

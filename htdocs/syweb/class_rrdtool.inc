@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_rrdtool.inc,v 1.5 2003/07/12 12:01:55 dijkstra Exp $ */
+/* $Id: class_rrdtool.inc,v 1.6 2003/07/25 12:31:04 dijkstra Exp $ */
 
 /*
  * This class provides a convenient interface to rrdtool.
@@ -32,7 +32,6 @@ class RRDTool {
 
     function graph($filename, $args) {
 	global $symon;
-	global $runtime_args;
 
 	if (!is_array($args)) {
 	    $temp = preg_split("/\n/", $args);
@@ -53,7 +52,7 @@ class RRDTool {
 	    
 	$this->exec($cmdline);
 
-	if (isset($runtime_args['rrdtool_debug'])) {
+	if (isset($symon['rrdtool_debug'])) {
 	    $output = "\xa rrdtool graph debug output \xa cmdline: '$cmdline'\xa errors:'".$this->get_error()."'\xa output:'".$this->get_output()."'";
 	    error_log($output);
 	}

@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_session.inc,v 1.5 2003/07/13 14:52:28 dijkstra Exp $ */
+/* $Id: class_session.inc,v 1.6 2003/07/25 12:31:04 dijkstra Exp $ */
 
 /*
  * Session class
@@ -32,7 +32,7 @@ class Session {
 	if (isset($_REQUEST[$name])) {
 	    $value = $_REQUEST[$name];
 	}
-
+	
 	if (!isset($value)) {
 	    $value = getformdefault($name);
 	} else {

@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_lexer.inc,v 1.1 2003/07/13 14:52:28 dijkstra Exp $ */
+/* $Id: class_lexer.inc,v 1.2 2003/07/25 12:31:04 dijkstra Exp $ */
 
 require_once('class_vars.inc');
 
@@ -25,7 +25,7 @@ class Lexer {
 	$this->eof = 0;
 	$this->token = '';
 	$this->unget = array();
-	$this->keywordchrs = '/ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_';
+	$this->keywordchrs = '/ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.';
     }
 
     function load($filename = '') {
@@ -46,10 +46,10 @@ class Lexer {
 	    $lineno = $this->lineno;
 	}
 
-	runtime_error("parse error: $this->filename : $lineno : $errorstring");
+	runtime_error("parse error: $this->filename : $lineno : $errorstring ($this->token)");
     }
 
-    function _unget_chr($ch) {
+    function unget_chr($ch) {
 	$this->unget[] = $ch;
     }
 
@@ -60,13 +60,17 @@ class Lexer {
 	if (count($this->unget)) {
 	    return array_shift($this->unget);
 	}
-	if (count($this->lineitems) == 0) {
-	    $this->_get_next_line();
-	    if ($this->eof) {
-		return;
+	$item = '';
+	while ($item == '') {
+	    if (count($this->lineitems) == 0) {
+		$this->_get_next_line();
+		if ($this->eof) {
+		    return;
+		}
 	    }
+	    $item = array_shift($this->lineitems);
 	}
-	return array_shift($this->lineitems);
+	return $item;
     }
 
     function _get_next_line() {
@@ -83,6 +87,18 @@ class Lexer {
     }
 
     function next_token() {
+	global $symon;
+
+	$token = $this->_next_token();
+
+	if (isset($symon['lexer_debug'])) {
+	    $this->_display();
+	}
+
+	return $token;
+    }
+
+    function _next_token() {
 	if ($this->eof) {
 	    runtime_error('internal: trying next_token while eof has been signalled');
 	}
@@ -93,31 +109,38 @@ class Lexer {
 		$this->_get_next_line();
 		continue;
 	    }
+	    if ($this->eof) {
+		return;
+	    }
 	    $ch = $this->_get_chr();
 	}
 
 	if ($this->eof) {
-	    return;
+	    $this->token = '';
+	    return $this->token;
 	}
 
 	if ($ch == '"') {
-	    return $this->_get_quoted_string('"');
+	    $this->token = $this->_get_quoted_string('"');
+	    return $this->token;
 	}
 	if ($ch == "'") {
-	    return $this->_get_quoted_string("'");
+	    $this->token = $this->_get_quoted_string("'");
+	    return $this->token;
 	}
-	if (!strpos($this->keywordchrs, $ch) === FALSE) {
+	if (!(strpos($this->keywordchrs, $ch) === FALSE)) {
 	    $this->token = '';
 	    while (!(strpos($this->keywordchrs, $ch) === FALSE) || $this->eof) {
 		$this->token .= $ch;
 		$ch = $this->_get_chr();
 	    }
 	    if (!$this->eof) {
-		$this->_unget_chr($ch);
+		$this->unget_chr($ch);
 	    }
 	    return $this->token;
 	}
-	return $ch;
+	$this->token = $ch;
+	return $this->token;
     }
 
     function _get_quoted_string($quote) {
@@ -146,14 +169,30 @@ class Lexer {
 	return $this->eof;
     }
 
-    function parse() {	
+    function _display() {
+	print "\xa -- token = $this->token";
+	print "\xa lexing $this->filename:$this->lineno";
+	print "\xa line = $this->line";
+	print "\xa items = ";
+	if (count($this->lineitems)) {
+	    foreach ($this->lineitems as $k => $item) {
+		print $item. '|';
+	    }
+	}
+	print "\xa unget = ";
+	if (count($this->unget) > 0) {
+	    foreach ($this->unget as $item) {
+		print $item. '|';
+	    }
+	}
     }
-	
+
     function _test() {
+	global $symon;
+
 	$this->load('hifn_test.layout');
 	while(!$this->eof) {
 	    $token = $this->next_token();
-	    print "\xa token='$token'";
 	}
     }
 }

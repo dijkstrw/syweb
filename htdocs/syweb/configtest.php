@@ -1,5 +1,5 @@
 <?php
-/* $Id: configtest.php,v 1.6 2003/07/13 14:52:28 dijkstra Exp $ */
+/* $Id: configtest.php,v 1.7 2003/07/25 12:31:04 dijkstra Exp $ */
 
 require_once("setup.inc");
 
@@ -49,9 +49,10 @@ print "<pre>Testing lexer: ";
 require_once("class_lexer.inc");
 $lp = new Lexer();
 $lp->_test();
+print "\xa"."done</pre>";
 
 print "<pre>Testing layout: ";
 require_once("class_layout.inc");
 $l = new Layout();
 $l->_test();
-print "\xa"."done</pre><br>";
+print "\xa"."done</pre>";
