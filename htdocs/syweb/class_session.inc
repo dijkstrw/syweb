@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_session.inc,v 1.8 2003/08/02 12:37:04 dijkstra Exp $ */
+/* $Id: class_session.inc,v 1.9 2003/08/02 16:41:49 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -122,13 +122,13 @@ class Session {
 	switch ($symon['defaults'][$name]['type']) {
 	case 'named':
 	    if (!isset($symon['defaults'][$name]['namedvalues'][$value])) {
-		$value = getformdefault($name);
+		$value = $this->getformdefault($name);
 	    }
 	    break;
 	case 'integer':
 	    if ($value < $symon['defaults'][$name]['bounds']['min'] || 
 		$value > $symon['defaults'][$name]['bounds']['max']) {
-		$value = getformdefault($name);
+		$value = $this->getformdefault($name);
 	    }
 	    break;
 	default:

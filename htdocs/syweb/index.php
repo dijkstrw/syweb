@@ -1,19 +1,6 @@
 <?php
-/* $Id: index.php,v 1.6 2003/08/01 14:43:14 dijkstra Exp $ */
+/* $Id: index.php,v 1.7 2003/08/02 16:41:49 dijkstra Exp $ */
 
-/*
- * Generate the main screen
- *
- * - Check user inputs for a layout choice
- *
- * - Ask layout repository for the default layout if none was supplied
- *   (repository will generate one if none is found)
- *
- * - Ask layout repository for additional layouts.  
- *   (any additional layouts * will be displayed in a listbox)
- *
- * - "Render" the chosen layout
- */
 require_once("class_session.inc");
 require_once("class_layout.inc");
 
@@ -52,22 +39,19 @@ $hidden = '';
  <table border="0" width="100%" cellspacing="0" cellpadding="0" align="center">
   <tr>
    <td valign="top">
-    <table border="0" cellpadding="0" cellspacing="0" width=100%>
+    <table border="0" cellpadding="0" cellspacing="0" width="100%">
      <tr>
-      <td width="5%"></td>
-      <td colspan="5" bgcolor="#555599"><img src="spacer.png" width="1" height="1" alt="|"/></td>
-      <td width="5%"></td>
+      <td width="2%"/>
+      <td colspan="5" bgcolor="#555599"><img src="spacer.png" width="1" height="1" alt="|"/>
+      <td width="2%"/>
      </tr>
      <tr>
       <!-- sidebar -->
-      <td width="5%"></td>
-      <td width="1" bgcolor="#555599"><img src="spacer.png" width="1" height="1" alt="|"/></td>
+      <td/>
+      <td width="1" bgcolor="#555599"><img src="spacer.png" width="1" height="1" alt="|"/>
       <td bgcolor="#FFFFFF" valign="top" width="20%">
        <div class="left">
         <img src="symon.png" width="149" border="0" alt="[symon]" />
-       </div> 
-
-       <div class="left">
         <div class="section-head">Graph Options</div>
         <div class="left-links">
 	 <form action="index.php" method="post">
@@ -87,19 +71,18 @@ $session->printoptions('layout', $symon['defaults']['layout']['namedvalues']);
 	    </td>
 	   </tr>
 <?
-} // layout
+} // endif layout_dir
 ?>
 	   <tr>
 	    <td>Timespan</td>
 	    <td>
 	     <select size="1" name="timespan">
 <?
-$session->printoptions('timespan', array('six_months' => 'last 6 months',
-					 'month' => 'last month',
-					 'week' => 'last week',
-					 'today' => 'today',
-					 'hour' => 'last hour',
-					 'custom' => 'custom'));
+$values = array();
+foreach ($symon['defaults']['timespan']['namedvalues'] as $key => $value) {
+    $values[$key] = $key;
+} 
+$session->printoptions('timespan', $values);
 ?>
 	     </select>
 	    </td>
@@ -122,12 +105,11 @@ if ($session->get('timespan') == 'custom') {
 	    <td>
 	     <select size="1" name="size">
 <?
-$session->printoptions('size', array('tiny' => 'tiny',
-				     'small' => 'small',
-				     'normal' => 'normal',
-				     'big' => 'big',
-				     'huge' => 'huge',
-				     'custom' => 'custom'));
+$values = array();
+foreach ($symon['defaults']['size']['namedvalues'] as $key => $value) {
+    $values[$key] = $key;
+} 
+$session->printoptions('size', $values);
 ?>				     
 	     </select>
 	    </td>
@@ -157,7 +139,7 @@ if ($session->get('size') == 'custom') {
 
      <!-- main window -->
       <td width="1" bgcolor="#555599"><img src="spacer.png" width="1" height="1"></td>
-      <td bgcolor="#FFFFFF" valign="top" width="95%">
+      <td bgcolor="#FFFFFF" valign="top">
 <?
 	 $layout = $session->get("layout");
          if ($layout == 'default') {
@@ -166,7 +148,7 @@ if ($session->get('size') == 'custom') {
 	 $l = new Layout($layout);
 ?>
        <div align="center" class="blue">
-        <table bgcolor="#6699CC" border="0" cellpadding="0" cellspacing="0">
+        <table align="center" bgcolor="#6699CC" border="0" cellpadding="0" cellspacing="0">
          <tr>
 <?
          // get machines
@@ -184,9 +166,8 @@ if ($session->get('size') == 'custom') {
 <?php
 	 $l->render($session);
 ?>
-       <div class="copyright">Copyright &copy; 2002 Willem Dijkstra</div>
+       <div class="copyright">Copyright &copy; 2003 Willem Dijkstra</div>
       </div> <!-- end items div -->
-
       </td> <!-- end main window -->
 
       <!-- horizontal endline -->
@@ -195,16 +176,15 @@ if ($session->get('size') == 'custom') {
 
       <!-- vertical endline -->
      <tr> 
-      <td width="5%"></td>
+      <td width="2%"/>
       <td colspan="5" bgcolor="#555599"><img src="spacer.png" width="1" height="1" alt="|" /></td>
-      <td width="5%"></td>
+      <td width="2%"/>
      </tr>
 
     </table>
    </td>
-   <td width="5%"></td>
+   <td width="2%"/>
   </tr>
  </table>
 </body>
 </html>
-

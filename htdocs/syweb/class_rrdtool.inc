@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_rrdtool.inc,v 1.8 2003/08/02 12:37:04 dijkstra Exp $ */
+/* $Id: class_rrdtool.inc,v 1.9 2003/08/02 16:41:49 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -80,14 +80,14 @@ class RRDTool {
 	$cmdline = $symon['rrdtool_path'] . ' graph '. $filename . 
 	    hash2cmdline($args) . ' 2>&1';
 	    
-	$this->exec($cmdline);
+	$result = $this->exec($cmdline);
 
 	if (isset($symon['rrdtool_debug'])) {
 	    $output = "\xa rrdtool graph debug output \xa cmdline: '$cmdline'\xa errors:'".$this->get_error()."'\xa output:'".$this->get_output()."'";
 	    error_log($output);
 	}
 
-	return 1;
+	return $result;
     }
 
     function get_error() {
@@ -143,9 +143,11 @@ class RRDTool {
 		    $this->output .= '<p>'.$value.'</p>';
 		}
 	    }
+	    if (strstr($this->output, '<p>ERROR:')) {
+		return 0;
+	    }
 	    return 1;
 	}
-
 	return 1;
     }
 }

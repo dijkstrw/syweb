@@ -1,5 +1,5 @@
 <?php
-/* $Id: graph_defaults.inc,v 1.4 2003/08/02 10:18:00 dijkstra Exp $ */
+/* $Id: graph_defaults.inc,v 1.5 2003/08/02 16:41:49 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -52,7 +52,9 @@ DEF:B=%rrdfile%:nice:AVERAGE
 DEF:C=%rrdfile%:system:AVERAGE
 DEF:D=%rrdfile%:interrupt:AVERAGE
 DEF:E=%rrdfile%:idle:AVERAGE
+CDEF:nodata=A,UN,0,*
 COMMENT:                 min       avg       max       last\n
+LINE1:nodata#FF0000
 AREA:A#00FF00:user     
 GPRINT:A:MIN: %6.2lf %%
 GPRINT:A:AVERAGE:%6.2lf %%
@@ -92,7 +94,9 @@ GPRINT:E:LAST:%6.2lf %%\n
 DEF:A=%rrdfile%:transfers:AVERAGE
 DEF:B=%rrdfile%:seeks:AVERAGE
 DEF:C=%rrdfile%:bytes:AVERAGE
+CDEF:nodata=A,UN,0,*
 COMMENT:               min          avg          max          last\n
+LINE1:nodata#FF0000
 AREA:C#00FF00:bytes    
 GPRINT:C:MIN:%4.2lf %sBps
 GPRINT:C:AVERAGE:%4.2lf %sBps
@@ -103,7 +107,7 @@ GPRINT:B:MIN:%4.2lf
 GPRINT:B:AVERAGE:%4.2lf      
 GPRINT:B:MAX:%4.2lf      
 GPRINT:B:LAST:%4.2lf\n
-LINE1:A#FF0000:transfers
+LINE1:A#FFF000:transfers
 GPRINT:A:MIN:%4.2lf      
 GPRINT:A:AVERAGE:%4.2lf      
 GPRINT:A:MAX:%4.2lf      
@@ -124,6 +128,7 @@ DEF:out=%rrdfile%:obytes:AVERAGE
 DEF:inp=%rrdfile%:ipackets:AVERAGE
 DEF:outp=%rrdfile%:opackets:AVERAGE
 DEF:coll=%rrdfile%:collisions:AVERAGE
+CDEF:nodata=in,UN,0,*
 CDEF:inb=in,8,*
 CDEF:outb=out,8,*
 CDEF:noutb=outb,-1,*
@@ -156,6 +161,7 @@ CDEF:n100=p100,-1,*
 LINE1:pmax
 LINE1:nmax
 COMMENT:               min          avg          max          last\n
+LINE1:nodata#FF0000
 AREA:inb#00FF00:in     
 GPRINT:inb:MIN: %6.2lf %sbps
 GPRINT:inb:AVERAGE:%6.2lf %sbps
@@ -182,8 +188,8 @@ GPRINT:per:MIN:%6.2lf%%
 GPRINT:per:AVERAGE:%6.2lf%%    
 GPRINT:per:MAX:%6.2lf%%    
 GPRINT:per:LAST:%6.2lf%%\n
-STACK:n0#FAFFFA: = 0%
-STACK:n10#FFEFE6: <10%
+STACK:n0#FFFFFF: = 0%
+STACK:n10#F0E0E0: <10%
 STACK:n20#FFD900: <20%
 STACK:n30#FD6724: <30%
 STACK:n40#E61800: <40%
@@ -210,7 +216,9 @@ DEF:B=%rrdfile%:real_total:AVERAGE
 DEF:C=%rrdfile%:free:AVERAGE
 DEF:D=%rrdfile%:swap_used:AVERAGE
 DEF:E=%rrdfile%:swap_total:AVERAGE
+CDEF:nodata=A,UN,0,*
 COMMENT:                  min        avg        max        last\n
+LINE1:nodata#FF0000
 AREA:B#008B8B:real      
 GPRINT:B:MIN: %6.2lf %sb
 GPRINT:B:AVERAGE:%6.2lf %sb
@@ -253,7 +261,9 @@ DEF:C=%rrdfile%:bytes_v6_in:AVERAGE
 DEF:D=%rrdfile%:bytes_v6_out:AVERAGE
 CDEF:inb=A,C,+,8,*
 CDEF:outb=B,D,+,8,*
+CDEF:nodata=A,UN,0,*
 COMMENT:                     min          avg          max          last\n
+LINE1:nodata#FF0000
 AREA:inb#00FF00:incoming
 GPRINT:inb:MIN: %6.2lf %sbps
 GPRINT:inb:AVERAGE:%6.2lf %sbps
@@ -285,8 +295,10 @@ DEF:rsssz=%rrdfile%:rsssz:AVERAGE
 CDEF:null=number,number,-
 CDEF:iprocsz=0,procsz,-
 CDEF:irsssz=0,rsssz,-
+CDEF:nodata=number,UN,0,*
 COMMENT:                 min       avg       max       last\n
-AREA:inumber#0000FF:number     
+LINE1:nodata#FF0000
+AREA:number#0000FF:number     
 GPRINT:number:MIN: %5.0lf 
 GPRINT:number:AVERAGE:%5.0lf 
 GPRINT:number:MAX:%5.0lf 

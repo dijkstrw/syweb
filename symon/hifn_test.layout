@@ -1,6 +1,10 @@
-name 	"hifn test";
+# $Id: hifn_test.layout,v 1.2 2003/08/02 16:41:49 dijkstra Exp $ 
+# 
+# Layout that shows the measurements taken during an experiment with a
+# soekris NET4521 and a hifn crypto card.
 
-group   "introduction";
+
+group   name="introduction";
 
 text	"<div>
 	This page shows a series of cryptographic tests that were performed to
@@ -9,51 +13,116 @@ text	"<div>
 	possible on 16/64/256/1k/8k/16k/32k/64k/256k byte buffers. Every openssl test
 	was run both with hardware encryption on and off. </div>";
 
-group 	"des test", host=soekris;
-graph 	title="soekris cpu(0) : 300s des-cbc", 
-	start=1057959293, end=1057961995, 
-	rrdfile=/symon/rrds/soekris/cpu0.rrd;
-graph 	title="soekris cpu(0) : 300s des-cbc with hifn",
-	start=1057973150, end=1057975851, 
-	rrdfile=/symon/rrds/soekris/cpu0.rrd;
-text	'<div type="source"><table>
-		<tr><td>type</td>
-		<td>16</td><td>64</td><td>256</td>
-		<td>1k</td><td>8k</td><td>16k</td>
-		<td>32k</td><td>64k</td><td>256k</td></tr>
+group 	name="des test", host=soekris, rrdfile=/symon/rrds/soekris/cpu0.rrd;
+graph 	title="soekris cpu(0) : des-cbc", 
+	start=1057959293, end=1057961995;
+graph 	title="soekris cpu(0) : des-cbc with hifn",
+	start=1057973150, end=1057975851;
+text	'<table class="numbers">
+		<tr class="numberheader"><th>type</th>
+		<th>16</th><th>64</th><th>256</th>
+		<th>1k</th><th>8k</th><th>16k</th>
+		<th>32k</th><th>64k</th><th>256k</th></tr>
 
-		<tr><td>des-cbc / cpu</td>
+		<tr class="numberdata"><th>des-cbc / cpu</th>
 		<td>345.96k</td><td>414.68k</td><td>441.75k</td>
 		<td>450.44k</td><td>449.44k</td><td>436.87k</td>
 		<td>449.03k</td><td>435.68k</td><td>451.40k</td></tr>
 
-		<tr><td>des-cbc / hifn</td>
+		<tr class="numberdata"><th>des-cbc / hifn</th>
 		<td>25.21k</td><td>99.10k</td><td>361.29k</td>
 		<td>1213.72k</td><td>3585.13k</td><td>4039.20k</td>
 		<td>4559.23k</td><td>3288991.18k</td><td>12695752.37k</td></tr>
-	</table>
-	</div>';
+	</table>';
 
-group 	"des3 test", host=soekris;
-graph 	title="soekris cpu(0) : 300s des-cbc", 
-	start=1057962065, end=1057964767, 
-	rrdfile=/symon/rrds/soekris/cpu0.rrd;
-graph 	title="soekris cpu(0) : 300s des-cbc with hifn",
-	start=1057975921, end=1057978622, 
-	rrdfile=/symon/rrds/soekris/cpu0.rrd;
-text	"<table>
-		<tr><td>type</td>
-		<td>16 bytes</td><td>64 bytes</td><td>256 bytes</td>
-		<td>1024 bytes</td><td>8192 bytes</td><td>16384 bytes</td>
-		<td>32768 bytes</td><td>65536 bytes</td><td>262144 bytes</td></tr>
+group 	name="des3 test", host=soekris, rrdfile=/symon/rrds/soekris/cpu0.rrd;
 
-		<tr><td>des-ede3-cbc / cpu</td>
+graph 	title="soekris cpu(0): des-ede3-cbc", 
+	start=1057962065, end=1057964767; 
+graph 	title="soekris cpu(0): des-ede3-cbc with hifn",
+	start=1057975921, end=1057978622;
+text	'<table class="numbers">
+		<tr class="numberheader"><th>type</th>
+		<th>16</th><th>64</th><th>256</th>
+		<th>1k</th><th>8k</th><th>16k</th>
+		<th>32k</th><th>64k</th><th>256k</th></tr>
+
+		<tr class="numberdata"><th>des-ede3-cbc / cpu</th>
 		<td>170.23k</td><td>176.77k</td><td>181.15k</td>
 		<td>184.24k</td><td>183.77k</td><td>184.54k</td>
 		<td>172.26k</td><td>182.66k</td><td>184.80k</td></tr>
 
-		<tr><td>des-ede3-cbc / hifn</td>
+		<tr class="numberdata"><th>des-ede3-cbc / hifn</th>
 		<td>24.55k</td><td>96.35k</td><td>353.69k</td>
 		<td>1177.38k</td><td>3567.46k</td><td>4034.60k</td>
 		<td>4553.32k</td><td>3594904.42k</td><td>14423749.01k</td></tr>
-	</table>";
+	</table>';
+
+group	name="rc4 test", host=soekris, rrdfile=/symon/rrds/soekris/cpu0.rrd;
+
+graph	title="soekris cpu(0) : rc4",
+	start=1057964837, end=1057967538;
+graph	title="soekris cpu(0) : rc4 with hifn",
+	start=1057978692, end=1057981393;
+text	'<table class="numbers">
+		<tr class="numberheader"><th>type</th>
+		<th>16</th><th>64</th><th>256</th>
+		<th>1k</th><th>8k</th><th>16k</th>
+		<th>32k</th><th>64k</th><th>256k</th></tr>
+
+		<tr class="numberdata"><th>rc4 / cpu</th>
+              	<td>3193.21k</td><td>4152.92k</td><td>4481.73k</td>
+		<td>4582.34k</td><td>4434.70k</td><td>4113.52k</td>
+		<td>3998.64k</td><td>3999.85k</td><td>4002.44k</td></tr>
+
+		<tr class="numberdata"><th>rc4 / hifn</th>
+		<td>3195.41k</td><td>4153.02k</td><td>4492.05k</td>
+		<td>4583.89k</td><td>4464.37k</td><td>4129.09k</td>
+		<td>3999.53k</td><td>3999.63k</td><td>4002.42k</td></tr>
+	</table>';
+
+group	name="md5 test", host=soekris, rrdfile=/symon/rrds/soekris/cpu0.rrd;
+
+graph	title="soekris cpu(0) : md5",
+	start=1057967608, end=1057970309;
+graph	title="soekris cpu(0) : md5 with hifn",
+	start=1057981462, end=1057984163;
+text	'<table class="numbers">
+		<tr class="numberheader"><th>type</th>
+		<th>16</th><th>64</th><th>256</th>
+		<th>1k</th><th>8k</th><th>16k</th>
+		<th>32k</th><th>64k</th><th>256k</th></tr>
+
+		<tr class="numberdata"><th>md5 / cpu</th>
+		<td>305.79k</td><td>1002.48k</td><td>2583.67k</td>
+		<td>4254.64k</td><td>5119.31k</td><td>5241.46k</td>
+		<td>5350.95k</td><td>5414.73k</td><td>5463.46k</td></tr>
+
+		<tr class="numberdata"><th>md5 / hifn</th>
+		<td>296.51k</td><td>989.79k</td><td>2574.93k</td>
+		<td>4276.39k</td><td>5106.71k</td><td>5238.91k</td>
+		<td>5348.72k</td><td>5412.77k</td><td>5463.82k</td></tr>
+	</table>';
+
+
+group	name="sha1 test", host=soekris, rrdfile=/symon/rrds/soekris/cpu0.rrd;
+
+graph	title="soekris cpu(0) : sha1",
+	start=1057970379, end=1057973080;
+graph	title="soekris cpu(0) : sha1 with hifn",
+	start=1057984233, end=1057986934;
+text	'<table class="numbers">
+		<tr class="numberheader"><th>type</th>
+		<th>16</th><th>64</th><th>256</th>
+		<th>1k</th><th>8k</th><th>16k</th>
+		<th>32k</th><th>64k</th><th>256k</th></tr>
+
+		<tr class="numberdata"><th>sha1 / cpu</th>
+		<td>223.04k</td><td>382.86k</td><td>1019.89k</td>
+		<td>1735.85k</td><td>2280.34k</td><td>2353.02k</td>
+		<td>2393.31k</td><td>2414.54k</td><td>2432.03k</td></tr>
+		<tr class="numberdata"><th>sha1 / hifn</th>
+		<td> 220.91k</td><td>374.98k</td><td>1008.53k</td>
+		<td>1730.88k</td><td>2280.95k</td><td>2355.72k</td>
+		<td>2395.65k</td><td>2417.58k</td><td>2434.18k</td></tr>
+	</table>';

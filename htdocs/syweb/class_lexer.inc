@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_lexer.inc,v 1.7 2003/08/02 12:37:04 dijkstra Exp $ */
+/* $Id: class_lexer.inc,v 1.8 2003/08/02 16:41:49 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -53,7 +53,7 @@ class Lexer {
 	$this->eof = 0;
 	$this->token = '';
 	$this->unget = array();
-	$this->keywordchrs = '/ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.';
+	$this->keywordchrs = '/ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.';
     }
 
     function is_eof() {

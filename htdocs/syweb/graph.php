@@ -1,5 +1,5 @@
 <?
-/* $Id: graph.php,v 1.6 2003/08/02 12:37:04 dijkstra Exp $*/
+/* $Id: graph.php,v 1.7 2003/08/02 16:41:49 dijkstra Exp $*/
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -68,11 +68,15 @@ if ($_REQUEST) {
 	    $cache->expire_key($key);
 	    $rrdtool = new RRDTool();
 	    $graph_file = $cache->obtain_filecache($key);
-	    $rrdtool->graph($graph_file, $definition);
+	    $result = $rrdtool->graph($graph_file, $definition);
 	} else {
 	    $graph_file = $filename;
+	    $result = 1;
 	}
-	output_picture($graph_file);
+
+	if ($result == 1) {
+	    output_picture($graph_file);
+	}
     }
 }
 ?>

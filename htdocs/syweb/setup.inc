@@ -1,5 +1,5 @@
 <?php
-/* $Id: setup.inc,v 1.12 2003/08/02 12:37:04 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.13 2003/08/02 16:41:49 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
@@ -37,7 +37,7 @@ $symon['layout_dir']='/symon';
 /* DEFAULT USER CONFIGURATION ENDS HERE */
 
 /* Troubleshooting section */
-/* $symon['rrdtool_debug']=1; // make rrdtool dump state apache error log */
+$symon['rrdtool_debug']=1; // make rrdtool dump state apache error log */
 /* $symon['layout_debug']=1;  // make layout dump state on screen */
 /* $symon['graph_debug']=1;   // make graph dump state on screen */
 /* $symon['lexer_debug']=1;   // make lexer dump state on screen */
@@ -80,11 +80,11 @@ $symon['defaults'] = array(
 	'type'        => 'named',
 	'default'     => 'today',
 	'namedvalues' => array(
-	    'hour'       => array( 'start' => -3600 ),
-	    'today'      => array( 'start' => -86400 ),
-	    'week'       => array( 'start' => -604800 ),
-	    'month'      => array( 'start' => -2419200 ),
-	    'six_months' => array( 'start' => -14515200 ),
+	    'last hour'       => array( 'start' => -3600 ),
+	    'today'           => array( 'start' => -86400 ),
+	    'last week'       => array( 'start' => -604800 ),
+	    'last month'      => array( 'start' => -2419200 ),
+//	    'six_months' => array( 'start' => -14515200 ),
 	    'custom'     => ''
 	    )
 	),
