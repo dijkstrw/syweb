@@ -1,0 +1,14 @@
+There are a number of input parameters that need to be transferred from one
+unit within the program to the next.
+
+Values that need a place:
+- default settings for a graph
+  need a choice between defaults
+
+- user settings for a graph
+  need to be parameterised
+
+- constraints for graph values
+  apply just before rendering
+
+	
