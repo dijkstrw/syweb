@@ -1,5 +1,5 @@
 <?php
-/* $Id: index.php,v 1.4 2003/07/25 12:31:04 dijkstra Exp $ */
+/* $Id: index.php,v 1.5 2003/07/26 14:41:40 dijkstra Exp $ */
 
 /*
  * Generate the main screen
@@ -167,7 +167,6 @@ if ($session->get('size') == 'custom') {
          if ($layout == 'default') {
 	     $layout = '';
 	 }
-$session->_display();
 	 $l = new Layout($layout);
          // get machines
          $gts = $l->getgrouptitles();

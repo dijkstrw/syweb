@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_vars.inc,v 1.4 2003/07/25 12:31:04 dijkstra Exp $ */
+/* $Id: class_vars.inc,v 1.5 2003/07/26 14:41:40 dijkstra Exp $ */
 
 /* 
  * Vars class
@@ -26,6 +26,8 @@ class Vars {
 	unset($this->vars);
 	if ($frozen != "") {
 	    $this->inject($frozen);
+	} else {
+	    $this->vars = array();
 	}
     }
 
@@ -53,6 +55,13 @@ class Vars {
 	    }
 	} else {
 	    $this->vars = $b->vars;
+	}
+    }
+
+    function addvars($a) {
+	if (isset($a->vars)) {
+	    $b = $this->vars;
+	    $this->vars = array_merge($b, $a->vars);
 	}
     }
 

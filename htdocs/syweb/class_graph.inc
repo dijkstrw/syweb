@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.6 2003/07/25 12:31:04 dijkstra Exp $ */
+/* $Id: class_graph.inc,v 1.7 2003/07/26 14:41:40 dijkstra Exp $ */
 
 /*
  * Graph class
@@ -16,8 +16,6 @@ require_once('graph_defaults.inc');
 class Graph {
     var $template;
     var $vars;
-    var $layout_vars;
-    var $graph_vars;
     var $definition;
     var $url;
 
@@ -28,14 +26,11 @@ class Graph {
 	unset($this->url);
 
 	/* create local state by combining group and local graph args */
-	$temp_vars = new Vars();
 	$this->vars = new Vars();
-	$this->layout_vars = $layout_vars;
-	$this->graph_vars = $graph_vars;
-	$temp_vars->merge($layout_vars, $graph_vars);
-	$this->vars->merge($temp_vars, $session->getvars());
+	$this->vars->addvars($session->getvars());
+	$this->vars->addvars($graph_vars);
+	$this->vars->addvars($layout_vars);
 
-	/* load graph defaults if 'file' and 'graphdefault' are set */
 	if ($this->vars->defp('rrdfile')) { 
 	    $f = $this->vars->get('rrdfile');
 	    if (is_file($f) && 
@@ -44,20 +39,33 @@ class Graph {
 		$rrdtype = $match[2];
 		$rrdwhat = $match[4];
 		$rrdwhich = $match[5];
-		$this->vars->set('rrdtype', $rrdtype);
-		$this->vars->set('rrdwhat', $rrdwhat);
-		$this->vars->set('rrdwhich', $rrdwhich);
-		$this->vars->set('title', $rrdtype.'('.$rrdwhat.$rrdwhich.') of '.$this->vars->get('group'));
 
-		if ($this->vars->defp('graphdefault')) {
-		    $template = get_default_template($rrdtype);
-		    $this->template = preg_split("/\n/", $template);
+		if (!$this->vars->defp('rrdtype')) {
+		    $this->vars->set('rrdtype', $rrdtype);
+		}
+
+		if (!$this->vars->defp('rrdwhat')) {
+		    $this->vars->set('rrdwhat', $rrdwhat);
+		}
+
+		if (!$this->vars->defp('rrdwhich')) {
+		    $this->vars->set('rrdwhich', $rrdwhich);
+		}
+
+		if (!$this->vars->defp('title')) {
+		    $this->vars->set('title', $rrdtype.'('.$rrdwhat.$rrdwhich.') of '.$this->vars->get('group'));
 		}
 	    }
 	}
 
-	/* load template if supplied by user */
-	if ($this->vars->defp('template')) {
+	if (!$this->vars->defp('template')) {
+	    if (!$this->vars->defp('rrdtype')) {
+		$this->_display();
+		runtime_error('graph: trying to load default template, but rrdtype is not set');
+	    }
+	    $template = get_default_template($this->vars->get('rrdtype'));
+	    $this->template = preg_split("/\n/", $template);
+	} else {
 	    $this->template = preg_split("/\n/", $this->vars->get('template'));
 	}
     }
@@ -163,12 +171,11 @@ class Graph {
     
     function _display() {
 	print "\xa template = ";
+	print $this->template;
 	foreach ($this->template as $line) {
 	    print $line . "|";
 	}
 	print "\xa vars = ". $this->vars->tostring();
-	print "\xa layout_vars = ". $this->layout_vars->tostring();
-	print "\xa graph_vars = ". $this->graph_vars->tostring();
 	print "\xa definition = ". $this->definition;
 	if (isset($this->url)) {
 	    print "\xa url = ". $this->url;

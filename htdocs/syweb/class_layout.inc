@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_layout.inc,v 1.6 2003/07/25 12:31:04 dijkstra Exp $ */
+/* $Id: class_layout.inc,v 1.7 2003/07/26 14:41:40 dijkstra Exp $ */
 
 /* 
  * Layout class
@@ -35,9 +35,9 @@ class Layout {
 		return 0;
 	    }
 
-	    $this->load($name);	    
+	    $this->_load($name);	    
 	} else {
-	    $this->generate_default();
+	    $this->_generate_default();
 	}
 
 	if (!isset($this->name)) {
@@ -46,7 +46,7 @@ class Layout {
 	}
     }
 
-    function generate_default() {
+    function _generate_default() {
 	global $symon;
 	
 	if (!is_dir($symon["host_tree"])) {
@@ -54,7 +54,7 @@ class Layout {
 	    return 0;
 	}
 
-	$this->set_name('default');
+	$this->_set_name('default');
 	/* get machines */
 	$root_dir = dir($symon["host_tree"]);
 	while ($machine = $root_dir->read()) {
@@ -65,8 +65,7 @@ class Layout {
 		$groupvars->set('host', $machine);
 		$groupvars->set('dir', $symon["host_tree"].'/'.$machine);
 		$groupvars->set('group', $machine);
-		$groupvars->set('name', $machine);
-		$this->add_group($groupvars);
+		$this->_add_group($groupvars);
 		/* get all graphs */
 		$graph_dir = dir($symon["host_tree"].'/'.$machine);
 		while ($item = $graph_dir->read()) {
@@ -77,14 +76,14 @@ class Layout {
 			$v->set('graphdefault', 'true');
 			$v->set('rrdfile', $symon["host_tree"].'/'.$machine.'/'.$item);
 			$g = new Graph($groupvars, $v);
-			$this->add_item($machine, $g);
+			$this->_add_item($machine, $g);
 		    }
 		}
 	    }
 	}
     }	
 
-    function set_name($name) {
+    function _set_name($name) {
 	global $symon;
 
 	if ($name == '') {
@@ -92,22 +91,22 @@ class Layout {
 	    return 0;
 	}
 
-	$this->reset();
+	$this->_reset();
 	$this->name = $name;
     }
 
-    function add_group(&$vars) {
+    function _add_group(&$vars) {
 	if (get_class($vars) != 'vars') {
 	    print_r($vars);
 	    runtime_error('layout: internal: add_group(vars) - vars are not variables');
 	}
 
-	if (!$vars->defp('name')) {
+	if (!$vars->defp('group')) {
 	    $this->_display();
-	    runtime_error('layout: need a valid name for a group to add');
+	    runtime_error('layout: need a valid group name for a group to add');
 	}
 
-	$name = $vars->get('name');
+	$name = $vars->get('group');
 	if (isset($this->groupvars[$name])) {
 	    $this->_display();
 	    runtime_error("layout: group $name has already been defined");
@@ -116,7 +115,7 @@ class Layout {
 	$this->groups[$name] = array();
     }
 
-    function add_item($groupname, &$value) {
+    function _add_item($groupname, &$value) {
 	if (!isset($this->groupvars[$groupname])) {
 	    $this->_display();
 	    runtime_error("layout: cannot add item $value : group $groupname has not been defined");
@@ -124,14 +123,14 @@ class Layout {
 	array_push($this->groups[$groupname], $value);
     }
 
-    function reset() {
+    function _reset() {
 	/* reset current layout */
 	unset($this->groups);
 	unset($this->groupvars);
 	unset($this->name);
     }
 
-    function load($name) {
+    function _load($name) {
 	global $symon;
 
 	if ($name == '' || $name == 'default' || $name == 'empty') {
@@ -145,48 +144,60 @@ class Layout {
 	$lexer = new Lexer();
 	$lexer->load($name);
 	$groupvars = 0;
-	while (!$lexer->is_eof()) {
-	    $token = $lexer->next_token();
 
+	$token = $lexer->next_token();
+	do {
 	    if ($token === 0) {
 		$token_string = '';
 	    } else {
 		$token_string = $token;
 	    }
-	    print_r($token);
-	    print_r($token_string);
 
 	    switch ($token_string) {
 	    case 'name':
 		$name = $lexer->next_token();
-		$this->set_name($name);
-		$this->parse_semicolon($lexer);
+		$this->_set_name($name);
+		$this->_parse_semicolon($lexer);
 		break;
 	    case 'group':
-		$groupvars = $this->parse_vars($lexer);
-		$this->add_group($groupvars);
-		$this->parse_semicolon($lexer);
+		$groupname = $lexer->next_token();
+		$eol = $lexer->next_token();
+		if ($eol == ',') {
+		    $groupvars = $this->_parse_vars($lexer);
+		} else {
+		    $lexer->unget($eol);
+		    $groupvars = new Vars();
+		}
+		$groupvars->set('group', $groupname);
+		$this->_add_group($groupvars);
+		$this->_parse_semicolon($lexer);
 		break;
 	    case 'graph':
-		$vars = $this->parse_vars($lexer);
+		$vars = $this->_parse_vars($lexer);
 		$item = new Graph($groupvars, $vars);
-		$this->add_item($item);
-		$this->parse_semicolon($lexer);
+		$this->_add_item($groupname, $item);
+		$this->_parse_semicolon($lexer);
 		break;
 	    case 'text':
 		$text = $lexer->next_token();
 		$item = new Text($text);
-		$this->add_item($item);
-		$this->parse_semicolon($lexer);		
+		$this->_add_item($groupname, $item);
+		$this->_parse_semicolon($lexer);		
 		break;
 	    default:
 		$lexer->parse_error('Expected name|group|graph');
 		break;
 	    }
+
+	    $token = $lexer->next_token();
+	} while (!$lexer->is_eof());
+
+	if (isset($symon['layout_debug'])) {
+	    $this->_display();
 	}
     }
     
-    function parse_vars(&$lexer) {
+    function _parse_vars(&$lexer) {
 	$vars = new Vars();
 
 	$token = '';
@@ -203,8 +214,6 @@ class Layout {
 	    $value = $lexer->next_token();
 	    $vars->set($name, $value);
 
-	    print "name = $name, value = $value";
-
 	    $token = $lexer->next_token();
 	    if ($token != ',' && $token != ';') {
 		$lexer->parse_error('Expecting , or ;');
@@ -216,7 +225,7 @@ class Layout {
 	return $vars;
     }
 
-    function parse_semicolon(&$lexer) {
+    function _parse_semicolon(&$lexer) {
 	$token = $lexer->next_token();
 	if ($token != ';') {
 	    $lexer->parse_error('Expected ;');

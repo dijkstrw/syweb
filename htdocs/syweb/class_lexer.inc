@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_lexer.inc,v 1.2 2003/07/25 12:31:04 dijkstra Exp $ */
+/* $Id: class_lexer.inc,v 1.3 2003/07/26 14:41:40 dijkstra Exp $ */
 
 require_once('class_vars.inc');
 
@@ -53,6 +53,13 @@ class Lexer {
 	$this->unget[] = $ch;
     }
 
+    function unget($token) {
+	$items = preg_split('//', $token, -1, PREG_SPLIT_NO_EMPTY);
+	foreach ($items as $k => $item) {
+	    $this->unget_chr($item);
+	}
+    }
+
     function _get_chr() {
 	if ($this->eof) {
 	    runtime_error('internal: trying to get_chr while eof has been signalled');
@@ -103,7 +110,9 @@ class Lexer {
 	    runtime_error('internal: trying next_token while eof has been signalled');
 	}
 
+	$this->token = '';
 	$ch = $this->_get_chr();
+
 	while ($this->eof || !(strpos(" \t\r\n#", $ch) === FALSE)) {
 	    if ($ch == '#') {
 		$this->_get_next_line();
@@ -170,7 +179,7 @@ class Lexer {
     }
 
     function _display() {
-	print "\xa -- token = $this->token";
+	print "<pre>\xa -- token = $this->token";
 	print "\xa lexing $this->filename:$this->lineno";
 	print "\xa line = $this->line";
 	print "\xa items = ";
@@ -185,6 +194,7 @@ class Lexer {
 		print $item. '|';
 	    }
 	}
+	print "\xa eof = $this->eof </pre>";
     }
 
     function _test() {
