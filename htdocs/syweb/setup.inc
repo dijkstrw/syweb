@@ -1,5 +1,5 @@
 <?php
-/* $Id: setup.inc,v 1.15 2004/02/13 16:53:51 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.16 2005/02/04 12:48:57 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
@@ -37,7 +37,7 @@ $symon['layout_dir']='/symon';
 /* DEFAULT USER CONFIGURATION ENDS HERE */
 
 /* Troubleshooting section */
-/* $symon['rrdtool_debug']=1; // make rrdtool dump state apache error log */
+$symon['rrdtool_debug']=1; // make rrdtool dump state apache error log */
 /* $symon['layout_debug']=1;  // make layout dump state on screen */
 /* $symon['graph_debug']=1;   // make graph dump state on screen */
 /* $symon['lexer_debug']=1;   // make lexer dump state on screen */
@@ -78,10 +78,10 @@ $symon['defaults'] = array(
 	),
     'timespan' => array(
 	'type'        => 'named',
-	'default'     => 'today',
+	'default'     => 'last 24 hours',
 	'namedvalues' => array(
 	    'last hour'       => array( 'start' => -3600 ),
-	    'today'           => array( 'start' => -86400 ),
+	    'last 24 hours'   => array( 'start' => -86400 ),
 	    'last week'       => array( 'start' => -604800 ),
 	    'last month'      => array( 'start' => -2419200 ),
 //	    'six_months' => array( 'start' => -14515200 ),

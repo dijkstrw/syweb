@@ -1,4 +1,4 @@
-$Id: INSTALL,v 1.5 2005/01/16 15:59:08 dijkstra Exp $
+$Id: INSTALL,v 1.6 2005/02/04 12:48:57 dijkstra Exp $
 
 Installation
 ------------
@@ -41,4 +41,5 @@ setting in setup.inc.
 
 Point your browser to http://127.0.0.1/syweb/index.php for the main page.
 
-
+Your graphs may be off by a couple of hours. Let apache know in what timezone
+you live by adding a etc/localtime in your chrooted apache dir.

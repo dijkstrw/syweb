@@ -1,8 +1,10 @@
-13/06/2004 - 0.5
+04/03/2005 - 0.5
 
-   - unrecognised rrdfiles are not graphed
+   - pf.layout now also shows daily averages (Gaby Vanhegan)
 
-   - <? -> <?php (Holop Ferenc)
+   - unrecognised rrdfiles are not graphed (use configtest.php for debugging)
+
+   - php open tags (Holop Ferenc)
 
    - alternate index1.php (Holop Ferenc)
 
@@ -18,13 +20,18 @@
 26/02/2004 - 0.4
 
    - added graph for new io and tidied the layouts
+
    - added syweb port
+
    - graph and layout do not work for graphs with numeric ids above 9
      (Stephan Tesch)
+
    - removed typos (Franciszek Holop)
 
 23/11/2003 - 0.3
 
    - added mbuf and sensor graphs
+
    - proc graph has a better display
+
    - layout now complains about rrds in host_tree root

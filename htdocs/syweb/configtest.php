@@ -1,7 +1,22 @@
 <?php
-/* $Id: configtest.php,v 1.9 2005/01/16 15:36:26 dijkstra Exp $ */
+/* $Id: configtest.php,v 1.10 2005/02/04 12:48:57 dijkstra Exp $ */
 
 require_once("setup.inc");
+require_once("tools.inc");
+
+if (isset($symon['layout_dir'])) {
+    $layout_dir = dir($symon['layout_dir']);
+    $layouts = array();
+    while ($layout = $layout_dir->read()) {
+	$file_layout = $symon['layout_dir'].'/'.$layout;
+	$extension = get_extension($layout);
+	$layout = basename($layout, '.layout');
+	if (is_file($file_layout) && $extension == 'layout') {
+	    $symon['defaults']['layout']['namedvalues'][$layout] = $layout;
+	}
+    }
+    $symon['defaults']['layout']['namedvalues']['default'] = 'default';
+}
 
 /* force full error reporting */
 ini_set("display_errors", 1);
@@ -38,6 +53,13 @@ print "\xa".'done</pre>';
 print "<pre>Testing session: ";
 require_once("class_session.inc");
 $session->_test();
+$session->getform('start');
+$session->getform('end');
+$session->getform('width');
+$session->getform('heigth');
+$session->getform('layout');
+$session->getform('timespan');
+$session->getform('size');
 print "\xa"."done</pre>";
 
 print "<pre>Testing rrdtool: ";
@@ -59,6 +81,6 @@ print "\xa"."done</pre>";
 
 print "<pre>Testing layout: ";
 require_once("class_layout.inc");
-$l = new Layout();
+$l = new Layout($session->get("layout"));
 $l->_test();
 print "\xa"."done</pre>";
