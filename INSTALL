@@ -1,11 +1,22 @@
-$Id: INSTALL,v 1.3 2004/02/13 16:51:36 dijkstra Exp $
+$Id: INSTALL,v 1.4 2004/02/27 12:52:20 dijkstra Exp $
 
 Installation
 ------------
 
-Copy htdocs/ and symon/ into /var/www.
+There are 2 ways to install syweb:
 
-Install rrdtool into the chroot using ./symon/install_rrdtool.sh.
+By ports tar: Download ports-syweb-version.tar.gz from the
+              website. Unpack it and cd into ~ports/syweb.
+              Run make install. Install rrdtool into the
+              chroot using
+
+              /usr/local/share/syweb/install_rrdtool.sh.
+
+By hand:      Download syweb-version.tar.gz from the website
+              and copy htdocs/ and symon/ from the archive into
+              /var/www. Install rrdtool into the chroot using
+              ~syweb/install_rrdtool.sh.
+
 
 Make your symon rrds accessable to apache. Move them into /var/www/symon/rrds
 and update symux.

@@ -20,6 +20,8 @@ NO_REGRESS=		Yes
 NO_BUILD=		Yes
 
 PREFIX=			/var/www
+CMDPREFIX=		/usr/local/share/syweb
+
 SUBST_VARS=		V
 
 RUN_DEPENDS=		:rrdtool-*:net/rrdtool \
@@ -28,5 +30,7 @@ RUN_DEPENDS=		:rrdtool-*:net/rrdtool \
 do-install:
 	${TAR} -C ${WRKDIR}/syweb -cpf - htdocs symon | \
 		${TAR} -C ${PREFIX} -xpf -
+	mkdir -p ${PREFIX}/../..${CMDPREFIX}
+	cp ${WRKDIR}/syweb/install_rrdtool.sh ${PREFIX}/../..${CMDPREFIX}
 
 .include <bsd.port.mk>
