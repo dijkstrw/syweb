@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_session.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
+/* $Id: class_session.inc,v 1.3 2003/06/09 18:20:14 dijkstra Exp $
  * 
  * Session class
  * - provides support for user interaction
@@ -76,7 +76,18 @@ class Session {
     function _display() {
 	$this->vars->_display();
     }
+
+    function _test() {
+	$this->getform('end');
+	$this->getform('heigth');
+	$this->getform('layout');
+	$this->getform('size');
+	$this->getform('start');
+	$this->getform('timespan');
+	$this->getform('width');
+    }
 }
+
 if (!isset($session)) {
     $session = new Session();
 }

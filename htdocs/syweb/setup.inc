@@ -1,30 +1,13 @@
 <?php
-/* $Id: setup.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
- * 
- * Configuration directives
- */
+/* $Id: setup.inc,v 1.3 2003/06/09 18:20:14 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
 /* 
- * rrdtool_usage   : how should rrdtool be called
- * - 'extension' = via a php loadable module, recompile your libphp to
- *                 include rrdtool support, or provide rrdtool.so in the php
- *                 module directory)
- * - 'cmdline'   = use rrdtool via the commandline, use rrdtool_cmdline to
- *                 specify where it can be found.  
- * - 'fifo'      = use rrdtool via syrrd, use rrdtool_fifo to specify where 
- *                 it can be found.
- *
- * rrdtool_cmdline : where can rrdtool be found. 
+ * rrdtool_path   : path to rrdtool executable
  */
-//$symon['rrdtool_usage']='extension';
 
-//$symon['rrdtool_usage']='cmdline';
-//$symon['rrdtool_cmdline']='/usr/local/bin/rrdtool';
-
-$symon['rrdtool_usage']='fifo';
-$symon['rrdtool_fifo']='/symon/syrrd-fifo';
+$symon['rrdtool_path']='/bin/rrdtool';
 
 /* 
  * cache_dir       : where are generated graphs to be stored.
