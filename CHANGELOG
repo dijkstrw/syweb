@@ -1,4 +1,8 @@
+28/03/2004 - 0.5
+   - proc rrd files may now contain dots
+
 26/02/2004 - 0.4
+
    - added graph for new io and tidied the layouts
    - added syweb port
    - graph and layout do not work for graphs with numeric ids above 9
