@@ -1,10 +1,11 @@
 #!/bin/sh
 
-# $Id: install_rrdtool.sh,v 1.4 2004/02/27 11:12:15 dijkstra Exp $
+# $Id: install_rrdtool.sh,v 1.5 2005/01/16 15:59:08 dijkstra Exp $
 #
 # Script to install rrdtool inside apache chroot
 
-RRD_CMD=/usr/local/bin/rrdtool
+RRD_CMD=${RRD_CMD:-/usr/local/bin/rrdtool}
+PREFIX=${PREFIX:-/var/www}
 
 if [ ! -x ${RRD_CMD} ]; then
     echo cannot find rrdtool - exiting
@@ -29,7 +30,7 @@ if [ "${LIBS}x" = x ]; then
     exit 0
 fi
 
-cd /var/www
+cd ${PREFIX}
 mkdir -p bin usr/lib usr/libexec
 cp -f $LIBS usr/lib
 cp -f ${RRD_CMD} bin

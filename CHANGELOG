@@ -1,4 +1,18 @@
-28/03/2004 - 0.5
+13/06/2004 - 0.5
+
+   - unrecognised rrdfiles are not graphed
+
+   - <? -> <?php (Holop Ferenc)
+
+   - alternate index1.php (Holop Ferenc)
+
+   - textual: INSTALL (Hiddo Hut)
+
+   - default layout is now sorted alphabetically (Jan Sipke
+     van der Veen)
+
+   - port changes (Nikolay Sturm)
+
    - proc rrd files may now contain dots
 
 26/02/2004 - 0.4

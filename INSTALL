@@ -1,4 +1,4 @@
-$Id: INSTALL,v 1.4 2004/02/27 12:52:20 dijkstra Exp $
+$Id: INSTALL,v 1.5 2005/01/16 15:59:08 dijkstra Exp $
 
 Installation
 ------------
@@ -21,8 +21,8 @@ By hand:      Download syweb-version.tar.gz from the website
 Make your symon rrds accessable to apache. Move them into /var/www/symon/rrds
 and update symux.
 
-Customise /var/www/htdocs/setup.inc. The supplied setup.inc should work fine if
-you are using an chrooted apache and have copied all the files as
+Customise /var/www/htdocs/syweb/setup.inc. The supplied setup.inc should work
+fine if you are using an chrooted apache and have copied all the files as
 instructed. Interesting things to set in setup.inc:
 
 $symon['cache_duration'] - set this to the number of seconds that generated

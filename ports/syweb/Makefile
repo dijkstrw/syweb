@@ -1,7 +1,7 @@
 # $OpenBSD: Makefile,v 1.7 2003/03/31 22:13:51 dhartmei Exp $
 
 COMMENT=		"web frontend to symon"
-V=			0.4
+V=			0.5
 DISTNAME=		syweb-${V}
 CATEGORIES=		sysutils
 
@@ -19,10 +19,13 @@ MASTER_SITES=		${HOMEPAGE}/philes/
 NO_REGRESS=		Yes
 NO_BUILD=		Yes
 
+.if !defined(CMDPREFIX)
+PREFIX?=		${LOCALBASE}
+CMDPREFIX:=		${PREFIX}/share/syweb
+.endif
+MAKE_ENV+=		CMDPREFIX='${CMDPREFIX}'
 PREFIX=			/var/www
-CMDPREFIX=		/usr/local/share/syweb
-
-SUBST_VARS=		V
+SUBST_VARS=		V CMDPREFIX
 
 RUN_DEPENDS=		:rrdtool-*:net/rrdtool \
 			:php4-core->4.2.3:www/php4/core
@@ -30,7 +33,8 @@ RUN_DEPENDS=		:rrdtool-*:net/rrdtool \
 do-install:
 	${TAR} -C ${WRKDIR}/syweb -cpf - htdocs symon | \
 		${TAR} -C ${PREFIX} -xpf -
-	mkdir -p ${PREFIX}/../..${CMDPREFIX}
-	cp ${WRKDIR}/syweb/install_rrdtool.sh ${PREFIX}/../..${CMDPREFIX}
+	echo aap is ${CMDPREFIX}
+	${INSTALL_DATA_DIR} ${CMDPREFIX}
+	${INSTALL_SCRIPT} ${WRKDIR}/syweb/install_rrdtool.sh ${CMDPREFIX}
 
 .include <bsd.port.mk>

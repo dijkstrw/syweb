@@ -1,4 +1,4 @@
-$Id: README,v 1.5 2004/02/13 16:51:36 dijkstra Exp $
+$Id: README,v 1.6 2005/01/16 15:59:08 dijkstra Exp $
 
 Syweb is the new frontend to symon/symux. Syweb was built to deal with:
 
@@ -39,7 +39,7 @@ browser can support.
 5. User layouts
 
 User layouts are files that contain recipes for a screen layout. I use layouts,
-for instance, to make the experiments pages. They give me the ability to make
-once off rrdtool graphs that do not move in time that highlight a particular
+for instance, to make experiments pages. They give me the ability to make once
+off rrdtool graphs that do not move in time that highlight a particular
 experiment. Layouts can also be used to group all network interfaces on one
 page, only show the cpu usage of zeus and belial, etc.

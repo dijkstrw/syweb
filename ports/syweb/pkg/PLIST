@@ -22,9 +22,9 @@ symon/hifn_test.layout
 symon/pf.layout
 symon/total_firewall.layout
 @exec mkdir -p %D/symon/cache
-@exec chown www.www %D/symon/cache
+@exec chown www:www %D/symon/cache
 @exec mkdir -p %D/symon/rrds
-@cwd /usr/local/share/syweb
+@cwd ${CMDPREFIX}
 install_rrdtool.sh
 @dirrm htdocs/syweb
 @dirrm htdocs/symon/cache
