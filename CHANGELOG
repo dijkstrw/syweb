@@ -1,0 +1,8 @@
+02/04/2004 - 0.4
+   - graph and layout do not work for graphs with numeric ids above 9 (Stephan Tesch)
+
+23/11/2003 - 0.3
+
+   - added mbuf and sensor graphs
+   - proc graph has a better display
+   - layout now complains about rrds in host_tree root

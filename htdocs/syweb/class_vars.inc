@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_vars.inc,v 1.9 2003/10/03 14:38:08 dijkstra Exp $ */
+/* $Id: class_vars.inc,v 1.10 2004/02/02 07:30:47 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -131,7 +131,6 @@ class Vars {
     }
 
     function _display($name="vars") {
-	print "\xa $name=";
 	if (is_array($this->vars)) {
 	    foreach ($this->vars as $key => $value) {
 		print "\xa  ".$key.'='.$value;

@@ -1,5 +1,5 @@
 <?php
-/* $Id: graph_defaults.inc,v 1.5 2003/08/02 16:41:49 dijkstra Exp $ */
+/* $Id: graph_defaults.inc,v 1.6 2004/02/02 07:30:47 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -299,40 +299,138 @@ CDEF:nodata=number,UN,0,*
 COMMENT:                 min       avg       max       last\n
 LINE1:nodata#FF0000
 AREA:number#0000FF:number     
-GPRINT:number:MIN: %5.0lf 
+GPRINT:number:MIN:%5.0lf 
 GPRINT:number:AVERAGE:%5.0lf 
 GPRINT:number:MAX:%5.0lf 
 GPRINT:number:LAST:%5.0lf \n
-AREA:uticks#00FF00:uticks    
-GPRINT:uticks:MIN: %3.2lf %s
+AREA:uticks#00FF00:uticks 
+GPRINT:uticks:MIN:%3.2lf %s
 GPRINT:uticks:AVERAGE:%3.2lf %s
 GPRINT:uticks:MAX:%3.2lf %s
 GPRINT:uticks:LAST:%3.2lf %s\n
-STACK:sticks#DDA0DD:sticks    
-GPRINT:sticks:MIN: %3.2lf %s
+STACK:sticks#DDA0DD:sticks 
+GPRINT:sticks:MIN:%3.2lf %s
 GPRINT:sticks:AVERAGE:%3.2lf %s
 GPRINT:sticks:MAX:%3.2lf %s
 GPRINT:sticks:LAST:%3.2lf %s\n
-STACK:iticks#9932CC:iticks   
-GPRINT:iticks:MIN: %3.2lf %s
+STACK:iticks#9932CC:iticks 
+GPRINT:iticks:MIN:%3.2lf %s
 GPRINT:iticks:AVERAGE:%3.2lf %s
 GPRINT:iticks:MAX:%3.2lf %s
 GPRINT:iticks:LAST:%3.2lf %s\n
-STACK:null#000000:cpusec   
+COMMENT:  cpusec\g
 GPRINT:cpusec:MIN: %5.0lf 
 GPRINT:cpusec:AVERAGE:%5.0lf 
 GPRINT:cpusec:MAX:%5.0lf 
 GPRINT:cpusec:LAST:%5.0lf \n
-LINE1:iprocsz#555555:procsz    
+COMMENT:  procsz\g
 GPRINT:procsz:MIN: %3.2lf %s
 GPRINT:procsz:AVERAGE:%3.2lf %S
 GPRINT:procsz:MAX:%3.2lf %S
 GPRINT:procsz:LAST:%3.2lf %S\n
-LINE1:irsssz#777777:rsssz     
+COMMENT:  rsssz\g
 GPRINT:rsssz:MIN:  %3.2lf %S
 GPRINT:rsssz:AVERAGE:%3.2lf %S
 GPRINT:rsssz:MAX:%3.2lf %S
 GPRINT:rsssz:LAST:%3.2lf %S\n
+';
+           case 'mbuf':
+return '
+-t %title%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:totmbufs=%rrdfile%:totmbufs:AVERAGE
+DEF:mt_data=%rrdfile%:mt_data:AVERAGE
+DEF:mt_oobdata=%rrdfile%:mt_oobdata:AVERAGE
+DEF:mt_control=%rrdfile%:mt_control:AVERAGE
+DEF:mt_header=%rrdfile%:mt_header:AVERAGE
+DEF:mt_ftable=%rrdfile%:mt_ftable:AVERAGE
+DEF:mt_soname=%rrdfile%:mt_soname:AVERAGE
+DEF:mt_soopts=%rrdfile%:mt_soopts:AVERAGE
+DEF:pgused=%rrdfile%:pgused:AVERAGE
+DEF:pgtotal=%rrdfile%:pgtotal:AVERAGE
+DEF:totmem=%rrdfile%:totmem:AVERAGE
+DEF:totpct=%rrdfile%:totpct:AVERAGE
+DEF:m_drops=%rrdfile%:m_drops:AVERAGE
+DEF:m_wait=%rrdfile%:m_wait:AVERAGE
+DEF:m_drain=%rrdfile%:m_drain:AVERAGE
+CDEF:nodata=totmbufs,UN,0,*
+COMMENT:                 min       avg       max       last\n
+LINE1:nodata#FF0000
+AREA:mt_data#00FF00:mt_data       
+PRINT:mt_data:MIN:  %3.2lf %S
+GPRINT:mt_data:AVERAGE:%3.2lf %S
+GPRINT:mt_data:MAX:%3.2lf %S
+GPRINT:mt_data:LAST:%3.2lf %S\n
+STACK:mt_oobdata#888C00:mt_oobdata
+GPRINT:mt_oobdata:MIN:  %3.2lf %S
+GPRINT:mt_oobdata:AVERAGE:%3.2lf %S
+GPRINT:mt_oobdata:MAX:%3.2lf %S
+GPRINT:mt_oobdata:LAST:%3.2lf %S\n
+STACK:mt_control#FF8C00:mt_control
+GPRINT:mt_control:MIN:  %3.2lf %S
+GPRINT:mt_control:AVERAGE:%3.2lf %S
+GPRINT:mt_control:MAX:%3.2lf %S
+GPRINT:mt_control:LAST:%3.2lf %S\n
+STACK:mt_header#DDA0DD:mt_header  
+GPRINT:mt_header:MIN:  %3.2lf %S
+GPRINT:mt_header:AVERAGE:%3.2lf %S
+GPRINT:mt_header:MAX:%3.2lf %S
+GPRINT:mt_header:LAST:%3.2lf %S\n
+STACK:mt_ftable#CC3299:mt_ftable  
+GPRINT:mt_ftable:MIN:  %3.2lf %S
+GPRINT:mt_ftable:AVERAGE:%3.2lf %S
+GPRINT:mt_ftable:MAX:%3.2lf %S
+GPRINT:mt_ftable:LAST:%3.2lf %S\n
+STACK:mt_soname#9932CC:mt_soname  
+GPRINT:mt_soname:MIN:  %3.2lf %S
+GPRINT:mt_soname:AVERAGE:%3.2lf %S
+GPRINT:mt_soname:MAX:%3.2lf %S
+GPRINT:mt_soname:LAST:%3.2lf %S\n
+STACK:mt_soopts#3299CC:mt_soopts  
+GPRINT:mt_soopts:MIN:  %3.2lf %S
+GPRINT:mt_soopts:AVERAGE:%3.2lf %S
+GPRINT:mt_soopts:MAX:%3.2lf %S
+GPRINT:mt_soopts:LAST:%3.2lf %S\n
+LINE1:totmbufs#000000:totmbufs    
+GPRINT:totmbufs:MIN:  %3.2lf %S
+GPRINT:totmbufs:AVERAGE:%3.2lf %S
+GPRINT:totmbufs:MAX:%3.2lf %S
+GPRINT:totmbufs:LAST:%3.2lf %S\n
+LINE1:m_drops#ff0000:m_drops      
+GPRINT:m_drops:MIN:  %3.2lf %S
+GPRINT:m_drops:AVERAGE:%3.2lf %S
+GPRINT:m_drops:MAX:%3.2lf %S
+GPRINT:m_drops:LAST:%3.2lf %S\n
+LINE1:m_drain#00ff00:m_drain     
+GPRINT:m_drain:MIN:  %3.2lf %S
+GPRINT:m_drain:AVERAGE:%3.2lf %S
+GPRINT:m_drain:MAX:%3.2lf %S
+GPRINT:m_drain:LAST:%3.2lf %S\n
+LINE1:m_wait#0000ff:m_wait      
+GPRINT:m_wait:MIN:  %3.2lf %S
+GPRINT:m_wait:AVERAGE:%3.2lf %S
+GPRINT:m_wait:MAX:%3.2lf %S
+GPRINT:m_wait:LAST:%3.2lf %S\n
+';
+           case 'sensor':
+return '
+-t %title%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:value=%rrdfile%:value:AVERAGE
+CDEF:nodata=value,UN,0,*
+COMMENT:                 min       avg       max       last\n
+LINE1:nodata#FF0000
+LINE1:value#00FF00:value
+GPRINT:value:MIN:  %3.2lf %S
+GPRINT:value:AVERAGE:%3.2lf %S
+GPRINT:value:MAX:%3.2lf %S
+GPRINT:value:LAST:%3.2lf %S\n
 ';
             default:
 		return'

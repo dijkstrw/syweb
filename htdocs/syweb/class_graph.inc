@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.12 2003/10/03 14:38:07 dijkstra Exp $ */
+/* $Id: class_graph.inc,v 1.13 2004/02/02 07:30:47 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -33,7 +33,7 @@
 
 /*
  * Graph class
- * 
+ *
  * Generates rrdtool recipes by rewriting a template using a joined set of all
  * variables (layout vars, graph vars, session vars - in order of precendence).
  */
@@ -71,10 +71,10 @@ class Graph {
 	$this->vars->addvars($this->graph_vars);
 	$this->vars->addvars($this->group_vars);
 
-	if ($this->vars->defp('rrdfile')) { 
+	if ($this->vars->defp('rrdfile')) {
 	    $f = $this->vars->get('rrdfile');
-	    if (is_file($f) && 
-		preg_match("/^(.*\/)?(cpu|if|io|mem|pf|proc|debug|mbuf)(_([a-z]+))?([0-9]?).rrd$/", 
+	    if (is_file($f) &&
+		preg_match("/^(.*\/)?(cpu|if|io|mem|pf|proc|debug|mbuf|sensor)(_([a-z]+))?([0-9]{0,2}).rrd$/",
 			   $f, $match)) {
 		$rrdtype = $match[2];
 		$rrdwhat = $match[4];
@@ -109,7 +109,7 @@ class Graph {
 	    $this->template = preg_split("/\n/", $this->vars->get('template'));
 	}
     }
-    
+
     function parse(&$lexer) {
 	$this->graph_vars = new Vars();
 	$this->graph_vars->parse($lexer);
@@ -133,14 +133,14 @@ class Graph {
 	}
     }
 
-    
+
     function _save() {
 	global $cache;
 	global $symon;
 
 	$this->_makevars();
 
-	if (isset($symon['graph_debug'])) { 
+	if (isset($symon['graph_debug'])) {
 	    print "<pre>";
 	    $this->_display();
 	    print "</pre>";
@@ -148,7 +148,7 @@ class Graph {
 
 	$this->_preprocess();
 
-	if (isset($symon['graph_debug'])) { 
+	if (isset($symon['graph_debug'])) {
 	    print "<pre>\xa preprocessed template = ";
 	    foreach ($this->definition as $line) {
 		print "\xa    '$line'";
@@ -165,11 +165,11 @@ class Graph {
 	    }
 	    print "</pre>";
 	}
-	    
+
 	$seed = $this->vars->tostring();
-	$graph_command = implode("\n", $this->definition); 
+	$graph_command = implode("\n", $this->definition);
 	$this->url = $cache->insert($graph_command, '.txt', $seed);
-	
+
 	if (isset($symon['graph_debug'])) {
 	    print "<pre>\xa url = ". $this->url. "</pre>";
 	}
@@ -187,7 +187,7 @@ class Graph {
 	    $startpos = strpos($t, "%", 0);
 	    if ($startpos + 1 > strlen($t)) {
 		$endpos = false;
-	    } else { 
+	    } else {
 		$endpos = strpos($t, "%", $startpos + 1);
 	    }
 	    while ($startpos !== false && $endpos !== false) {
@@ -209,7 +209,7 @@ class Graph {
 		$startpos=strpos($t, "%", 0);
 		if ($startpos + 1 > strlen($t)) {
 		    $endpos = false;
-		} else { 
+		} else {
 		    $endpos = strpos($t, "%", $startpos + 1);
 		}
 	    }
@@ -255,19 +255,29 @@ class Graph {
 	}
 	$this->definition = preg_split("/\n/", $definition);
     }
-    
+
     function _display() {
-	print "\xa graph=";
+	print "\xa graph ";
 	if (isset($this->template)) {
 	    print "\xa  template=";
 	    foreach ($this->template as $line) {
 		print "\xa    '$line'";
 	    }
-	    if (isset($this->vars)) {
-		$this->vars->_display("vars");
+	}
+	if (isset($this->vars)) {
+	    $vars = $this->vars->tostring();
+	    if (strlen($vars) > 0) {
+		print $vars;
 	    }
+	    print ";";
+	} else if (isset($this->graph_vars)) {
+	    $vars = $this->graph_vars->tostring();
+	    if (strlen($vars) > 0) {
+		print $vars;
+	    }
+	    print ";";
 	}
     }
 }
-    
+
 ?>

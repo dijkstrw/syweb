@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_layout.inc,v 1.10 2003/08/02 12:37:04 dijkstra Exp $ */
+/* $Id: class_layout.inc,v 1.11 2004/02/02 07:30:47 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -31,7 +31,7 @@
  *
  */
 
-/* 
+/*
  * Layout class
  *
  * - load a layout from disk if a layout was specified
@@ -51,7 +51,7 @@ class Layout {
 
     function Layout($name = '') {
 	global $symon;
-	
+
 	$this->_reset();
 
 	if ($name != '') {
@@ -64,7 +64,7 @@ class Layout {
 		return 0;
 	    }
 
-	    $this->_load($name);	    
+	    $this->_load($name);
 	} else {
 	    $this->_generate_default();
 	}
@@ -77,7 +77,7 @@ class Layout {
 
     function _generate_default() {
 	global $symon;
-	
+
 	if (!is_dir($symon["host_tree"])) {
 	    config_error("host_tree", "does not point to a directory");
 	    return 0;
@@ -86,8 +86,11 @@ class Layout {
 	/* get machines */
 	$root_dir = dir($symon["host_tree"]);
 	while ($machine = $root_dir->read()) {
-	    if ($machine != '.' && 
-		$machine != '..' && 
+	    if (is_file($symon["host_tree"]."/".$machine)) {
+		runtime_error('$symon["host_tree"] should contain machine directories, not files. ($symon["host_tree"]/cpu0.rrd => $symon["host_tree"]/localhost/cpu0.rrd)');
+	    }
+	    if ($machine != '.' &&
+		$machine != '..' &&
 		is_dir($symon["host_tree"]."/".$machine)) {
 		$groupvars = new Vars();
 		$groupvars->set('host', $machine);
@@ -99,7 +102,7 @@ class Layout {
 		while ($item = $graph_dir->read()) {
 		    if ($item != '.' &&
 			$item != '..' &&
-			preg_match("/^([a-z]+)(_([a-z]+))?([0-9]?).rrd$/", $item)) {
+			preg_match("/^([a-z]+)(_([a-z]+))?([0-9]{0,2}).rrd$/", $item)) {
 			$v = new Vars();
 			$v->set('rrdfile', $symon["host_tree"].'/'.$machine.'/'.$item);
 			$g = new Graph($groupvars);
@@ -109,7 +112,7 @@ class Layout {
 		}
 	    }
 	}
-    }	
+    }
 
     function _add_group(&$vars) {
 	if (get_class($vars) != 'vars') {
@@ -203,7 +206,7 @@ class Layout {
 	    $this->_display();
 	}
     }
-    
+
     function render() {
 	reset($this->groups);
 	if (is_array($this->groups)) {
