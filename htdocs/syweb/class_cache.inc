@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_cache.inc,v 1.5 2003/08/02 10:18:00 dijkstra Exp $ */
+/* $Id: class_cache.inc,v 1.6 2003/08/02 12:37:04 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -38,7 +38,7 @@
  * The current implementation gets the date once at class creation. All files
  * in the cache are evaluated on class creation and are deleted if eligable.
  * 
- * $runtime_args['cache_keepstale'] : set to disable file deletion.
+ * $symon['cache_keepstale'] : set to disable file deletion.
  *
  * Typical use:
  *
@@ -50,7 +50,7 @@
  * key <key>.
  */
 require_once("setup.inc");
-require_once("error.inc");
+require_once("tools.inc");
 
 class Cache {
     var $db;
@@ -96,13 +96,13 @@ class Cache {
     }
 
     function _cache($filename) {
-	global $runtime_args;
+	global $symon;
 
 	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i", 
 		       $filename, $match)) {
 	    $this->db[$match[2]] = $filename;
 	    if (($this->timestamp > $match[1]) &&
-		(!isset($runtime_args['cache_keepstale']))) {
+		(!isset($symon['cache_keepstale']))) {
 		$this->expire_key($match[2]);
 	    }
 	} else {
@@ -111,7 +111,7 @@ class Cache {
 	}
     }
 
-    function iscached($filename) {
+    function _iscached($filename) {
 	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i", 
 		       $filename, $match)) {
 	    return isset($this->db[$match[2]]);
@@ -125,7 +125,7 @@ class Cache {
 	}
     }
     
-    function get($filename) {
+    function _get($filename) {
 	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i", 
 		       $filename, $match)) {
 	    if (isset($this->db[$match[2]])) {
@@ -163,7 +163,7 @@ class Cache {
 
 	$key = md5($args);
 
-	if (!$this->iscached($key)) {
+	if (!$this->_iscached($key)) {
 	    $this->_cache($this->timestamp . '_' . $key . $extension);
 	    $filename = $this->getfilename($key);
 	    if (strlen($content) > 0) {
@@ -175,7 +175,7 @@ class Cache {
     }
 
     function obtain_filecache($key) {
-	if (!$this->iscached($key)) {
+	if (!$this->_iscached($key)) {
 	    $this->_cache($this->timestamp . '_' . $key);
 	}
 	
@@ -185,21 +185,11 @@ class Cache {
     function getfilename($key) {
 	global $symon;
 
-	if ($this->iscached($key)) {
-	    $filename = $this->get($key);
+	if ($this->_iscached($key)) {
+	    $filename = $this->_get($key);
 	    return $symon["cache_dir"].'/'.$filename;
 	} else {
 	    return '';
-	}
-    }
-
-    function expire_file($filename) {
-	if (preg_match("/^([0-9]+)_(([0-9a-f]+\.[a-z]+)|([0-9a-f]+))$/i", $filename, $match)) {
-	    $key = $match[2];
-	    $this->expire_key($key);
-	} else {
-	    runtime_error("'".$file."' is not a cache file");
-	    return 0;
 	}
     }
 
@@ -216,7 +206,7 @@ class Cache {
 	unset($this->db[$key]);
     }
     
-    function expire_all() {
+    function _expire_all() {
 	if (is_array($this->db)) {
 	    foreach($this->db as $key => $value) {
 		$this->expire_key($key);
@@ -240,7 +230,7 @@ class Cache {
 	$this->_display();
 
 	print "\xa flushing cache";
-	$this->expire_all();
+	$this->_expire_all();
 
 	print "\xa insert tests 1 2 3";
 	$c1 = $this->insert($r1);
@@ -250,7 +240,7 @@ class Cache {
 	print "\xa display current cache\xa";
 	$this->_display();
 	print "\xa flushing cache";
-	$this->expire_all();
+	$this->_expire_all();
     }
 }
 

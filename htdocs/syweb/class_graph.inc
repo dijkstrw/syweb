@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.10 2003/08/02 10:18:00 dijkstra Exp $ */
+/* $Id: class_graph.inc,v 1.11 2003/08/02 12:37:04 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -47,10 +47,19 @@ class Graph {
     var $template;
     var $vars;
     var $graph_vars;
+    var $group_vars;
     var $definition;
     var $url;
 
-    function Graph(&$layout_vars, &$graph_vars) {
+    function Graph(&$group_vars) {
+	$this->group_vars = $group_vars;
+    }
+
+    function set_graph_vars(&$graph_vars) {
+	$this->graph_vars = $graph_vars;
+    }
+
+    function _makevars() {
 	global $session;
 
 	$this->definition = '';
@@ -59,11 +68,8 @@ class Graph {
 	/* create local state by combining group and local graph args */
 	$this->vars = new Vars();
 	$this->vars->addvars($session->getvars());
-	$this->vars->addvars($graph_vars);
-	$this->vars->addvars($layout_vars);
-
-	/* Keep a local copy of graph_vars for _display */
-	$this->graph_vars = $graph_vars;
+	$this->vars->addvars($this->graph_vars);
+	$this->vars->addvars($this->group_vars);
 
 	if ($this->vars->defp('rrdfile')) { 
 	    $f = $this->vars->get('rrdfile');
@@ -104,6 +110,11 @@ class Graph {
 	}
     }
     
+    function parse(&$lexer) {
+	$this->graph_vars = new Vars();
+	$this->graph_vars->parse($lexer);
+    }
+
     function render() {
 	$this->_save();
 			print '
@@ -115,7 +126,7 @@ class Graph {
 
     function _url() {
 	if (!isset($this->url)) {
-	    runtime_error("need to save the graph before an url can be requested");
+	    runtime_error("graph: internal error : need to save the graph before an url can be requested");
 	    return '';
 	} else {
 	    return $this->url;
@@ -126,6 +137,8 @@ class Graph {
     function _save() {
 	global $cache;
 	global $symon;
+
+	$this->_makevars();
 
 	if (isset($symon['graph_debug'])) { 
 	    $this->_display();
@@ -138,7 +151,7 @@ class Graph {
 	    }
 	}
 
-	$this->preprocess();
+	$this->_preprocess();
 
 	if (isset($symon['graph_debug'])) { 
 	    print "\xa preprocessed template = ";
@@ -147,7 +160,7 @@ class Graph {
 	    }
 	}
 
-	$this->constrain();
+	$this->_constrain();
 
 	if (isset($symon['graph_debug'])) {
 	    print "\xa constrained template = ";
@@ -165,11 +178,8 @@ class Graph {
 	}
     }
 
-    function anchor() {
-    }
-       
     /* fill template with variables */
-    function preprocess() {
+    function _preprocess() {
 	$definition = '';
 	if (!isset($this->template) || !is_array($this->template)) {
 	    return;
@@ -198,7 +208,7 @@ class Graph {
 	$this->definition = preg_split("/\n/", $definition);
     }
     /* constrain arguments */
-    function constrain() {
+    function _constrain() {
 	global $symon;
 
 	$definition = '';

@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_session.inc,v 1.7 2003/08/02 10:18:00 dijkstra Exp $ */
+/* $Id: class_session.inc,v 1.8 2003/08/02 12:37:04 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -64,9 +64,9 @@ class Session {
 	}
 	
 	if (!isset($value)) {
-	    $value = getformdefault($name);
+	    $value = $this->getformdefault($name);
 	} else {
-	    $value = getformconstrained($name, $value);
+	    $value = $this->getformconstrained($name, $value);
 	}
 	
 	/* unroll items if named var selected */
@@ -98,6 +98,45 @@ class Session {
 	    }
 	    print 'value="'.$k.'">'.$v."</option>\xa";
 	}
+    }
+
+    function getformdefault($name) {
+	global $symon;
+	
+	if (!isset($symon['defaults'][$name]['default'])) {
+	    runtime_error('session: unknown variable "'.$name.'" requested');
+	}
+	
+	$value = $symon['defaults'][$name]['default'];
+	
+	return $value;
+    }
+    
+    function getformconstrained($name, $value) {
+	global $symon;
+	
+	if (!isset($symon['defaults'][$name])) {
+	    runtime_error('session: unknown variable "'.$name.'" requested');
+	}
+	
+	switch ($symon['defaults'][$name]['type']) {
+	case 'named':
+	    if (!isset($symon['defaults'][$name]['namedvalues'][$value])) {
+		$value = getformdefault($name);
+	    }
+	    break;
+	case 'integer':
+	    if ($value < $symon['defaults'][$name]['bounds']['min'] || 
+		$value > $symon['defaults'][$name]['bounds']['max']) {
+		$value = getformdefault($name);
+	    }
+	    break;
+	default:
+	    runtime_error('session: unknown variable type "'.$symon['defaults'][$name]['type'].'" requested');
+	    break;
+	}
+
+	return $value;
     }
 
     function purge() {

@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_vars.inc,v 1.7 2003/08/02 10:18:00 dijkstra Exp $ */
+/* $Id: class_vars.inc,v 1.8 2003/08/02 12:37:04 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -37,9 +37,8 @@
  * - read and write the repository to a single line string
  * - merge two repositories
  */
-require_once("error.inc");
+require_once("class_lexer.inc");
 require_once("tools.inc");
-
 
 $chr2html = array(
     "\xa" => '&#10;',
@@ -105,6 +104,30 @@ class Vars {
 
     function defp($k) {
 	return isset($this->vars[$k]);
+    }
+
+    function parse(&$lexer) {
+	$token = '';
+	$done_parsing = 0;
+
+	while (!$done_parsing) {
+	    $name = $lexer->next_token();
+
+	    $equals = $lexer->next_token();
+	    if ($equals != '=') {
+		$lexer->parse_error('Expecting name=value');
+	    }
+
+	    $value = $lexer->next_token();
+	    $this->set($name, $value);
+
+	    $token = $lexer->next_token();
+
+	    if ($token != ',') {
+		$lexer->unget($token);
+		$done_parsing = 1;
+	    }
+	}
     }
 
     function _display() {

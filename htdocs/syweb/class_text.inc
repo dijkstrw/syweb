@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_text.inc,v 1.3 2003/08/02 10:18:00 dijkstra Exp $ */
+/* $Id: class_text.inc,v 1.4 2003/08/02 12:37:04 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -37,14 +37,20 @@
  * Layout item that holds text to be printed verbatim
  */
 require_once('class_vars.inc');
+require_once('class_lexer.inc');
 
 class Text {
     var $text;
 
-    function Text(&$text) {
+    function Text($text='') {
 	$this->text = $text;
     }
     
+    function parse(&$lexer) {
+	$token = $lexer->next_token();
+	$this->text = $token;
+    }
+
     function render() {
 	print $this->text;
     }

@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_rrdtool.inc,v 1.7 2003/08/02 10:18:00 dijkstra Exp $ */
+/* $Id: class_rrdtool.inc,v 1.8 2003/08/02 12:37:04 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -35,7 +35,7 @@
  * This class provides a convenient interface to rrdtool.
  */
 require_once('setup.inc');
-require_once('error.inc');
+require_once('tools.inc');
  
 class RRDTool {
     var $cmdline;

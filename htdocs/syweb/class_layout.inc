@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_layout.inc,v 1.9 2003/08/02 10:18:00 dijkstra Exp $ */
+/* $Id: class_layout.inc,v 1.10 2003/08/02 12:37:04 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -42,9 +42,7 @@ require_once('class_vars.inc');
 require_once('class_graph.inc');
 require_once('class_text.inc');
 require_once('class_lexer.inc');
-
 require_once('setup.inc');
-require_once('error.inc');
 require_once('tools.inc');
 
 class Layout {
@@ -103,9 +101,9 @@ class Layout {
 			$item != '..' &&
 			preg_match("/^([a-z]+)(_([a-z]+))?([0-9]?).rrd$/", $item)) {
 			$v = new Vars();
-			$v->set('graphdefault', 'true');
 			$v->set('rrdfile', $symon["host_tree"].'/'.$machine.'/'.$item);
-			$g = new Graph($groupvars, $v);
+			$g = new Graph($groupvars);
+			$g->set_graph_vars($v);
 			$this->_add_item($machine, $g);
 		    }
 		}
@@ -172,23 +170,27 @@ class Layout {
 
 	    switch ($token_string) {
 	    case 'group':
-		$groupvars = $this->_parse_vars($lexer);
+		$groupvars = new Vars();
+		$groupvars->parse($lexer);
+		$lexer->parse_semicolon();
 		$this->_add_group($groupvars);
-		$this->_parse_semicolon($lexer);
 		$groupname = $groupvars->get('name');
 		break;
+
 	    case 'graph':
-		$vars = $this->_parse_vars($lexer);
-		$item = new Graph($groupvars, $vars);
-		$this->_add_item($groupname, $item);
-		$this->_parse_semicolon($lexer);
+		$graph = new Graph($groupvars);
+		$graph->parse($lexer);
+		$lexer->parse_semicolon();
+		$this->_add_item($groupname, $graph);
 		break;
+
 	    case 'text':
-		$text = $lexer->next_token();
-		$item = new Text($text);
-		$this->_add_item($groupname, $item);
-		$this->_parse_semicolon($lexer);		
+		$text = new Text();
+		$text->parse($lexer);
+		$lexer->parse_semicolon();
+		$this->_add_item($groupname, $text);
 		break;
+
 	    default:
 		$lexer->parse_error('Expected group|graph|text');
 		break;
@@ -202,41 +204,6 @@ class Layout {
 	}
     }
     
-    function _parse_vars(&$lexer) {
-	$vars = new Vars();
-
-	$token = '';
-
-	while ($token != ';') {
-	    $name = $lexer->next_token();
-
-	    $equals = $lexer->next_token();
-	    if ($equals != '=') {
-		$this->_display();
-		$lexer->parse_error('Expecting name=value');
-	    }
-
-	    $value = $lexer->next_token();
-	    $vars->set($name, $value);
-
-	    $token = $lexer->next_token();
-	    if ($token != ',' && $token != ';') {
-		$lexer->parse_error('Expecting , or ;');
-	    }
-	}
-
-	$lexer->unget_chr($token);
-
-	return $vars;
-    }
-
-    function _parse_semicolon(&$lexer) {
-	$token = $lexer->next_token();
-	if ($token != ';') {
-	    $lexer->parse_error('Expected ;');
-	}
-    }
-	
     function render() {
 	reset($this->groups);
 	if (is_array($this->groups)) {

@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_lexer.inc,v 1.6 2003/08/02 10:18:00 dijkstra Exp $ */
+/* $Id: class_lexer.inc,v 1.7 2003/08/02 12:37:04 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -32,8 +32,6 @@
  */
 
 require_once('class_vars.inc');
-
-require_once('error.inc');
 require_once('tools.inc');
 require_once('setup.inc');
 
@@ -58,6 +56,10 @@ class Lexer {
 	$this->keywordchrs = '/ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.';
     }
 
+    function is_eof() {
+	return $this->eof;
+    }
+
     function load($filename = '') {
 	global $symon;
 
@@ -71,6 +73,18 @@ class Lexer {
 	$this->buffer = preg_split("/\n/", $buffer);
     }
     
+    function next_token() {
+	global $symon;
+
+	$token = $this->_next_token();
+
+	if (isset($symon['lexer_debug'])) {
+	    $this->_display();
+	}
+
+	return $token;
+    }
+
     function parse_error($errorstring, $lineno = 0) {
 	if ($lineno == 0) {
 	    $lineno = $this->lineno;
@@ -79,14 +93,17 @@ class Lexer {
 	runtime_error("parse error: $this->filename : $lineno : '$this->token' : $errorstring");
     }
 
-    function unget_chr($ch) {
-	$this->unget[] = $ch;
+    function parse_semicolon() {
+	$token = $this->next_token();
+	if ($token != ';') {
+	    $this->parse_error('Expected ;');
+	}
     }
-
+	
     function unget($token) {
 	$items = preg_split('//', $token, -1, PREG_SPLIT_NO_EMPTY);
 	foreach ($items as $k => $item) {
-	    $this->unget_chr($item);
+	    $this->_unget_chr($item);
 	}
     }
 
@@ -122,18 +139,6 @@ class Lexer {
 	$this->line = array_shift($this->buffer);
 	$this->lineno += 1;
 	$this->lineitems = preg_split('//', $this->line, -1, PREG_SPLIT_NO_EMPTY);
-    }
-
-    function next_token() {
-	global $symon;
-
-	$token = $this->_next_token();
-
-	if (isset($symon['lexer_debug'])) {
-	    $this->_display();
-	}
-
-	return $token;
     }
 
     function _next_token() {
@@ -174,7 +179,7 @@ class Lexer {
 		$ch = $this->_get_chr();
 	    }
 	    if (!$this->eof) {
-		$this->unget_chr($ch);
+		$this->_unget_chr($ch);
 	    }
 	    return $this->token;
 	}
@@ -203,8 +208,8 @@ class Lexer {
 	return $this->token;
     }
 
-    function is_eof() {
-	return $this->eof;
+    function _unget_chr($ch) {
+	$this->unget[] = $ch;
     }
 
     function _display() {

@@ -1,5 +1,5 @@
 <?php
-/* $Id: setup.inc,v 1.11 2003/08/01 21:47:30 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.12 2003/08/02 12:37:04 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
@@ -34,11 +34,9 @@ $symon['host_tree']='/symon/rrds';
 $symon['layout_dir']='/symon';
 /* $symon['layout_dir']='/var/www/symon'; // when not running chrooted */
 
-/* 
 /* DEFAULT USER CONFIGURATION ENDS HERE */
 
 /* Troubleshooting section */
-
 /* $symon['rrdtool_debug']=1; // make rrdtool dump state apache error log */
 /* $symon['layout_debug']=1;  // make layout dump state on screen */
 /* $symon['graph_debug']=1;   // make graph dump state on screen */
@@ -50,7 +48,7 @@ ini_set('log_errors', 1);
 ini_set('error_reporting' , E_ALL);
 
 /* maximum time for graph to wait for file to appear */
-$symon['graph_max_wait']=3;
+$symon['graph_max_wait']=30;
 
 /* constraints for rrdtool command line arguments */
 $symon['constraints'] = array(
