@@ -1,5 +1,6 @@
 02/04/2004 - 0.4
-   - graph and layout do not work for graphs with numeric ids above 9 (Stephan Tesch)
+   - graph and layout do not work for graphs with numeric ids above 9
+     (Stephan Tesch)
 
 23/11/2003 - 0.3
 
