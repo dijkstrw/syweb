@@ -1,4 +1,6 @@
 @comment $OpenBSD: $
+@owner www
+@group www
 htdocs/syweb/class_cache.inc
 htdocs/syweb/class_graph.inc
 htdocs/syweb/class_layout.inc
@@ -20,7 +22,8 @@ symon/install_rrdtool.sh
 symon/hifn_test.layout
 symon/pf.layout
 symon/total_firewall.layout
+@exec mkdir -p %D/symon/cache
+@exec chown www.www %D/symon/cache
+@exec mkdir -p %D/symon/rrds
 @dirrm htdocs/syweb
 @dirrm htdocs/symon/cache
-@exec mkdir -p %D/symon/cache
-@exec mkdir -p %D/symon/rrds

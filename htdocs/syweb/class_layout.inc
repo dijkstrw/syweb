@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_layout.inc,v 1.11 2004/02/02 07:30:47 dijkstra Exp $ */
+/* $Id: class_layout.inc,v 1.12 2004/02/26 22:47:31 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -102,7 +102,7 @@ class Layout {
 		while ($item = $graph_dir->read()) {
 		    if ($item != '.' &&
 			$item != '..' &&
-			preg_match("/^([a-z]+)(_([a-z]+))?([0-9]{0,2}).rrd$/", $item)) {
+			preg_match("/.rrd$/", $item)) {
 			$v = new Vars();
 			$v->set('rrdfile', $symon["host_tree"].'/'.$machine.'/'.$item);
 			$g = new Graph($groupvars);
@@ -111,6 +111,11 @@ class Layout {
 		    }
 		}
 	    }
+	}
+
+	if (!isset($this->groups)) {
+	    runtime_error('layout: need $symon["host_tree"]/hostname/cpu0.rrd like files to generate the default layout - none found.');
+	    return 0;
 	}
     }
 

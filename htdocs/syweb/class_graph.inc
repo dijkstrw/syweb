@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.13 2004/02/02 07:30:47 dijkstra Exp $ */
+/* $Id: class_graph.inc,v 1.14 2004/02/26 22:47:31 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -74,11 +74,11 @@ class Graph {
 	if ($this->vars->defp('rrdfile')) {
 	    $f = $this->vars->get('rrdfile');
 	    if (is_file($f) &&
-		preg_match("/^(.*\/)?(cpu|if|io|mem|pf|proc|debug|mbuf|sensor)(_([a-z]+))?([0-9]{0,2}).rrd$/",
+		preg_match("/^(.*\/)?((cpu|if|io|mem|pf|proc|debug|mbuf|sensor)([0-9]?))(_([a-z]+))?([0-9]{0,2}).rrd$/",
 			   $f, $match)) {
 		$rrdtype = $match[2];
-		$rrdwhat = $match[4];
-		$rrdwhich = $match[5];
+		$rrdwhat = $match[6];
+		$rrdwhich = $match[7];
 
 		if (!$this->vars->defp('rrdtype')) {
 		    $this->vars->set('rrdtype', $rrdtype);
