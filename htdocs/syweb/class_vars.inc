@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_vars.inc,v 1.5 2003/07/26 14:41:40 dijkstra Exp $ */
+/* $Id: class_vars.inc,v 1.6 2003/08/01 21:47:30 dijkstra Exp $ */
 
 /* 
  * Vars class
@@ -36,12 +36,12 @@ class Vars {
 
 	reset($this->vars);
 	list($k, $v) = each($this->vars);
-	$r = strtr($k, $chr2html).'='.
-		strtr($v, $chr2html);
+	$r = strtr($k, $chr2html).'="'.
+		strtr($v, $chr2html).'"';
 
 	while (list($k, $v) = each($this->vars)) {
-	    $r .= ', '.strtr($k, $chr2html).'='.
-		strtr($v, $chr2html);
+	    $r .= ', '.strtr($k, $chr2html).'="'.
+		strtr($v, $chr2html).'"';
 	}
 	return $r;
     }

@@ -1,5 +1,5 @@
 <?php
-/* $Id: setup.inc,v 1.10 2003/08/01 14:43:14 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.11 2003/08/01 21:47:30 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
@@ -37,10 +37,13 @@ $symon['layout_dir']='/symon';
 /* 
 /* DEFAULT USER CONFIGURATION ENDS HERE */
 
-$symon['rrdtool_debug']=1; // troubleshoot rrdtool drawing problems */
-/* $symon['lexer_debug']=1;   // make lexer dump state when it parses */
-$symon['layout_debug']=1;  // make layout dump state after load */
-$symon['graph_debug']=1;   // make graph dump state when it parses */
+/* Troubleshooting section */
+
+/* $symon['rrdtool_debug']=1; // make rrdtool dump state apache error log */
+/* $symon['layout_debug']=1;  // make layout dump state on screen */
+/* $symon['graph_debug']=1;   // make graph dump state on screen */
+/* $symon['lexer_debug']=1;   // make lexer dump state on screen */
+
 /* make php verbose */
 ini_set('display_errors', 1);
 ini_set('log_errors', 1);
@@ -116,6 +119,6 @@ $symon['defaults'] = array(
 	),
     );
 /* maximum buffer for file loads */
-$symon['loadbuffer'] = 8192;
+$symon['loadbuffer'] = 81920;
 
 ?>

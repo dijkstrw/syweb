@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.8 2003/08/01 14:43:14 dijkstra Exp $ */
+/* $Id: class_graph.inc,v 1.9 2003/08/01 21:47:30 dijkstra Exp $ */
 
 /*
  * Graph class
@@ -95,13 +95,44 @@ class Graph {
     
     function _save() {
 	global $cache;
-	
+	global $symon;
+
+	if (isset($symon['graph_debug'])) { 
+	    $this->_display();
+	    print "<pre>";
+	    if (isset($this->template)) {
+		print "\xa template = ";
+		foreach ($this->template as $line) {
+		    print "\xa    '$line'";
+		}
+	    }
+	}
+
 	$this->preprocess();
+
+	if (isset($symon['graph_debug'])) { 
+	    print "\xa preprocessed template = ";
+	    foreach ($this->definition as $line) {
+		print "\xa    '$line'";
+	    }
+	}
+
 	$this->constrain();
-	
+
+	if (isset($symon['graph_debug'])) {
+	    print "\xa constrained template = ";
+	    foreach ($this->definition as $line) {
+		print "\xa    '$line'";
+	    }
+	}
+	    
 	$seed = $this->vars->tostring();
 	$graph_command = implode("\n", $this->definition); 
 	$this->url = $cache->insert($graph_command, '.txt', $seed);
+	
+	if (isset($symon['graph_debug'])) {
+	    print "\xa url = ". $this->url. "</pre>";
+	}
     }
 
     function anchor() {
@@ -174,34 +205,7 @@ class Graph {
     }
     
     function _display() {
-	global $symon;
-
-	print "<pre>\xa graph " . $this->graph_vars->tostring() . ";";
-	if (isset($symon['graph_debug'])) { 
-	    if (isset($this->template)) {
-		print "\xa template = ";
-		foreach ($this->template as $line) {
-		    print "\xa    '$line'";
-		}
-		
-		print "\xa preprocessed template = ";
-		$this->preprocess();
-		foreach ($this->definition as $line) {
-		    print "\xa    '$line'";
-		}
-		
-		print "\xa constrained template = ";
-		$this->constrain();
-		foreach ($this->definition as $line) {
-		    print "\xa    '$line'";
-		}
-	    }
-	    
-	    if (isset($this->url)) {
-		print "\xa url = ". $this->url;
-	    }
-	}
-	print "</pre>";
+	print "<pre>\xa graph " . $this->graph_vars->tostring() . ";</pre>";
     }
 }
     
