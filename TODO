@@ -1,11 +1,10 @@
 - redo _tests to not output anything
-- add edit support for graphs
-- add support for multiple layouts
-- rethink the use of the cache (use to be filename -> cachefile. md5 breaks this link)
-- redo object model once all requirements are clear
 
 minor:
 - change all // into /* */
 - add filename: to all runtime errors
 - check usage of ' vs "
 - check all &$arg func calls
+- check all _interal calls
+- check usage of errors
+- package it

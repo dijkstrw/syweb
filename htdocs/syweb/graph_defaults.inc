@@ -1,5 +1,5 @@
 <?php
-/* $Id: graph_defaults.inc,v 1.2 2003/07/12 12:01:55 dijkstra Exp $ */
+/* $Id: graph_defaults.inc,v 1.3 2003/08/01 14:43:14 dijkstra Exp $ */
 
 /*
  * Default rrdtool graph definitions
@@ -102,7 +102,7 @@ CDEF:nmax=noutb,100,/,102,*
 CDEF:totp=inp,outp,+
 CDEF:per=coll,totp,/,100,*
 CDEF:p0=per,0,EQ,INF,0,IF
-CDEF:p10=per,10,LE,INF,0,IF,per,0,GT,INF,0,IF,MIN
+CDEF:p10=per,10,LE,INF,0,IF,per,1,GT,INF,0,IF,MIN
 CDEF:p20=per,20,LE,INF,0,IF,per,10,GT,INF,0,IF,MIN
 CDEF:p30=per,30,LE,INF,0,IF,per,20,GT,INF,0,IF,MIN
 CDEF:p40=per,40,LE,INF,0,IF,per,30,GT,INF,0,IF,MIN
@@ -152,8 +152,8 @@ GPRINT:per:MIN:%6.2lf%%
 GPRINT:per:AVERAGE:%6.2lf%%    
 GPRINT:per:MAX:%6.2lf%%    
 GPRINT:per:LAST:%6.2lf%%\n
-STACK:n0#FAFFFA: 0%  
-STACK:n10#FFFFE6: <10%
+STACK:n0#FAFFFA: = 0%
+STACK:n10#FFEFE6: <10%
 STACK:n20#FFD900: <20%
 STACK:n30#FD6724: <30%
 STACK:n40#E61800: <40%

@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.7 2003/07/26 14:41:40 dijkstra Exp $ */
+/* $Id: class_graph.inc,v 1.8 2003/08/01 14:43:14 dijkstra Exp $ */
 
 /*
  * Graph class
@@ -16,6 +16,7 @@ require_once('graph_defaults.inc');
 class Graph {
     var $template;
     var $vars;
+    var $graph_vars;
     var $definition;
     var $url;
 
@@ -30,6 +31,9 @@ class Graph {
 	$this->vars->addvars($session->getvars());
 	$this->vars->addvars($graph_vars);
 	$this->vars->addvars($layout_vars);
+
+	/* Keep a local copy of graph_vars for _display */
+	$this->graph_vars = $graph_vars;
 
 	if ($this->vars->defp('rrdfile')) { 
 	    $f = $this->vars->get('rrdfile');
@@ -53,7 +57,7 @@ class Graph {
 		}
 
 		if (!$this->vars->defp('title')) {
-		    $this->vars->set('title', $rrdtype.'('.$rrdwhat.$rrdwhich.') of '.$this->vars->get('group'));
+		    $this->vars->set('title', $rrdtype.'('.$rrdwhat.$rrdwhich.') of '.$this->vars->get('name'));
 		}
 	    }
 	}
@@ -170,18 +174,35 @@ class Graph {
     }
     
     function _display() {
-	print "\xa template = ";
-	print $this->template;
-	foreach ($this->template as $line) {
-	    print $line . "|";
-	}
-	print "\xa vars = ". $this->vars->tostring();
-	print "\xa definition = ". $this->definition;
-	if (isset($this->url)) {
-	    print "\xa url = ". $this->url;
-	}
-    }
+	global $symon;
 
+	print "<pre>\xa graph " . $this->graph_vars->tostring() . ";";
+	if (isset($symon['graph_debug'])) { 
+	    if (isset($this->template)) {
+		print "\xa template = ";
+		foreach ($this->template as $line) {
+		    print "\xa    '$line'";
+		}
+		
+		print "\xa preprocessed template = ";
+		$this->preprocess();
+		foreach ($this->definition as $line) {
+		    print "\xa    '$line'";
+		}
+		
+		print "\xa constrained template = ";
+		$this->constrain();
+		foreach ($this->definition as $line) {
+		    print "\xa    '$line'";
+		}
+	    }
+	    
+	    if (isset($this->url)) {
+		print "\xa url = ". $this->url;
+	    }
+	}
+	print "</pre>";
+    }
 }
     
 ?>

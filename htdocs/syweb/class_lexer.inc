@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_lexer.inc,v 1.4 2003/07/26 15:43:27 dijkstra Exp $ */
+/* $Id: class_lexer.inc,v 1.5 2003/08/01 14:43:14 dijkstra Exp $ */
 
 require_once('class_vars.inc');
 
@@ -46,7 +46,7 @@ class Lexer {
 	    $lineno = $this->lineno;
 	}
 
-	runtime_error("parse error: $this->filename : $lineno : $errorstring ($this->token)");
+	runtime_error("parse error: $this->filename : $lineno : '$this->token' : $errorstring");
     }
 
     function unget_chr($ch) {
@@ -74,6 +74,7 @@ class Lexer {
 		if ($this->eof) {
 		    return;
 		}
+		return ' ';
 	    }
 	    $item = array_shift($this->lineitems);
 	}
@@ -114,12 +115,11 @@ class Lexer {
 	$ch = $this->_get_chr();
 
 	while ($this->eof || !(strpos(" \t\r\n#", $ch) === FALSE)) {
-	    if ($ch == '#') {
-		$this->_get_next_line();
-		continue;
-	    }
 	    if ($this->eof) {
 		return;
+	    }
+	    if ($ch == '#') {
+		$this->_get_next_line();
 	    }
 	    $ch = $this->_get_chr();
 	}
@@ -159,23 +159,16 @@ class Lexer {
 	$delimited = 0;
 
 	$ch = $this->_get_chr();
-	while ($delimited == 0 && $ch != $quote) {
-	    if ($ch == "\\") {
-		$delimited = 1;
-		$ch = $this->_get_chr();
-		if ($this->eof) {
-		    $this->parse_error("starting $quote without closing $quote", $start_lineno);
-		    return;
-		}
-	    } else {
-		$delimited = 0;
-	    }
-	    $this->token .= $ch;
-	    $ch = $this->_get_chr();
+	while ($ch != $quote) {
 	    if ($this->eof) {
 		$this->parse_error("starting $quote without closing $quote", $start_lineno);
 		return;
+	    }	
+	    if ($ch == "\\") {
+		$ch = $this->_get_chr();
 	    }
+	    $this->token .= $ch;
+	    $ch = $this->_get_chr();
 	}
 	return $this->token;
     }

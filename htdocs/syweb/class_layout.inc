@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_layout.inc,v 1.7 2003/07/26 14:41:40 dijkstra Exp $ */
+/* $Id: class_layout.inc,v 1.8 2003/08/01 14:43:14 dijkstra Exp $ */
 
 /* 
  * Layout class
@@ -18,13 +18,14 @@ require_once('error.inc');
 require_once('tools.inc');
 
 class Layout {
-    var $name;
     var $groups;
     var $groupvars;
 
     function Layout($name = '') {
 	global $symon;
 	
+	$this->_reset();
+
 	if ($name != '') {
 	    if (!isset($symon["layout_dir"])) {
 		config_error("layout_dir", "is not set");
@@ -40,7 +41,7 @@ class Layout {
 	    $this->_generate_default();
 	}
 
-	if (!isset($this->name)) {
+	if (!isset($this->groups)) {
 	    runtime_error('layout: no valid layout selected');
 	    return 0;
 	}
@@ -54,7 +55,6 @@ class Layout {
 	    return 0;
 	}
 
-	$this->_set_name('default');
 	/* get machines */
 	$root_dir = dir($symon["host_tree"]);
 	while ($machine = $root_dir->read()) {
@@ -64,7 +64,7 @@ class Layout {
 		$groupvars = new Vars();
 		$groupvars->set('host', $machine);
 		$groupvars->set('dir', $symon["host_tree"].'/'.$machine);
-		$groupvars->set('group', $machine);
+		$groupvars->set('name', $machine);
 		$this->_add_group($groupvars);
 		/* get all graphs */
 		$graph_dir = dir($symon["host_tree"].'/'.$machine);
@@ -83,33 +83,21 @@ class Layout {
 	}
     }	
 
-    function _set_name($name) {
-	global $symon;
-
-	if ($name == '') {
-	    runtime_error('layout: need a valid name');
-	    return 0;
-	}
-
-	$this->_reset();
-	$this->name = $name;
-    }
-
     function _add_group(&$vars) {
 	if (get_class($vars) != 'vars') {
 	    print_r($vars);
 	    runtime_error('layout: internal: add_group(vars) - vars are not variables');
 	}
 
-	if (!$vars->defp('group')) {
+	if (!$vars->defp('name')) {
 	    $this->_display();
 	    runtime_error('layout: need a valid group name for a group to add');
 	}
 
-	$name = $vars->get('group');
+	$name = $vars->get('name');
 	if (isset($this->groupvars[$name])) {
 	    $this->_display();
-	    runtime_error("layout: group $name has already been defined");
+	    runtime_error("layout: group $name redefined");
 	}
 	$this->groupvars[$name] = $vars;
 	$this->groups[$name] = array();
@@ -127,7 +115,6 @@ class Layout {
 	/* reset current layout */
 	unset($this->groups);
 	unset($this->groupvars);
-	unset($this->name);
     }
 
     function _load($name) {
@@ -154,23 +141,11 @@ class Layout {
 	    }
 
 	    switch ($token_string) {
-	    case 'name':
-		$name = $lexer->next_token();
-		$this->_set_name($name);
-		$this->_parse_semicolon($lexer);
-		break;
 	    case 'group':
-		$groupname = $lexer->next_token();
-		$eol = $lexer->next_token();
-		if ($eol == ',') {
-		    $groupvars = $this->_parse_vars($lexer);
-		} else {
-		    $lexer->unget($eol);
-		    $groupvars = new Vars();
-		}
-		$groupvars->set('group', $groupname);
+		$groupvars = $this->_parse_vars($lexer);
 		$this->_add_group($groupvars);
 		$this->_parse_semicolon($lexer);
+		$groupname = $groupvars->get('name');
 		break;
 	    case 'graph':
 		$vars = $this->_parse_vars($lexer);
@@ -185,7 +160,7 @@ class Layout {
 		$this->_parse_semicolon($lexer);		
 		break;
 	    default:
-		$lexer->parse_error('Expected name|group|graph');
+		$lexer->parse_error('Expected group|graph|text');
 		break;
 	    }
 
@@ -266,22 +241,28 @@ class Layout {
     }
 
     function _display() {
-	print "\xa name=".$this->name;
-	print "\xa layout=";
+	print "<pre>";
 	if (is_array($this->groups)) {
 	    reset($this->groups);
 	    foreach($this->groups as $group => $items) {
-		print "\xa  ".$group.'=';
-		print "\xa   vars ".$this->groupvars[$group]->tostring();
+		print "\xa\xa group ";
+		$vars = $this->groupvars[$group]->tostring();
+		if (strlen($vars) > 0) {
+		    print $vars;
+		}
+		print ";";
 		foreach ($items as $key => $value) {
-		    print "\xa   ".$key.'='.$value->_display();
+		    print $value->_display();
 		}
 	    }
 	}
+	print "</pre>";
     }
 
     function _test() {
+	print "\xa layout definition:";
 	$this->_display();
+	print "\xa\xa render layout:";
 	$this->render();
     }
 }

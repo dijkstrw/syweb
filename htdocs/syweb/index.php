@@ -1,5 +1,5 @@
 <?php
-/* $Id: index.php,v 1.5 2003/07/26 14:41:40 dijkstra Exp $ */
+/* $Id: index.php,v 1.6 2003/08/01 14:43:14 dijkstra Exp $ */
 
 /*
  * Generate the main screen
@@ -151,7 +151,6 @@ if ($session->get('size') == 'custom') {
 	  <? print $hidden ?>
 	  <input type="submit" value="redraw">
 	  </form>
-	 Operation:
 	</div>
        </div>
       </td>
@@ -159,15 +158,17 @@ if ($session->get('size') == 'custom') {
      <!-- main window -->
       <td width="1" bgcolor="#555599"><img src="spacer.png" width="1" height="1"></td>
       <td bgcolor="#FFFFFF" valign="top" width="95%">
-       <div align="center" class="blue">
-        <table bgcolor="#6699CC" border="0" cellpadding="0" cellspacing="0">
-         <tr>
 <?
 	 $layout = $session->get("layout");
          if ($layout == 'default') {
 	     $layout = '';
 	 }
 	 $l = new Layout($layout);
+?>
+       <div align="center" class="blue">
+        <table bgcolor="#6699CC" border="0" cellpadding="0" cellspacing="0">
+         <tr>
+<?
          // get machines
          $gts = $l->getgrouptitles();
          foreach($gts as $gt) {

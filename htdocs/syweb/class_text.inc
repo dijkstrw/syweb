@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_text.inc,v 1.1 2003/07/26 15:43:44 dijkstra Exp $ */
+/* $Id: class_text.inc,v 1.2 2003/08/01 14:43:14 dijkstra Exp $ */
 
 /*
  * Text class
@@ -20,7 +20,9 @@ class Text {
     }
 
     function _display() {
-	print "\xa text=".htmlspecialchars($this->text);
+	print "<pre>";
+	print "\xa text \"".$this->text."\";";
+	print "</pre>";
     }
 
     function _test() {

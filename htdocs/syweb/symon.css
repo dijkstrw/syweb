@@ -1,197 +1,197 @@
 body {
 	background-color:#EDEDED;
-	margin: 0px 0px 0px 0px;
-	padding: 0px 0px 0px 0px;
 	color:#333;
 	font-family:verdana, arial, helvetica;
 	font-size:10px;
 	line-height:16px;
+	margin: 0px 0px 0px 0px;
+	padding: 0px 0px 0px 0px;
 }
 
 a { 
+	background-color:#FFF;
+	color: #666; 
 	font-family:verdana, arial, helvetica; 
 	font-size:11px; 
-	color: #666; 
-	text-decoration: underline; 
 	line-height:19px; 
-	background-color:#FFF;
+	text-decoration: underline; 
 } 
 a:link { 
+	background-color:#FFF;
 	color: #666; 
 	text-decoration: underline; 
-	background-color:#FFF;
 } 
 a:visited { 
+	background-color:#FFF;
 	color: #666; 
 	text-decoration: underline; 
-	background-color:#FFF;
 } 
 a:active { 
-	color: #99CC66; 
 	background-color:#FFF;
+	color: #99CC66; 
 } 
 a:hover { 
-	color: #6699CC; 
 	background-color:#FFF;
+	color: #6699CC; 
 } 
 
 a.blue { 
+	background-color:#6699CC;
 	color: #FFF; 
 	font-family:verdana, arial, helvetica; 
-	font-weight:normal; 
 	font-size:11px; 
-	text-decoration: underline; 
+	font-weight:normal; 
 	padding-left:15px; 
 	padding-right:15px; 
-	background-color:#6699CC;
+	text-decoration: underline; 
 } 
 a.blue:visited { 
+	background-color:#6699CC;
 	color: #FFF; 
 	text-decoration: underline; 
-	background-color:#6699CC;
 } 
 a.blue:active { 
+	background-color:#6699CC;
 	color: #DDDDDD; 
 	text-decoration: underline; 
-	background-color:#6699CC;
 } 
 a.blue:hover { 
+	background-color:#4578AB;
 	color: #FFF; 
 	text-decoration:none; 
-	background-color:#4578AB;
 } 
 
 a.graph { 
-	text-decoration: none; 
+	background-color:#FFFFF;
+	color: #FFFFFF; 
+	font-size:11px; 
+	line-height:0px; 
 	padding-left:0px; 
 	padding-right:0px; 
-	font-size:11px; 
-	color: #FFFFFF; 
-	line-height:0px; 
-	background-color:#FFFFF;
+	text-decoration: none; 
 } 
 
 a.source { 
+	background-color:#EEEEEE; 
+	color: #000; 
 	font-family:Courier, MS Courier New, Prestige, Everson Mono; 
 	font-size:12px; 
-	color: #000; 
-	text-decoration: underline; 
-	background-color:#EEEEEE; 
 	padding:1px;
+	text-decoration: underline; 
 } 
 a.source:link { 
+	background-color:#EEEEEE;
 	color: #000; 
 	text-decoration: underline; 
-	background-color:#EEEEEE;
 } 
 a.source:visited { 
+	background-color:#EEEEEE;
 	color: #000; 
 	text-decoration: underline; 
-	background-color:#EEEEEE;
 } 
 a.source:active	{ 
-	color: #FFFFFF; 
 	background-color:#888888;
+	color: #FFFFFF; 
 } 
 a.source:hover { 
-	color: #FFF; text-decoration:none; 
 	background-color:#AAAAAA;
+	color: #FFF; text-decoration:none; 
 } 
 
 a.header { 
-	font-family:verdana, arial, helvetica; font-size:11px; 
-	color: #666; 
-	text-decoration: none; 
-	line-height:19px; 
 	background-color:#FFF;
+	color: #666; 
+	font-family:verdana, arial, helvetica; font-size:11px; 
+	line-height:19px; 
+	text-decoration: none; 
 } 
 a.header:link { 
+	background-color:#FFF;
 	color: #666; 
 	text-decoration: none; 
-	background-color:#FFF;
 } 
 a.header:visited { 
+	background-color:#FFF;
 	color: #666; 
 	text-decoration: none; 
-	background-color:#FFF;
 } 
 a.header:active { 
-	color: #99CC66; 
 	background-color:#FFF;
+	color: #99CC66; 
 } 
 a.header:hover { 
-	color: #6699CC; 
 	background-color:#FFF;
+	color: #6699CC; 
 } 
 
 .links {
 	background-color:#FFF;
-	width:200px;
+	border-bottom:1px solid #ccc;
+	color:#000;
 	font-family:geneva, verdana, trebuchet MS, trebuchet, verdana, arial, sans-serif;
 	font-size:9px;
 	line-height:17px;
-	color:#000;
-	padding-bottom:15px;
-	border-bottom:1px solid #ccc;
 	margin-bottom:15px;	
+	padding-bottom:15px;
+	width:200px;
 }
 	
 	
 .left {
 	background-color:#FFF;
+	color:#000;
 	font-family:geneva, verdana, trebuchet MS, trebuchet, verdana, arial, sans-serif;
 	font-size:9px;
 	line-height:17px;
-	color:#000;
 	margin-bottom:15px;
 	padding-left:7px;
 }	
 	
 .blue {
 	background-color:#6699CC;
+	color:#000;
 	font-family:verdana, trebuchet MS, trebuchet, verdana, arial, sans-serif;
 	font-size:9px;
-	line-height:17px;
-	color:#000;
-	padding-top:3px;	
-	padding-bottom:3px;	
 	height:20px
+	line-height:17px;
+	padding-bottom:3px;	
+	padding-top:3px;	
 	text-align:center;
 }	
 	
 .source {
 	background-color:#EEEEEE;
+	border-bottom:1px solid #999;
+	color:#000;
 	font-family:Courier, MS Courier New, Prestige, Everson Mono;
 	font-size:12px;
 	line-height:13px;
-	color:#000;
+	padding-bottom:15px;	
 	padding-left:10px;
 	padding-top:5px;
-	border-bottom:1px solid #999;
-	padding-bottom:15px;	
 }
 	
 .page-title {
 	background-color:#CCCC66;
-	padding-left:10px;
-	padding-top:5px;
 	border-bottom:1px solid #999;
-	padding-right:10px;	
-	text-align:right;
+	color:#FFF;
 	font-family:verdana, arial, helvetica;
 	font-size:18px;
-	color:#FFF;
 	font-weight:bold;
 	padding-bottom:5px;	
+	padding-left:10px;
+	padding-right:10px;	
+	padding-top:5px;
+	text-align:right;
 }
 
 
 .items {
 	background-color:#FFF;
+	color:#333;
 	font-family:verdana, trebuchet MS, trebuchet, verdana, arial, sans-serif;
 	font-size:11px;
 	line-height:17px;
-	color:#333;
 	padding-left:10px;
 	padding-right:10px;
 	padding-top:5px;
@@ -200,14 +200,14 @@ a.header:hover {
 
 .header {
 	background-color:#FFF;
+	color:#666;
 	font-family:verdana, trebuchet MS, trebuchet, verdana, arial, sans-serif;
 	font-size:10px;
-	text-transform:uppercase;
 	font-weight:bold;
 	line-height:12px;
-	color:#666;
-	padding-left:2px;
 	margin-top:10px;		
+	padding-left:2px;
+	text-transform:uppercase;
 }		
 	
 p {
@@ -219,26 +219,26 @@ p {
 
 .item-footer {
 	background-color:#FFF;
+	border-bottom:1px solid #999;		
+	color:#666;
 	font-family:geneva, verdana, arial, sans-serif;
 	font-size:9px;
 	line-height:12px;
-	color:#666;
-	margin-top:10px;
-	text-align:right;
 	margin-bottom:20px;
+	margin-top:10px;
 	padding-bottom:10px;
-	border-bottom:1px solid #999;		
+	text-align:right;
 }
 	
 .section-head {
 	background-color:#FFF;
+	color:#333;
 	font-family:verdana, trebuchet MS, trebuchet, verdana, arial, sans-serif;
 	font-size:11px;
-	line-height:17px;
 	font-weight:bold;
-	color:#333;
-	padding-top:15px;
+	line-height:17px;
 	margin-bottom:0px;		
+	padding-top:15px;
 }	
 		
 .left-links {
@@ -246,15 +246,32 @@ p {
 }	
 
 .copyright {
+	color:#999;
 	font-family: geneva, arial, verdana, helvetica, sans-serif;
 	font-size: 9px;
 	margin-top:5px;
 	text-align:center;
-	color:#999;
 }
 .graph {
+	display: inline;
 	margin: 0px;
 	padding: 0px;
-	display: inline;
 }
-	
+
+table.numbers {
+	border-spacing: 5px;
+	border:1px solid #999;
+	font-family:Courier, MS Courier New, Prestige, Everson Mono;
+	font-size:12px;
+}
+
+tr.numberdata {
+	text-align:right;
+}
+
+tr.numberheader {
+	text-align:center;
+}
+
+
+
