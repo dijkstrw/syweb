@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_layout.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
+/* $Id: class_layout.inc,v 1.3 2003/06/19 06:20:59 dijkstra Exp $
  * 
  * Layout class
  * - load a layout from disk if a layout was specified
@@ -10,7 +10,7 @@
  *   - a number of items (graph or html)
  */
 require_once("class_vars.inc");
-require_once("class_session.inc");
+require_once('class_graph.inc');
 
 require_once("setup.inc");
 require_once("error.inc");
@@ -27,62 +27,66 @@ class Layout {
 	
 	$this->id = "";
 
-	/* check inputs */
-	if (!isset($symon["layout_dir"])) {
-	    config_error("layout_dir", "is not set");
-	    return 0;
-	}
-	if (!is_dir($symon["layout_dir"])) {
-	    config_error("layout_dir", "does not point to a directory");
-	    return 0;
-	}
 	if (!is_dir($symon["host_tree"])) {
 	    config_error("host_tree", "does not point to a directory");
 	    return 0;
 	}
-	
-	/* check if a default layout is called for */
-	if ($name == '') {
-	    $this->id = 'default';
-	    /* get machines */
-	    $root_dir = dir($symon["host_tree"]);
-	    while ($machine = $root_dir->read()) {
-		if ($machine != '.' && 
-		    $machine != '..' && 
-		    is_dir($symon["host_tree"]."/".$machine)) {
-		    $v = new Vars();
-		    $v->set('host', $machine);
-		    $v->set('dir', $symon["host_tree"].'/'.$machine);
-		    $this->groupvars[$machine] = $v;
-		    /* get all graphs */
-		    $graph_dir = dir($symon["host_tree"].'/'.$machine);
-		    while ($item = $graph_dir->read()) {
-			if ($item != '.' &&
-			    $item != '..' &&
-			    preg_match("/^([a-z]+)(_([a-z]+))?([0-9]?).rrd$/", $item)) {
-			    if (!isset($this->groups[$machine]) || 
-				!is_array($this->groups[$machine])) {
-				$this->groups[$machine] = array();
-			    }
-			    $v = new Vars();
-			    $v->set('graphdefault', 'true');
-			    $v->set('rrdfile', $symon["host_tree"].'/'.$machine.'/'.$item);
-			    array_push($this->groups[$machine], 'graph '.$v->tostring());
-			}
-		    }
-		}
+
+	if ($name != '') {
+	    if (!isset($symon["layout_dir"])) {
+		config_error("layout_dir", "is not set");
+		return 0;
 	    }
+	    if (!is_dir($symon["layout_dir"])) {
+		config_error("layout_dir", "does not point to a directory");
+		return 0;
+	    }
+
+	    $this->load($name);	    
 	} else {
-	    $this->load($name);
+	    $this->generate_default();
 	}
-	
-	/* check that a layout was loaded */
+
 	if ($this->id == '') {
 	    runtime_error('layout: no valid layout selected');
 	    return 0;
 	}
     }
 
+    function generate_default() {
+	global $symon;
+	
+	$this->id = 'default';
+	/* get machines */
+	$root_dir = dir($symon["host_tree"]);
+	while ($machine = $root_dir->read()) {
+	    if ($machine != '.' && 
+		$machine != '..' && 
+		is_dir($symon["host_tree"]."/".$machine)) {
+		$v = new Vars();
+		$v->set('host', $machine);
+		$v->set('dir', $symon["host_tree"].'/'.$machine);
+		$this->groupvars[$machine] = $v;
+		/* get all graphs */
+		$graph_dir = dir($symon["host_tree"].'/'.$machine);
+		while ($item = $graph_dir->read()) {
+		    if ($item != '.' &&
+			$item != '..' &&
+			preg_match("/^([a-z]+)(_([a-z]+))?([0-9]?).rrd$/", $item)) {
+			if (!isset($this->groups[$machine]) || 
+			    !is_array($this->groups[$machine])) {
+			    $this->groups[$machine] = array();
+			}
+			$v = new Vars();
+			$v->set('graphdefault', 'true');
+			$v->set('rrdfile', $symon["host_tree"].'/'.$machine.'/'.$item);
+			array_push($this->groups[$machine], 'graph '.$v->tostring());
+		    }
+		}
+	    }
+	}
+    }	
+	
     function save($name) {
 	global $symon;
 
@@ -193,16 +197,15 @@ class Layout {
     }
 
     function render() {
-	global $session;
 
 	reset($this->groups);
 	if (is_array($this->groups)) {
 	    foreach($this->groups as $group => $items) {
 		print '
-        <!-- item start -->
-        <div class="header">
-	 <a class="header" name="'. $group . '">'. $group. '</a><br />
-	</div>
+<div class="group">
+<div class="header">
+<a class="header" name="'. $group . '">'. $group. '</a>
+</div>
 ';
 		reset($items);
 		foreach($items as $key => $value) {
@@ -214,21 +217,25 @@ class Layout {
 		    $class = $match[1];
 		    $arguments = $match[2];
 		    if ($class == 'graph') {
-			require_once('class_graph.inc');
 			$v = new Vars($arguments);
 			$v->set('group', $group);
-			$v->set('cachename', $group.'_'.$key);
 			$g = new Graph($this->groupvars[$group], $v);
 			$g->save();
-			$g->url();
+			print '
+<div class="graph">
+<img src="graph.php?'. $g->url() . '">
+</div>
+';
 		    }
 		}
       print '
-        <div class="item-footer"></div>
+</div>
+<div class="item-footer"></div>
 ';
 	    }
 	}
     }
+
     function getgrouptitles() {
 	$a = array();
 	if (is_array($this->groups)) {
@@ -239,6 +246,7 @@ class Layout {
 	}
 	return $a;
     }
+
     function _display() {
 	print "\xa id=".$this->id;
 	print "\xa layout=";
@@ -252,6 +260,11 @@ class Layout {
 		}
 	    }
 	}
+    }
+
+    function _test() {
+	$this->_display();
+	$this->render();
     }
 }
 ?>

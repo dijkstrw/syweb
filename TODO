@@ -1,3 +1,4 @@
+- redo _tests to not output anything
 - add edit support for graphs
 - add support for multiple layouts
 - rethink the use of the cache (use to be filename -> cachefile. md5 breaks this link)

@@ -1,5 +1,5 @@
 <?
-/* $Id: graph.php,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
+/* $Id: graph.php,v 1.3 2003/06/19 06:20:59 dijkstra Exp $
  *
  * Construct a graph from a posted set of parameters
  *
@@ -7,14 +7,14 @@
  * at most one graph should be created with in one go. 
  */
 require_once("setup.inc");
-require_once("class_vars.inc");
-require_once("class_graph.inc");
-require_once("class_session.inc");
+require_once("class_cache.inc");
+require_once("class_rrdtool.inc");
 require_once("tools.inc");
 
 function output_picture($filename) {
 //    header("content-type: image/png");
-    header("content-type: text/plain");
+    header("content-type: image/gif");
+//    header("content-type: text/plain");
 //    print("\xa");
     readfile($filename);
 }
@@ -22,23 +22,25 @@ function output_picture($filename) {
 /* get request */
 if ($_REQUEST) {
     list($k) = array_keys($_REQUEST);
-    if (preg_match("/^([0-9a-z]+)(.*)$/", $k, $match)) {
-	/* check if the image is available */
-	$cache->add($match[1].'.txt');
-	$picture = $match[1].'.png';
-	$recipe  = $cache->getfile($match[1].'.txt');
-	if (is_readable($picture)) {
-	    output_picture($picture);
+    if (preg_match("/^([0-9a-f]+)/", $k, $match)) {
+	$key = $match[1];
+	$filename = $cache->getfilename($key);
+	$extension = get_extension($filename);
+	if ($extension == 'txt') {
+	    $definition = load($filename);
+	    $cache->expire_key($key);
+	    $rrdtool = new RRDTool();
+	    $graph_file = $cache->obtain_filecache($key);
+	    $rrdtool->graph($graph_file, $definition);
+	} else {
+	    $graph_file = $filename;
 	}
-        /* load recipe */
-	$v = new Vars(); $t = new Vars();
-	$v->set('recipe', $recipe);
-	$v->set('cachename', $picture);
-	$g = new Graph($v, $t);
-	$g->render();
-	sleep(1);
-	$picture = $cache->getfile($picture);
-	output_picture($picture);
+
+	if (is_readable($graph_file)) {
+	    output_picture($graph_file);
+	} else {
+	    runtime_error("cannot read graph file");
+	}
     }
 }
 ?>

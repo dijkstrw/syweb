@@ -1,6 +1,7 @@
 <?php
-/* $Id: class_rrdtool.inc,v 1.3 2003/06/09 18:20:14 dijkstra Exp $ 
- *
+/* $Id: class_rrdtool.inc,v 1.4 2003/06/19 06:20:59 dijkstra Exp $ */
+
+/*
  * This class provides a generic interface to rrdtool. RRDTool can either be
  * available through a php module/extension, or as a command line executable.
  */

@@ -1,6 +1,7 @@
 <?php
-/* $Id: class_session.inc,v 1.3 2003/06/09 18:20:14 dijkstra Exp $
- * 
+/* $Id: class_session.inc,v 1.4 2003/06/19 06:20:59 dijkstra Exp $ */
+
+/*
  * Session class
  * - provides support for user interaction
  * - unifies all access to information for the user: the cache used for this

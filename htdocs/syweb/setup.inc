@@ -1,20 +1,17 @@
 <?php
-/* $Id: setup.inc,v 1.3 2003/06/09 18:20:14 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.4 2003/06/19 06:20:59 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
-/* 
- * rrdtool_path   : path to rrdtool executable
- */
-
+/* rrdtool_path   : path to rrdtool executable */
 $symon['rrdtool_path']='/bin/rrdtool';
 
 /* 
- * cache_dir       : where are generated graphs to be stored.
- *                   the files in this directory are removed when they are
- *                   stale, this is not a directory that can be shared with
- *                   other files. 
- * 
+ * cache_dir :       where generated graphs (and their definitions) are
+ *                   stored. garbage collection, ie file removal will happen 
+ *                   automatically; this directory cannot be shared with other 
+ *                   files.
+ *
  * cache_duration  : how long until files are refreshed in seconds 
  */
 $symon['cache_dir']='/symon/cache';

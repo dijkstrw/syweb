@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
+/* $Id: class_graph.inc,v 1.3 2003/06/19 06:20:59 dijkstra Exp $
  * 
  * Graph class
  * - manage inputs from user, standard graph definitions and constraints
@@ -10,6 +10,7 @@ require_once('class_session.inc');
 require_once('class_cache.inc');
 require_once('setup.inc');
 require_once('class_vars.inc');
+require_once('graph_defaults.inc');
 
 class Graph {
     var $template;
@@ -17,11 +18,13 @@ class Graph {
     var $layout_vars;
     var $graph_vars;
     var $definition;
+    var $url;
 
     function Graph(&$layout_vars, &$graph_vars) {
 	global $session;
 
 	$this->definition = '';
+	unset($this->url);
 
 	/* create local state by combining group and local graph args */
 	$temp_vars = new Vars();
@@ -32,7 +35,7 @@ class Graph {
 	$this->vars->merge($temp_vars, $session->getvars());
 
 	/* load graph defaults if 'file' and 'graphdefault' are set */
-	if ($this->vars->defp('rrdfile') && $this->vars->defp('graphdefault')) {
+	if ($this->vars->defp('rrdfile')) { 
 	    $f = $this->vars->get('rrdfile');
 	    if (is_file($f) && 
 		preg_match("/^(.*\/)?(cpu|if|io|mem|pf|proc|debug)(_([a-z]+))?([0-9]?).rrd$/", 
@@ -40,23 +43,15 @@ class Graph {
 		$rrdtype = $match[2];
 		$rrdwhat = $match[4];
 		$rrdwhich = $match[5];
+		$this->vars->set('type', $rrdtype);
+		$this->vars->set('what', $rrdwhat);
+		$this->vars->set('which', $rrdwhich);
 		$this->vars->set('title', $rrdtype.'('.$rrdwhat.$rrdwhich.') of '.$this->vars->get('group'));
-		
-		$template = '';
-		include($rrdtype.'_defaults.inc');
-		if ($template == '') {
-		    runtime_error('could not load default settings for type '.$rrdtype.'("'.$f.'")');
-		    return 0;
-		}
-		$this->template = preg_split("/\n/", $template);
-	    }
-	}
 
-	/* set cachename to end in .png */
-	if ($this->vars->defp('cachename')) {
-	    if (preg_match("/^([^.]+)(\..*)?$/", $this->vars->get('cachename'), $match)) {
-		$this->vars->set('cache_img', $match[1].'.png');
-		$this->vars->set('cache_code', $match[1].'.txt');
+		if ($this->vars->defp('graphdefault')) {
+		    $template = get_default_template($rrdtype);
+		    $this->template = preg_split("/\n/", $template);
+		}
 	    }
 	}
 
@@ -72,50 +67,31 @@ class Graph {
     }
 
     function url() {
-	global $cache;
-
-	/* $this->save needs to be called first! */
-	print '<img src="graph.php?'.$cache->getlink($this->vars->get('cache_img')).'">';	
+	if (!isset($this->url)) {
+	    runtime_error("need to save the graph before an url can be requested");
+	    return '';
+	} else {
+	    return $this->url;
+	}
     }
-    
+
+    function anchor() {
+    }
+       
     function save() {
 	global $cache;
 
-	/* cache_code is where the graph recipe is to be stored */
-	if (!$this->vars->defp('cache_code')) {
-	    runtime_error("have no cache_code for graph!");
-	}
-	/* prepare the definition */
 	$this->preprocess();
 	$this->constrain();
-	/* write out */
-	$cache->insert($this->vars->get('cache_img'), $this->vars->tostring());
-	$cache->insert($this->vars->get('cache_code'), $this->vars->tostring());
-	save($cache->getfile($this->vars->get('cache_code')), $this->definition);
+
+	$seed = $this->vars->tostring();
+	$graph_command = implode("\n", $this->definition); 
+	$this->url = $cache->insert($graph_command, '.txt', $seed);
     }
 
     function load($filename) {
 	/* load recipe */
 	$this->definition = load($filename);
-    }
-
-    function render() {
-	global $symon, $cache;
-
-	require_once("class_rrdtool.inc");
-	$rt = new RRDTool();
-	if (!$this->vars->defp('cachename')) {
-	    runtime_error("have no cachename for graph!");
-	}
-	if (!$cache->iscached($this->vars->get('cachename'))) {
-	    $cache->add($this->vars->get('cachename'));
-	    $t = $cache->getfile($this->vars->get('cachename'));
-	    if (!isset($this->definition)) {
-		$this->preprocess();
-		$this->constrain();
-	    }
-	    $rt->graph($t, $this->definition);
-	}
     }
 
     /* fill template with variables */

@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_cache.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
+/* $Id: class_cache.inc,v 1.3 2003/06/19 06:20:59 dijkstra Exp $
  *
  * This class provides a filesystem cache. Cache entries can be requested and
  * are dated at the time of the request.
@@ -9,6 +9,12 @@
  * 
  * $runtime['cache_keepstale'] : set to true before load to disable file
  *                               deletion.
+ *
+ * Typical use:
+ *
+ * $key = $cache->insert(content, <content_identifiers>+);
+ * $filename = $cache->getfilename($key);
+ * $cache->expire($key);
  */
 require_once("setup.inc");
 require_once("error.inc");
@@ -17,41 +23,31 @@ class Cache {
     var $db;
     var $timestamp;
 
-    function Cache() { /* variadric */
+    function Cache() {
 	global $symon;
 
-	/* get options if any */
-	$maxargs = func_num_args();
-	if ($maxargs >= 1) {
-	    $opt = func_get_arg(0);
-	} else {
-	    $opt["flush"] = 1;
-	}
-	/* check inputs */
 	if (!isset($symon["cache_duration"])) {
-		config_error("cache_duration", "is not set");
-		return 0;
+	    config_error("cache_duration", "is not set");
+	    return 0;
 	}
 	if (!isset($symon["cache_dir"])) {
-		config_error("cache_dir", "is not set");
-		return 0;
+	    config_error("cache_dir", "is not set");
+	    return 0;
 	} 	    
 	if (!is_dir($symon["cache_dir"])) {
-		config_error("cache_dir", "does not point to a directory");
-		return 0;
+	    config_error("cache_dir", "does not point to a directory");
+	    return 0;
 	}
-
-	return $this->_load($opt);
+	
+	return $this->_load();
     }
-    /* load the cache from disk */
-    function _load($opt) {
-	global $symon;
 
-	/* get timestamp */
+    function _load() {
+	global $symon;
+	
 	$ts = time();
 	$this->timestamp = $ts - ($ts % $symon["cache_duration"]);
 	
-	/* get all files */
 	$dir = dir($symon["cache_dir"]);
 	while ($file = $dir->read()) {
 	    if ($file == '.' || $file == '..') {
@@ -61,18 +57,135 @@ class Cache {
 		runtime_error("'".$file."' is not a cache file");
 		return 0;
 	    }
-	    if (preg_match("/^([0-9]+)_([0-9a-f]+\.[a-z]+)$/i", $file, $match)) {
-		if ($this->timestamp <= $match[1]) {
-		    $this->db[$match[2]] = $file;
-		} else {
-		    /* file is stale, remove it */
-		    if (!(is_array($opt) && isset($opt["keepstale"]))) {
-			unlink($symon["cache_dir"].'/'.$file);
-		    }
+
+	    $this->_cache($file);
+	}
+    }
+
+    function _cache($filename) {
+	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i", 
+		       $filename, $match)) {
+	    $this->db[$match[2]] = $filename;
+	    if ($this->timestamp > $match[1]) {
+		$this->expire_key($match[2]);
+	    }
+	} else {
+	    runtime_error("'".$filename."' is not a cache file");
+	    return 0;
+	}
+    }
+
+    function iscached($filename) {
+	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i", 
+		       $filename, $match)) {
+	    return isset($this->db[$match[2]]);
+	} else {
+	    if (preg_match("/^([0-9a-f]+)(\.[a-z]+)?$/i", 
+			   $filename, $match)) {
+		return isset($this->db[$match[1]]);
+	    } else {
+		return isset($this->db[$filename]);
+	    }
+	}
+    }
+    
+    function get($filename) {
+	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i", 
+		       $filename, $match)) {
+	    if (isset($this->db[$match[2]])) {
+		return $this->db[$match[2]];
+	    }
+	} else {
+	    if (preg_match("/^([0-9a-f]+)(\.[a-z]+)?$/i", 
+			   $filename, $match)) {
+		if (isset($this->db[$match[1]])) {
+		    return $this->db[$match[1]];
 		}
 	    } else {
-		runtime_error("'".$file."' is not a cache file");
-		return 0;
+		if (isset($this->db[$filename])) {
+		    return $this->db[$filename];
+		}
+	    }
+	}
+
+	return undef;
+    }
+
+    function insert(&$content, $extension = '') { /* variadric */
+	$args = '';
+	$maxargs = func_num_args();
+	$arg_list = func_get_args();
+	for ($i = 0; $i < $maxargs; $i++) {
+	    if (is_array($arg_list[$i])) {
+		$args .= join($arg_list[$i]);
+	    } elseif (is_scalar($arg_list[$i])) {
+		$args .= $arg_list[$i];
+	    } else {
+		runtime_error('cache: wrong type of argument '.gettype($arg_list[$i]) .' in "insert"');
+	    }
+	}
+
+	$key = md5($args);
+
+	if (!$this->iscached($key)) {
+	    $this->_cache($this->timestamp . '_' . $key . $extension);
+	    $filename = $this->getfilename($key);
+	    if (strlen($content) > 0) {
+		save($filename, $content);
+	    }
+	}
+
+	return $key;
+    }
+
+    function obtain_filecache($key) {
+	if (!$this->iscached($key)) {
+	    $this->_cache($this->timestamp . '_' . $key);
+	}
+	
+	return $this->getfilename($key);
+    }
+
+    function getfilename($key) {
+	global $symon;
+
+	if ($this->iscached($key)) {
+	    $filename = $this->get($key);
+	    return $symon["cache_dir"].'/'.$filename;
+	} else {
+	    return '';
+	}
+    }
+
+    function expire_file($filename) {
+	if (preg_match("/^([0-9]+)_(([0-9a-f]+\.[a-z]+)|([0-9a-f]+))$/i", $filename, $match)) {
+	    $key = $match[2];
+	    $this->expire_key($key);
+	} else {
+	    runtime_error("'".$file."' is not a cache file");
+	    return 0;
+	}
+    }
+
+    function expire_key($key) {
+	global $runtime_args;
+
+	$filename = $this->getfilename($key);
+	if (is_file($filename)) {
+	    if (!isset($runtime_args['cache_keepstale'])) {
+		if (!unlink($filename)) {
+		    runtime_error("'".$filename."' cannot be deleted");
+		}
+	    }
+	}
+	
+	unset($this->db[$key]);
+    }
+    
+    function expire_all() {
+	if (is_array($this->db)) {
+	    foreach($this->db as $key => $value) {
+		$this->expire_key($key);
 	    }
 	}
     }
@@ -85,88 +198,29 @@ class Cache {
 	}
     }
 
-    function _getcache() {
-	return $this->db;
-    }
+    function _test() {
+	$r1 = 'this is recipe 1';
+	$r2 = 'this is recipe 2';
 
-    function _getkey($filename) {
-	return $this->timestamp . '_' . $filename;
-    }
+	print "\xa display current cache";
+	$this->_display();
 
-    function iscached($filename) {
-	return isset($this->db[$filename]);
-    }
+	print "\xa flushing cache";
+	$this->expire_all();
 
-    /* insert a new entry to be cached and generate a key */
-    function insert($filename) { /* variadric */
-	$args = normalise_filename($filename);
-	$maxargs = func_num_args();
-	$arg_list = func_get_args();
-	for ($i = 1; $i < $maxargs; $i++) {
-	    if (is_array($arg_list[$i])) {
-		$args .= join($arg_list[$i]);
-	    } elseif (is_scalar($arg_list[$i])) {
-		$args .= $arg_list[$i];
-	    } else {
-		runtime_error('cache: wrong type of argument '.gettype($arg_list[$i]) .' in "insert"');
-	    }
-	}
-	$cachefile = md5($args) . '.' . get_extension($filename);
-	$this->db[$filename] = $this->_getkey($cachefile);
-    }
+	print "\xa insert tests 1 2 3";
+	$c1 = $this->insert($r1);
+	$c2 = $this->insert($r1, '.txt');
+	$c3 = $this->insert($r2);
 
-    /* add an entry to be cached and provide the key */
-    function add($filename) {
-	$this->db[$filename] = $this->_getkey($filename);
-    }
-    /* get a unix filename to the cached file */
-    function getfile($filename) {
-	global $symon;
-
-	if ($this->iscached($filename)) {
-	    return $symon["cache_dir"].'/'.$this->db[$filename];
-	} else {
-	    return '';
-	}
-    }
-
-    /* get a 'link' that can be used in subsequent Cache calls */
-    function getlink($filename) {
-	global $symon;
-
-	if (!$this->iscached($filename)) {
-	    runtime_error('requested link to uncached entity "'.$filename.'"');
-	    return 0;
-	}
-
-	if (preg_match("/^[0-9]+_(.+)$/", $this->db[$filename], $match)) {
-	    return $match[1];
-	} else {
-	    runtime_error("cache: cannot match cached key");
-	}
-    }
-
-    function expire($filename) {
-	if (!$this->iscached($filename)) {
-	    return 0;
-	}
-	
-	$file = $this->getfile($filename);
-
-	if (is_file($file)) {
-	    unlink($file);
-	}
-	
-	unset($this->db[$filename]);
+	print "\xa display current cache\xa";
+	$this->_display();
+	print "\xa flushing cache";
+	$this->expire_all();
     }
 }
-/* start global cache if it does not exist already */
+
 if (!isset($cache)) {
-    if (isset($runtime_args['cache_keepstale'])) {
-	$opt['keepstale'] = true;
-	$cache = new Cache($opt);
-    } else {
-	$cache = new Cache();
-    }
+    $cache = new Cache();
 }
 ?>

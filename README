@@ -14,3 +14,8 @@ Values that need a place:
 
 The Cache and Session classes create singleton instances of themselves for
 global use when loaded.
+
+Graph creates rrdtool recipes when instantiated. pseudo code:
+
+graph(layout parameters, local parameters)
+	graph_parameters = layout + local + session parameters

@@ -1,5 +1,5 @@
 <?php
-/* $Id: tools.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
+/* $Id: tools.inc,v 1.3 2003/06/19 06:20:59 dijkstra Exp $
  * 
  * Misc. helper functions
  */
@@ -41,7 +41,7 @@ function save($filename, &$data) {
     $fh = fopen($filename, 'w');
 	
     if (!$fh) {
-	runtime_error('tools: cannot open file "'.$file.'" for writing');
+	runtime_error('tools: cannot open file "'.$filename.'" for writing');
 	return 0;
     }
 
@@ -51,12 +51,12 @@ function save($filename, &$data) {
 	$mydata = $data;
     }
 
-    $r = fwrite($fh, $mydata);
+    $result = fwrite($fh, $mydata);
     
     fflush($fh);
     fclose($fh);
 
-    return $r;
+    return $result;
 }
 
 function load($filename) {
