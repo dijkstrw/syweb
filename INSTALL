@@ -1,21 +1,21 @@
-$Id: INSTALL,v 1.2 2004/02/13 16:30:30 dijkstra Exp $
+$Id: INSTALL,v 1.3 2004/02/13 16:51:36 dijkstra Exp $
 
 Installation
 ------------
 
-Copy htdocs/ and symon/ into /var/www. 
+Copy htdocs/ and symon/ into /var/www.
 
-Install rrdtool into the chroot using .symon/install_rrdtool.sh.
+Install rrdtool into the chroot using ./symon/install_rrdtool.sh.
 
 Make your symon rrds accessable to apache. Move them into /var/www/symon/rrds
 and update symux.
 
-Customize /var/www/htdocs/setup.inc. The supplied setup.inc should work fine if
+Customise /var/www/htdocs/setup.inc. The supplied setup.inc should work fine if
 you are using an chrooted apache and have copied all the files as
 instructed. Interesting things to set in setup.inc:
 
-$symon['cache_duration'] - set this to the number of seconds that generated graphs should
-                           be kept for.
+$symon['cache_duration'] - set this to the number of seconds that generated
+                           graphs should be kept for.
 
 $symon['layout_dir']     - remove this to disable non-default layouts
 

@@ -1,12 +1,12 @@
-# $Id: total_firewall.layout,v 1.1 2003/08/08 10:30:19 dijkstra Exp $
+# $Id: total_firewall.layout,v 1.2 2004/02/13 16:51:36 dijkstra Exp $
 #
 # Layout to show the last 2 years of logs of my firewall.
 
 group	name="introduction";
 text	"<div>
-	This page shows the last 2 years usage of my firewall. Caution:
-building these graphs requires copious amounts of memory.
+	This page shows the last 2 years usage of my firewall.
 	</div>";
+
 group	name="interfaces", start=1017942400, end=-1;
 graph	rrdfile=/symon/rrds/www/if_de0.rrd, title="external if on dikkeaap";
 graph	rrdfile=/symon/rrds/www/if_xl0.rrd, title="internal if on dikkeaap";
@@ -20,5 +20,3 @@ graph	rrdfile=/symon/rrds/www/io_wd0.rrd, title="disk 0 on dikkeaap";
 graph	rrdfile=/symon/rrds/www/io_wd1.rrd, title="disk 1 on dikkeaap";
 graph	rrdfile=/symon/rrds/www/io_wd2.rrd, title="disk 2 on dikkeaap";
 graph	rrdfile=/symon/rrds/www/io_wd3.rrd, title="disk 3 on dikkeaap";
-
-

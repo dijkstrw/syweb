@@ -8,121 +8,121 @@ body {
 	padding: 0px 0px 0px 0px;
 }
 
-a { 
+a {
 	background-color:#FFF;
-	color: #666; 
-	font-family:verdana, arial, helvetica; 
-	font-size:11px; 
-	line-height:19px; 
-	text-decoration: underline; 
-} 
-a:link { 
+	color: #666;
+	font-family:verdana, arial, helvetica;
+	font-size:11px;
+	line-height:19px;
+	text-decoration: underline;
+}
+a:link {
 	background-color:#FFF;
-	color: #666; 
-	text-decoration: underline; 
-} 
-a:visited { 
+	color: #666;
+	text-decoration: underline;
+}
+a:visited {
 	background-color:#FFF;
-	color: #666; 
-	text-decoration: underline; 
-} 
-a:active { 
+	color: #666;
+	text-decoration: underline;
+}
+a:active {
 	background-color:#FFF;
-	color: #99CC66; 
-} 
-a:hover { 
+	color: #99CC66;
+}
+a:hover {
 	background-color:#FFF;
-	color: #6699CC; 
-} 
+	color: #6699CC;
+}
 
-a.blue { 
+a.blue {
 	background-color:#6699CC;
-	color: #FFF; 
-	font-family:verdana, arial, helvetica; 
-	font-size:11px; 
-	font-weight:normal; 
-	padding-left:15px; 
-	padding-right:15px; 
-	text-decoration: underline; 
-} 
-a.blue:visited { 
+	color: #FFF;
+	font-family:verdana, arial, helvetica;
+	font-size:11px;
+	font-weight:normal;
+	padding-left:15px;
+	padding-right:15px;
+	text-decoration: underline;
+}
+a.blue:visited {
 	background-color:#6699CC;
-	color: #FFF; 
-	text-decoration: underline; 
-} 
-a.blue:active { 
+	color: #FFF;
+	text-decoration: underline;
+}
+a.blue:active {
 	background-color:#6699CC;
-	color: #DDDDDD; 
-	text-decoration: underline; 
-} 
-a.blue:hover { 
+	color: #DDDDDD;
+	text-decoration: underline;
+}
+a.blue:hover {
 	background-color:#4578AB;
-	color: #FFF; 
-	text-decoration:none; 
-} 
+	color: #FFF;
+	text-decoration:none;
+}
 
-a.graph { 
+a.graph {
 	background-color:#FFFFF;
-	color: #FFFFFF; 
-	font-size:11px; 
-	line-height:0px; 
-	padding-left:0px; 
-	padding-right:0px; 
-	text-decoration: none; 
-} 
+	color: #FFFFFF;
+	font-size:11px;
+	line-height:0px;
+	padding-left:0px;
+	padding-right:0px;
+	text-decoration: none;
+}
 
-a.source { 
-	background-color:#EEEEEE; 
-	color: #000; 
-	font-family:Courier, MS Courier New, Prestige, Everson Mono; 
-	font-size:12px; 
+a.source {
+	background-color:#EEEEEE;
+	color: #000;
+	font-family:Courier, MS Courier New, Prestige, Everson Mono;
+	font-size:12px;
 	padding:1px;
-	text-decoration: underline; 
-} 
-a.source:link { 
+	text-decoration: underline;
+}
+a.source:link {
 	background-color:#EEEEEE;
-	color: #000; 
-	text-decoration: underline; 
-} 
-a.source:visited { 
+	color: #000;
+	text-decoration: underline;
+}
+a.source:visited {
 	background-color:#EEEEEE;
-	color: #000; 
-	text-decoration: underline; 
-} 
-a.source:active	{ 
+	color: #000;
+	text-decoration: underline;
+}
+a.source:active	{
 	background-color:#888888;
-	color: #FFFFFF; 
-} 
-a.source:hover { 
+	color: #FFFFFF;
+}
+a.source:hover {
 	background-color:#AAAAAA;
-	color: #FFF; text-decoration:none; 
-} 
+	color: #FFF; text-decoration:none;
+}
 
-a.header { 
+a.header {
 	background-color:#FFF;
-	color: #666; 
-	font-family:verdana, arial, helvetica; font-size:11px; 
-	line-height:19px; 
-	text-decoration: none; 
-} 
-a.header:link { 
+	color: #666;
+	font-family:verdana, arial, helvetica; font-size:11px;
+	line-height:19px;
+	text-decoration: none;
+}
+a.header:link {
 	background-color:#FFF;
-	color: #666; 
-	text-decoration: none; 
-} 
-a.header:visited { 
+	color: #666;
+	text-decoration: none;
+}
+a.header:visited {
 	background-color:#FFF;
-	color: #666; 
-	text-decoration: none; 
-} 
-a.header:active { 
+	color: #666;
+	text-decoration: none;
+}
+a.header:active {
 	background-color:#FFF;
-	color: #99CC66; 
-} 
-a.header:hover { 
+	color: #99CC66;
+}
+a.header:hover {
 	background-color:#FFF;
-	color: #6699CC; 
-} 
+	color: #6699CC;
+}
 
 .links {
 	background-color:#FFF;
@@ -131,12 +131,12 @@ a.header:hover {
 	font-family:geneva, verdana, trebuchet MS, trebuchet, verdana, arial, sans-serif;
 	font-size:9px;
 	line-height:17px;
-	margin-bottom:15px;	
+	margin-bottom:15px;
 	padding-bottom:15px;
 	width:200px;
 }
-	
-	
+
+
 .left {
 	background-color:#FFF;
 	color:#000;
@@ -145,8 +145,8 @@ a.header:hover {
 	line-height:17px;
 	margin-bottom:15px;
 	padding-left:7px;
-}	
-	
+}
+
 .blue {
 	background-color:#6699CC;
 	color:#000;
@@ -154,11 +154,11 @@ a.header:hover {
 	font-size:9px;
 	height:20px
 	line-height:17px;
-	padding-bottom:3px;	
-	padding-top:3px;	
+	padding-bottom:3px;
+	padding-top:3px;
 	text-align:center;
-}	
-	
+}
+
 .source {
 	background-color:#EEEEEE;
 	border-bottom:1px solid #999;
@@ -166,11 +166,11 @@ a.header:hover {
 	font-family:Courier, MS Courier New, Prestige, Everson Mono;
 	font-size:12px;
 	line-height:13px;
-	padding-bottom:15px;	
+	padding-bottom:15px;
 	padding-left:10px;
 	padding-top:5px;
 }
-	
+
 .page-title {
 	background-color:#CCCC66;
 	border-bottom:1px solid #999;
@@ -178,9 +178,9 @@ a.header:hover {
 	font-family:verdana, arial, helvetica;
 	font-size:18px;
 	font-weight:bold;
-	padding-bottom:5px;	
+	padding-bottom:5px;
 	padding-left:10px;
-	padding-right:10px;	
+	padding-right:10px;
 	padding-top:5px;
 	text-align:right;
 }
@@ -205,11 +205,11 @@ a.header:hover {
 	font-size:10px;
 	font-weight:bold;
 	line-height:12px;
-	margin-top:10px;		
+	margin-top:10px;
 	padding-left:2px;
 	text-transform:uppercase;
-}		
-	
+}
+
 p {
 	color:#333;
 	font-family: verdana, arial, helvetica;
@@ -219,7 +219,7 @@ p {
 
 .item-footer {
 	background-color:#FFF;
-	border-bottom:1px solid #999;		
+	border-bottom:1px solid #999;
 	color:#666;
 	font-family:geneva, verdana, arial, sans-serif;
 	font-size:9px;
@@ -229,7 +229,7 @@ p {
 	padding-bottom:10px;
 	text-align:right;
 }
-	
+
 .section-head {
 	background-color:#FFF;
 	color:#333;
@@ -237,13 +237,13 @@ p {
 	font-size:11px;
 	font-weight:bold;
 	line-height:17px;
-	margin-bottom:0px;		
+	margin-bottom:0px;
 	padding-top:15px;
-}	
-		
+}
+
 .left-links {
-	padding-left:20px;		
-}	
+	padding-left:20px;
+}
 
 .copyright {
 	color:#999;
@@ -272,6 +272,3 @@ tr.numberdata {
 tr.numberheader {
 	text-align:center;
 }
-
-
-

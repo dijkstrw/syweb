@@ -1,5 +1,5 @@
 <?php
-/* $Id: tools.inc,v 1.5 2003/08/02 12:37:04 dijkstra Exp $ */
+/* $Id: tools.inc,v 1.6 2004/02/13 16:51:36 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -61,13 +61,13 @@ function normalise_filename($filename) {
     }
     /* remove all but lowercase and digits */
     $filename = preg_replace("/[^a-z0-9_]/", '', $filename);
-    
+
     return $filename;
 }
 
 function save($filename, &$data) {
     $fh = fopen($filename, 'w');
-	
+
     if (!$fh) {
 	runtime_error('tools: cannot open file "'.$filename.'" for writing');
 	return 0;
@@ -80,7 +80,7 @@ function save($filename, &$data) {
     }
 
     $result = fwrite($fh, $mydata);
-    
+
     fflush($fh);
     fclose($fh);
 
@@ -91,7 +91,7 @@ function load($filename) {
     global $symon;
 
     $fh = fopen($filename, 'r');
-	
+
     if (!$fh) {
 	runtime_error('tools: cannot open file "'.$filename.'" for reading');
 	return 0;

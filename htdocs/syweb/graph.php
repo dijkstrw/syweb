@@ -1,5 +1,5 @@
 <?
-/* $Id: graph.php,v 1.7 2003/08/02 16:41:49 dijkstra Exp $*/
+/* $Id: graph.php,v 1.8 2004/02/13 16:51:36 dijkstra Exp $*/
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -42,12 +42,12 @@ function output_picture($filename) {
     global $symon;
 
     $wait = $symon['graph_max_wait'];
-    
+
     while (!is_readable($filename) && $wait > 0) {
 	sleep(1);
 	$wait -=1;
     }
-    
+
     if (!is_readable($filename)) {
 	runtime_error("cannot read graph file");
     }

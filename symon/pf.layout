@@ -1,15 +1,15 @@
-# $Id: pf.layout,v 1.1 2003/10/03 14:38:08 dijkstra Exp $
+# $Id: pf.layout,v 1.2 2004/02/13 16:51:36 dijkstra Exp $
 #
 # Layout to show pf usage
 
 group	name="introduction";
 text	"<div>
-	The following graphs show: 
+	The following graphs show:
 	<ul><li>the number of pf states and the changes on this total. </li>
 	    <li>pf states searches versus the number of packets routed in and out on the interfaces of my firewall.</li>
 	</ul>
 	</div>";
-group	name="pf", pf_rrd=/symon/rrds/www/pf.rrd, 
+group	name="pf", pf_rrd=/symon/rrds/www/pf.rrd,
 		   xl0_rrd=/symon/rrds/www/if_xl0.rrd,
 		   de0_rrd=/symon/rrds/www/if_de0.rrd,
 		   lo0_rrd=/symon/rrds/www/if_lo0.rrd;
@@ -27,17 +27,17 @@ DEF:sr=%pf_rrd%:states_removals:AVERAGE
 DEF:ss=%pf_rrd%:states_searches:AVERAGE
 CDEF:msr=-1,sr,*
 COMMENT:                      min     avg     max     last\n
-AREA:s#00FF00:entries        
+AREA:s#00FF00:entries
 GPRINT:s:MIN:%6.2lf
 GPRINT:s:AVERAGE:%6.2lf
 GPRINT:s:MAX:%6.2lf
 GPRINT:s:LAST:%6.2lf\n
-LINE1:msr#FF0000:removals       
+LINE1:msr#FF0000:removals
 GPRINT:sr:MIN:%6.2lf
 GPRINT:sr:AVERAGE:%6.2lf
 GPRINT:sr:MAX:%6.2lf
 GPRINT:sr:LAST:%6.2lf\n
-LINE1:si#0000FF:inserts        
+LINE1:si#0000FF:inserts
 GPRINT:si:MIN:%6.2lf
 GPRINT:si:AVERAGE:%6.2lf
 GPRINT:si:MAX:%6.2lf
@@ -63,32 +63,32 @@ DEF:opxl0=%xl0_rrd%:opackets:AVERAGE
 DEF:oplo0=%lo0_rrd%:opackets:AVERAGE
 DEF:opde0=%de0_rrd%:opackets:AVERAGE
 COMMENT:packets via           min     avg     max     last\n
-AREA:ipxl0#98449E:xl0 in        
+AREA:ipxl0#98449E:xl0 in
 GPRINT:ipxl0:MIN: %6.2lf
 GPRINT:ipxl0:AVERAGE:%6.2lf
 GPRINT:ipxl0:MAX:%6.2lf
 GPRINT:ipxl0:LAST:%6.2lf\n
-STACK:opxl0#CC449E:xl0 out       
+STACK:opxl0#CC449E:xl0 out
 GPRINT:opxl0:MIN: %6.2lf
 GPRINT:opxl0:AVERAGE:%6.2lf
 GPRINT:opxl0:MAX:%6.2lf
 GPRINT:opxl0:LAST:%6.2lf\n
-STACK:ipde0#80C2B6:de0 in        
+STACK:ipde0#80C2B6:de0 in
 GPRINT:ipde0:MIN: %6.2lf
 GPRINT:ipde0:AVERAGE:%6.2lf
 GPRINT:ipde0:MAX:%6.2lf
 GPRINT:ipde0:LAST:%6.2lf\n
-STACK:opde0#66C2B6:de0 out       
+STACK:opde0#66C2B6:de0 out
 GPRINT:opde0:MIN: %6.2lf
 GPRINT:opde0:AVERAGE:%6.2lf
 GPRINT:opde0:MAX:%6.2lf
 GPRINT:opde0:LAST:%6.2lf\n
-STACK:iplo0#688CC0:lo0 in        
+STACK:iplo0#688CC0:lo0 in
 GPRINT:iplo0:MIN: %6.2lf
 GPRINT:iplo0:AVERAGE:%6.2lf
 GPRINT:iplo0:MAX:%6.2lf
 GPRINT:iplo0:LAST:%6.2lf\n
-STACK:oplo0#338CCC:lo0 out       
+STACK:oplo0#338CCC:lo0 out
 GPRINT:oplo0:MIN: %6.2lf
 GPRINT:oplo0:AVERAGE:%6.2lf
 GPRINT:oplo0:MAX:%6.2lf
@@ -99,4 +99,3 @@ GPRINT:ss:AVERAGE:%6.2lf
 GPRINT:ss:MAX:%6.2lf
 GPRINT:ss:LAST:%6.2lf\n
 ';
-

@@ -1,5 +1,5 @@
 <?php
-/* $Id: setup.inc,v 1.13 2003/08/02 16:41:49 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.14 2004/02/13 16:51:36 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
@@ -7,10 +7,10 @@
 $symon['rrdtool_path']='/bin/rrdtool';
 /* $symon['rrdtool_path']='/usr/local/bin/rrdtool'; // when not running chrooted */
 
-/* 
+/*
  * cache_dir :       where generated graphs (and their definitions) are
- *                   stored. garbage collection, ie file removal will happen 
- *                   automatically; this directory cannot be shared with other 
+ *                   stored. garbage collection, ie file removal will happen
+ *                   automatically; this directory cannot be shared with other
  *                   files.
  *
  * cache_duration :  number of seconds until files are refreshed
@@ -19,17 +19,17 @@ $symon['cache_dir']='/symon/cache';
 /* $symon['cache_dir']='/var/www/symon/cache'; // when not running chrooted */
 $symon['cache_duration']=20;
 
-/* 
+/*
  * host_tree :       where is the host tree located symon expects a <host>/<rrds>
  *                   directory structure.
  */
 $symon['host_tree']='/symon/rrds';
 /* $symon['host_tree']='/var/www/symon/rrds'; // when not running chrooted */
 
-/* 
+/*
  * layout_dir :      location of layout files - remove this value to disable user layouts
  *
- * default_layout :  
+ * default_layout :
  */
 $symon['layout_dir']='/symon';
 /* $symon['layout_dir']='/var/www/symon'; // when not running chrooted */

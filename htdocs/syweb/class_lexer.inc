@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_lexer.inc,v 1.9 2003/10/03 14:38:08 dijkstra Exp $ */
+/* $Id: class_lexer.inc,v 1.10 2004/02/13 16:51:36 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -44,7 +44,7 @@ class Lexer {
     var $token;
     var $unget;
     var $keywordchrs;
-    
+
     function Lexer() {
 	$this->filename = '';
 	$this->lineno = 0;
@@ -72,7 +72,7 @@ class Lexer {
 	$buffer = load($filename);
 	$this->buffer = preg_split("/\n/", $buffer);
     }
-    
+
     function next_token() {
 	global $symon;
 
@@ -102,7 +102,7 @@ class Lexer {
 	    $this->parse_error('Expected ;');
 	}
     }
-	
+
     function unget($token) {
 	$items = preg_split('//', $token, -1, PREG_SPLIT_NO_EMPTY);
 	foreach ($items as $k => $item) {

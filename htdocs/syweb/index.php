@@ -1,5 +1,5 @@
 <?php
-/* $Id: index.php,v 1.7 2003/08/02 16:41:49 dijkstra Exp $ */
+/* $Id: index.php,v 1.8 2004/02/13 16:51:36 dijkstra Exp $ */
 
 require_once("class_session.inc");
 require_once("class_layout.inc");
@@ -51,23 +51,23 @@ $hidden = '';
       <td width="1" bgcolor="#555599"><img src="spacer.png" width="1" height="1" alt="|"/>
       <td bgcolor="#FFFFFF" valign="top" width="20%">
        <div class="left">
-        <img src="symon.png" width="149" border="0" alt="[symon]" />
-        <div class="section-head">Graph Options</div>
-        <div class="left-links">
+	<img src="symon.png" width="149" border="0" alt="[symon]" />
+	<div class="section-head">Graph Options</div>
+	<div class="left-links">
 	 <form action="index.php" method="post">
- 	  <input type="hidden" name="action" value="view">
+	  <input type="hidden" name="action" value="view">
 	  <table>
 <?
 if (isset($symon['layout_dir'])) {
 ?>
-           <tr>
-            <td>Layout</td>
+	   <tr>
+	    <td>Layout</td>
 	    <td>
 	     <select size="1" name="layout">
 <?
 $session->printoptions('layout', $symon['defaults']['layout']['namedvalues']);
 ?>
-             </select>
+	     </select>
 	    </td>
 	   </tr>
 <?
@@ -81,7 +81,7 @@ $session->printoptions('layout', $symon['defaults']['layout']['namedvalues']);
 $values = array();
 foreach ($symon['defaults']['timespan']['namedvalues'] as $key => $value) {
     $values[$key] = $key;
-} 
+}
 $session->printoptions('timespan', $values);
 ?>
 	     </select>
@@ -97,8 +97,8 @@ if ($session->get('timespan') == 'custom') {
 	   </tr>';
 } else {
     $hidden = '<input type="hidden" name="start" value="'. $session->get("start") . '">
-           <input type="hidden" name="end" value="'. $session->get("end") .'">';
-}    
+	   <input type="hidden" name="end" value="'. $session->get("end") .'">';
+}
 ?>
 	   <tr>
 	    <td>Size</td>
@@ -108,9 +108,9 @@ if ($session->get('timespan') == 'custom') {
 $values = array();
 foreach ($symon['defaults']['size']['namedvalues'] as $key => $value) {
     $values[$key] = $key;
-} 
+}
 $session->printoptions('size', $values);
-?>				     
+?>
 	     </select>
 	    </td>
 	   </tr>
@@ -118,7 +118,7 @@ $session->printoptions('size', $values);
 if ($session->get('size') == 'custom') {
     print '<tr>
 	    <td>Width</td>
- 	    <td><input type="text" name="width" value="'. $session->get("width") .'">
+	    <td><input type="text" name="width" value="'. $session->get("width") .'">
 	   </tr><tr>
 	    <td>Heigth</td>
 	    <td><input type="text" name="heigth" value="'. $session->get("heigth") .'">
@@ -126,8 +126,8 @@ if ($session->get('size') == 'custom') {
 	   </tr>';
 } else {
     $hidden .= '<input type="hidden" name="width" value="'. $session->get("width") .'">
-           <input type="hidden" name="heigth" value="'. $session->get("heigth") .'">';
-}    
+	   <input type="hidden" name="heigth" value="'. $session->get("heigth") .'">';
+}
 ?>
 	  </table>
 	  <? print $hidden ?>
@@ -142,27 +142,27 @@ if ($session->get('size') == 'custom') {
       <td bgcolor="#FFFFFF" valign="top">
 <?
 	 $layout = $session->get("layout");
-         if ($layout == 'default') {
+	 if ($layout == 'default') {
 	     $layout = '';
 	 }
 	 $l = new Layout($layout);
 ?>
        <div align="center" class="blue">
-        <table align="center" bgcolor="#6699CC" border="0" cellpadding="0" cellspacing="0">
-         <tr>
+	<table align="center" bgcolor="#6699CC" border="0" cellpadding="0" cellspacing="0">
+	 <tr>
 <?
-         // get machines
-         $gts = $l->getgrouptitles();
-         foreach($gts as $gt) {
+	 // get machines
+	 $gts = $l->getgrouptitles();
+	 foreach($gts as $gt) {
 	     print '<td><a class="blue" href="index.php#' . $gt .'">'. $gt . '</a>&nbsp;&nbsp;&nbsp;</td>';
 	 }
 ?>
 	 </tr>
-        </table>
+	</table>
        </div>
 
        <div class="items">
-	
+
 <?php
 	 $l->render($session);
 ?>
@@ -175,7 +175,7 @@ if ($session->get('size') == 'custom') {
      </tr>
 
       <!-- vertical endline -->
-     <tr> 
+     <tr>
       <td width="2%"/>
       <td colspan="5" bgcolor="#555599"><img src="spacer.png" width="1" height="1" alt="|" /></td>
       <td width="2%"/>

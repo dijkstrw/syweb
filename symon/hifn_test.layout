@@ -1,5 +1,5 @@
-# $Id: hifn_test.layout,v 1.2 2003/08/02 16:41:49 dijkstra Exp $ 
-# 
+# $Id: hifn_test.layout,v 1.3 2004/02/13 16:51:36 dijkstra Exp $
+#
 # Layout that shows the measurements taken during an experiment with a
 # soekris NET4521 and a hifn crypto card.
 
@@ -13,10 +13,10 @@ text	"<div>
 	possible on 16/64/256/1k/8k/16k/32k/64k/256k byte buffers. Every openssl test
 	was run both with hardware encryption on and off. </div>";
 
-group 	name="des test", host=soekris, rrdfile=/symon/rrds/soekris/cpu0.rrd;
-graph 	title="soekris cpu(0) : des-cbc", 
+group	name="des test", host=soekris, rrdfile=/symon/rrds/soekris/cpu0.rrd;
+graph	title="soekris cpu(0) : des-cbc",
 	start=1057959293, end=1057961995;
-graph 	title="soekris cpu(0) : des-cbc with hifn",
+graph	title="soekris cpu(0) : des-cbc with hifn",
 	start=1057973150, end=1057975851;
 text	'<table class="numbers">
 		<tr class="numberheader"><th>type</th>
@@ -35,11 +35,11 @@ text	'<table class="numbers">
 		<td>4559.23k</td><td>3288991.18k</td><td>12695752.37k</td></tr>
 	</table>';
 
-group 	name="des3 test", host=soekris, rrdfile=/symon/rrds/soekris/cpu0.rrd;
+group	name="des3 test", host=soekris, rrdfile=/symon/rrds/soekris/cpu0.rrd;
 
-graph 	title="soekris cpu(0): des-ede3-cbc", 
-	start=1057962065, end=1057964767; 
-graph 	title="soekris cpu(0): des-ede3-cbc with hifn",
+graph	title="soekris cpu(0): des-ede3-cbc",
+	start=1057962065, end=1057964767;
+graph	title="soekris cpu(0): des-ede3-cbc with hifn",
 	start=1057975921, end=1057978622;
 text	'<table class="numbers">
 		<tr class="numberheader"><th>type</th>
@@ -71,7 +71,7 @@ text	'<table class="numbers">
 		<th>32k</th><th>64k</th><th>256k</th></tr>
 
 		<tr class="numberdata"><th>rc4 / cpu</th>
-              	<td>3193.21k</td><td>4152.92k</td><td>4481.73k</td>
+		<td>3193.21k</td><td>4152.92k</td><td>4481.73k</td>
 		<td>4582.34k</td><td>4434.70k</td><td>4113.52k</td>
 		<td>3998.64k</td><td>3999.85k</td><td>4002.44k</td></tr>
 

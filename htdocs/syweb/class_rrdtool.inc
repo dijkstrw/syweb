@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_rrdtool.inc,v 1.9 2003/08/02 16:41:49 dijkstra Exp $ */
+/* $Id: class_rrdtool.inc,v 1.10 2004/02/13 16:51:36 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -36,7 +36,7 @@
  */
 require_once('setup.inc');
 require_once('tools.inc');
- 
+
 class RRDTool {
     var $cmdline;
     var $error;
@@ -46,7 +46,7 @@ class RRDTool {
 	global $symon;
 
 	$this->method = '';
-	
+
 	if (isset($symon['rrdtool_path'])) {
 	    if (!is_executable($symon['rrdtool_path'])) {
 		config_error('rrdtool_path', 'is not an executable');
@@ -77,9 +77,9 @@ class RRDTool {
 	    array_push($args, $t);
 	}
 
-	$cmdline = $symon['rrdtool_path'] . ' graph '. $filename . 
+	$cmdline = $symon['rrdtool_path'] . ' graph '. $filename .
 	    hash2cmdline($args) . ' 2>&1';
-	    
+
 	$result = $this->exec($cmdline);
 
 	if (isset($symon['rrdtool_debug'])) {

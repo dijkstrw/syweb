@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_cache.inc,v 1.6 2003/08/02 12:37:04 dijkstra Exp $ */
+/* $Id: class_cache.inc,v 1.7 2004/02/13 16:51:36 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -37,7 +37,7 @@
  *
  * The current implementation gets the date once at class creation. All files
  * in the cache are evaluated on class creation and are deleted if eligable.
- * 
+ *
  * $symon['cache_keepstale'] : set to disable file deletion.
  *
  * Typical use:
@@ -66,21 +66,21 @@ class Cache {
 	if (!isset($symon["cache_dir"])) {
 	    config_error("cache_dir", "is not set");
 	    return 0;
-	} 	    
+	}
 	if (!is_dir($symon["cache_dir"])) {
 	    config_error("cache_dir", "does not point to a directory");
 	    return 0;
 	}
-	
+
 	return $this->_load();
     }
 
     function _load() {
 	global $symon;
-	
+
 	$ts = time();
 	$this->timestamp = $ts - ($ts % $symon["cache_duration"]);
-	
+
 	$dir = dir($symon["cache_dir"]);
 	while ($file = $dir->read()) {
 	    if ($file == '.' || $file == '..') {
@@ -98,7 +98,7 @@ class Cache {
     function _cache($filename) {
 	global $symon;
 
-	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i", 
+	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i",
 		       $filename, $match)) {
 	    $this->db[$match[2]] = $filename;
 	    if (($this->timestamp > $match[1]) &&
@@ -112,11 +112,11 @@ class Cache {
     }
 
     function _iscached($filename) {
-	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i", 
+	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i",
 		       $filename, $match)) {
 	    return isset($this->db[$match[2]]);
 	} else {
-	    if (preg_match("/^([0-9a-f]+)(\.[a-z]+)?$/i", 
+	    if (preg_match("/^([0-9a-f]+)(\.[a-z]+)?$/i",
 			   $filename, $match)) {
 		return isset($this->db[$match[1]]);
 	    } else {
@@ -124,15 +124,15 @@ class Cache {
 	    }
 	}
     }
-    
+
     function _get($filename) {
-	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i", 
+	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i",
 		       $filename, $match)) {
 	    if (isset($this->db[$match[2]])) {
 		return $this->db[$match[2]];
 	    }
 	} else {
-	    if (preg_match("/^([0-9a-f]+)(\.[a-z]+)?$/i", 
+	    if (preg_match("/^([0-9a-f]+)(\.[a-z]+)?$/i",
 			   $filename, $match)) {
 		if (isset($this->db[$match[1]])) {
 		    return $this->db[$match[1]];
@@ -178,7 +178,7 @@ class Cache {
 	if (!$this->_iscached($key)) {
 	    $this->_cache($this->timestamp . '_' . $key);
 	}
-	
+
 	return $this->getfilename($key);
     }
 
@@ -202,10 +202,10 @@ class Cache {
 		runtime_error("'".$filename."' cannot be deleted");
 	    }
 	}
-	
+
 	unset($this->db[$key]);
     }
-    
+
     function _expire_all() {
 	if (is_array($this->db)) {
 	    foreach($this->db as $key => $value) {

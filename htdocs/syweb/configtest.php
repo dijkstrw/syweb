@@ -1,5 +1,5 @@
 <?php
-/* $Id: configtest.php,v 1.7 2003/07/25 12:31:04 dijkstra Exp $ */
+/* $Id: configtest.php,v 1.8 2004/02/13 16:51:36 dijkstra Exp $ */
 
 require_once("setup.inc");
 
@@ -25,7 +25,7 @@ if (isset($HTTP_SERVER_VARS["DOCUMENT_ROOT"])) {
 	print $HTTP_SERVER_VARS["DOCUMENT_ROOT"].' ';
 	if ($HTTP_SERVER_VARS["DOCUMENT_ROOT"] == '/htdocs') {
 		print "(chrooted?)";
-	} 
+	}
 }
 print "\xa".'done</pre>';
 

@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_session.inc,v 1.9 2003/08/02 16:41:49 dijkstra Exp $ */
+/* $Id: class_session.inc,v 1.10 2004/02/13 16:51:36 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -38,7 +38,7 @@
  *   session is allocated here.
  * - parses information obtained from forms, holds defaults for this
  *   information if none was supplied by the user
- * 
+ *
  * Currently this class does not persist user supplied information across
  * multiple requests.
  */
@@ -62,13 +62,13 @@ class Session {
 	if (isset($_REQUEST[$name])) {
 	    $value = $_REQUEST[$name];
 	}
-	
+
 	if (!isset($value)) {
 	    $value = $this->getformdefault($name);
 	} else {
 	    $value = $this->getformconstrained($name, $value);
 	}
-	
+
 	/* unroll items if named var selected */
 	if ($symon['defaults'][$name]['type'] == 'named') {
 	    $s = $symon['defaults'][$name]['namedvalues'][$value];
@@ -102,23 +102,23 @@ class Session {
 
     function getformdefault($name) {
 	global $symon;
-	
+
 	if (!isset($symon['defaults'][$name]['default'])) {
 	    runtime_error('session: unknown variable "'.$name.'" requested');
 	}
-	
+
 	$value = $symon['defaults'][$name]['default'];
-	
+
 	return $value;
     }
-    
+
     function getformconstrained($name, $value) {
 	global $symon;
-	
+
 	if (!isset($symon['defaults'][$name])) {
 	    runtime_error('session: unknown variable "'.$name.'" requested');
 	}
-	
+
 	switch ($symon['defaults'][$name]['type']) {
 	case 'named':
 	    if (!isset($symon['defaults'][$name]['namedvalues'][$value])) {
@@ -126,7 +126,7 @@ class Session {
 	    }
 	    break;
 	case 'integer':
-	    if ($value < $symon['defaults'][$name]['bounds']['min'] || 
+	    if ($value < $symon['defaults'][$name]['bounds']['min'] ||
 		$value > $symon['defaults'][$name]['bounds']['max']) {
 		$value = $this->getformdefault($name);
 	    }
@@ -142,7 +142,7 @@ class Session {
     function purge() {
 	$vars = new Vars();
     }
-    
+
     function _display() {
 	$this->vars->_display();
     }

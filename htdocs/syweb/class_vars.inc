@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_vars.inc,v 1.10 2004/02/02 07:30:47 dijkstra Exp $ */
+/* $Id: class_vars.inc,v 1.11 2004/02/13 16:51:36 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -31,7 +31,7 @@
  *
  */
 
-/* 
+/*
  * Vars class
  * - provide a repository of user variables
  * - read and write the repository to a single line string
@@ -42,7 +42,7 @@ require_once("tools.inc");
 
 $chr2html = array(
     "\xa" => '&#10;',
-    '|' => '&#124;', 
+    '|' => '&#124;',
     '=' => '&#61;',
     '&' => '&#38;',
     ';' => '&#59;');
@@ -50,7 +50,7 @@ $html2chr = array_flip($chr2html);
 
 class Vars {
     var $vars;
-	
+
     function Vars($frozen="") {
 	unset($this->vars);
 	if ($frozen != "") {
