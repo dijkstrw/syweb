@@ -1,4 +1,4 @@
-# $Id: Makefile,v 1.1 2004/02/13 16:30:30 dijkstra Exp $
+# $Id: Makefile,v 1.2 2004/02/13 16:54:49 dijkstra Exp $
 
 V= 0.4
 
@@ -9,7 +9,7 @@ dist:
 	${MAKE} clean; \
 	cd ../../..; \
 	echo Exporting syweb-${V}.tar.gz; \
-	find $${workdir} -type f -print | egrep -v 'CVS|#'| \
+	find $${workdir} -type f -print | egrep -v 'CVS|#|~'| \
 		tar -czvf /tmp/syweb-${V}.tar.gz -I -; \
 	cp /tmp/syweb-${V}.tar.gz /usr/ports/distfiles/; \
 	cd $${workdir}/ports/syweb; \
