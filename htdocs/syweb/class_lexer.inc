@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_lexer.inc,v 1.8 2003/08/02 16:41:49 dijkstra Exp $ */
+/* $Id: class_lexer.inc,v 1.9 2003/10/03 14:38:08 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -94,6 +94,9 @@ class Lexer {
     }
 
     function parse_semicolon() {
+	if ($this->eof) {
+	    $this->parse_error('Expected ;');
+	}
 	$token = $this->next_token();
 	if ($token != ';') {
 	    $this->parse_error('Expected ;');
@@ -108,6 +111,14 @@ class Lexer {
     }
 
     function _get_chr() {
+	$item = $this->_get_chr_and_nl();
+	if ($item == "\n") {
+	    $item = ' ';
+	}
+	return $item;
+    }
+
+    function _get_chr_and_nl() {
 	if ($this->eof) {
 	    runtime_error('internal: trying to get_chr while eof has been signalled');
 	}
@@ -121,7 +132,7 @@ class Lexer {
 		if ($this->eof) {
 		    return;
 		}
-		return ' ';
+		return "\n";
 	    }
 	    $item = array_shift($this->lineitems);
 	}
@@ -193,17 +204,17 @@ class Lexer {
 	$this->token = '';
 	$delimited = 0;
 
-	$ch = $this->_get_chr();
+	$ch = $this->_get_chr_and_nl();
 	while ($ch != $quote) {
 	    if ($this->eof) {
 		$this->parse_error("starting $quote without closing $quote", $start_lineno);
 		return;
-	    }	
-	    if ($ch == "\\") {
-		$ch = $this->_get_chr();
+	    }
+	    if ($ch == "\\" && $quote == '"') {
+		$ch = $this->_get_chr_and_nl();
 	    }
 	    $this->token .= $ch;
-	    $ch = $this->_get_chr();
+	    $ch = $this->_get_chr_and_nl();
 	}
 	return $this->token;
     }

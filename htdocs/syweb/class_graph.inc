@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.11 2003/08/02 12:37:04 dijkstra Exp $ */
+/* $Id: class_graph.inc,v 1.12 2003/10/03 14:38:07 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -141,32 +141,29 @@ class Graph {
 	$this->_makevars();
 
 	if (isset($symon['graph_debug'])) { 
-	    $this->_display();
 	    print "<pre>";
-	    if (isset($this->template)) {
-		print "\xa template = ";
-		foreach ($this->template as $line) {
-		    print "\xa    '$line'";
-		}
-	    }
+	    $this->_display();
+	    print "</pre>";
 	}
 
 	$this->_preprocess();
 
 	if (isset($symon['graph_debug'])) { 
-	    print "\xa preprocessed template = ";
+	    print "<pre>\xa preprocessed template = ";
 	    foreach ($this->definition as $line) {
 		print "\xa    '$line'";
 	    }
+	    print "</pre>";
 	}
 
 	$this->_constrain();
 
 	if (isset($symon['graph_debug'])) {
-	    print "\xa constrained template = ";
+	    print "<pre>\xa constrained template = ";
 	    foreach ($this->definition as $line) {
 		print "\xa    '$line'";
 	    }
+	    print "</pre>";
 	}
 	    
 	$seed = $this->vars->tostring();
@@ -174,7 +171,7 @@ class Graph {
 	$this->url = $cache->insert($graph_command, '.txt', $seed);
 	
 	if (isset($symon['graph_debug'])) {
-	    print "\xa url = ". $this->url. "</pre>";
+	    print "<pre>\xa url = ". $this->url. "</pre>";
 	}
     }
 
@@ -187,22 +184,37 @@ class Graph {
 	reset($this->template);
 
 	foreach ($this->template as $t) {
-	    if (preg_match("/%([^%0-9][^%]*)%/", $t)) {
-		$items = preg_split("/%([^%0-9][^%]*)%/", $t, -1, PREG_SPLIT_DELIM_CAPTURE);
-		$definition .= array_shift($items);
-		while ($key = array_shift($items)) {
-		    if ($this->vars->defp($key)) {
-			$definition .= $this->vars->get($key);
-		    } else {
-			$definition .= '%'.$key.'%';
-		    }
-		    $definition .= array_shift($items);
+	    $startpos = strpos($t, "%", 0);
+	    if ($startpos + 1 > strlen($t)) {
+		$endpos = false;
+	    } else { 
+		$endpos = strpos($t, "%", $startpos + 1);
+	    }
+	    while ($startpos !== false && $endpos !== false) {
+		$leader = substr($t, 0, $startpos);
+		$key = substr($t, $startpos + 1, $endpos - $startpos - 1);
+		$tailer = substr($t, $endpos + 1);
+
+		$definition .= $leader;
+
+		if ($this->vars->defp($key)) {
+		    $definition .= $this->vars->get($key);
+		} else {
+		    $definition .= "%" . $key;
+		    $tailer = "%" . $tailer;
 		}
-	    } else {
-		$definition .= $t;
+
+		$t = $tailer;
+
+		$startpos=strpos($t, "%", 0);
+		if ($startpos + 1 > strlen($t)) {
+		    $endpos = false;
+		} else { 
+		    $endpos = strpos($t, "%", $startpos + 1);
+		}
 	    }
 
-	    $definition .= "\n";
+	    $definition .= $t . "\n";
 	}
 
 	$this->definition = preg_split("/\n/", $definition);
@@ -239,13 +251,22 @@ class Graph {
 		    $t = $match[4];
 		}
 	    }
-	    $definition .= $t."\n";
+	    $definition .= $t . "\n";
 	}
 	$this->definition = preg_split("/\n/", $definition);
     }
     
     function _display() {
-	print "<pre>\xa graph " . $this->graph_vars->tostring() . ";</pre>";
+	print "\xa graph=";
+	if (isset($this->template)) {
+	    print "\xa  template=";
+	    foreach ($this->template as $line) {
+		print "\xa    '$line'";
+	    }
+	    if (isset($this->vars)) {
+		$this->vars->_display("vars");
+	    }
+	}
     }
 }
     
