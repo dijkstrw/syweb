@@ -1,5 +1,5 @@
 <?php
-/* $Id: configtest.php,v 1.5 2003/07/12 12:01:55 dijkstra Exp $ */
+/* $Id: configtest.php,v 1.6 2003/07/13 14:52:28 dijkstra Exp $ */
 
 require_once("setup.inc");
 
@@ -44,6 +44,11 @@ print "<pre>Testing cache: ";
 require_once("class_cache.inc");
 $cache->_test();
 print "\xa"."done</pre>";
+
+print "<pre>Testing lexer: ";
+require_once("class_lexer.inc");
+$lp = new Lexer();
+$lp->_test();
 
 print "<pre>Testing layout: ";
 require_once("class_layout.inc");

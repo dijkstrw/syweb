@@ -1,10 +1,11 @@
 <?php
-/* $Id: setup.inc,v 1.5 2003/07/12 12:01:55 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.6 2003/07/13 14:52:28 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
 /* rrdtool_path   : path to rrdtool executable */
 $symon['rrdtool_path']='/bin/rrdtool';
+/* $symon['rrdtool_path']='/usr/local/bin/rrdtool'; // when not running chrooted */
 
 /* 
  * cache_dir :       where generated graphs (and their definitions) are
@@ -12,37 +13,28 @@ $symon['rrdtool_path']='/bin/rrdtool';
  *                   automatically; this directory cannot be shared with other 
  *                   files.
  *
- * cache_duration  : how long until files are refreshed in seconds 
+ * cache_duration :  number of seconds until files are refreshed
  */
 $symon['cache_dir']='/symon/cache';
-//$symon['cache_dir']='/var/www/symon/cache';
+/* $symon['cache_dir']='/var/www/symon/cache'; // when not running chrooted */
 $symon['cache_duration']=20;
 
 /* 
- * host_tree       : where is the host tree located
- *                   symon expects this directory structure: 
- *                   <tree>/<host>/<rrds>
+ * host_tree :       where is the host tree located symon expects a <host>/<rrds>
+ *                   directory structure.
  */
 $symon['host_tree']='/symon/rrds';
 
 /* 
- * layout_dir      : location of layout files
+ * layout_dir :      location of layout files - remove this value to disable user layouts
+ *
+ * default_layout :  
  */
-$symon['layout_dir']='/symon/layout';
+$symon['layout_dir']='/symon/';
+$symon['default_layout']='all';
 
-/*
- * group_add       : allow addition of groups
- * group_remove    : allow removal of groups
- * graph_edit      : allow adjusting graphs
- * graph_add       : allow addition of graphs
- * graph_remove    : allow removal of graphs
- */
-$symon['group_add']=TRUE;
-$symon['group_remove']=TRUE;
-$symon['graph_edit']=TRUE;
-$symon['graph_add']=TRUE;
-$symon['graph_remove']=TRUE;
-
+/* 
+ * layout_
 /* DEFAULT USER CONFIGURATION ENDS HERE */
 
 /* make php verbose */

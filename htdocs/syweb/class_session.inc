@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_session.inc,v 1.4 2003/06/19 06:20:59 dijkstra Exp $ */
+/* $Id: class_session.inc,v 1.5 2003/07/13 14:52:28 dijkstra Exp $ */
 
 /*
  * Session class
@@ -86,6 +86,7 @@ class Session {
 	$this->getform('start');
 	$this->getform('timespan');
 	$this->getform('width');
+	$this->getform('layout');
     }
 }
 

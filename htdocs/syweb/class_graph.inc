@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.4 2003/07/12 12:01:55 dijkstra Exp $ */
+/* $Id: class_graph.inc,v 1.5 2003/07/13 14:52:28 dijkstra Exp $ */
 
 /*
  * Graph class
@@ -60,11 +60,6 @@ class Graph {
 	if ($this->vars->defp('template')) {
 	    $this->template = preg_split("/\n/", $this->vars->get('template'));
 	}
-
-	/* load recipe if supplied by user */
-	if ($this->vars->defp('recipe')) {
-	    $this->load($this->vars->get('recipe'));
-	}
     }
 
     function url() {
@@ -88,11 +83,6 @@ class Graph {
 	$seed = $this->vars->tostring();
 	$graph_command = implode("\n", $this->definition); 
 	$this->url = $cache->insert($graph_command, '.txt', $seed);
-    }
-
-    function load($filename) {
-	/* load recipe */
-	$this->definition = load($filename);
     }
 
     /* fill template with variables */
