@@ -1,5 +1,5 @@
 <?php
-/* $Id: configtest.php,v 1.10 2005/02/04 12:48:57 dijkstra Exp $ */
+/* $Id: configtest.php,v 1.11 2005/02/16 20:22:05 dijkstra Exp $ */
 
 require_once("setup.inc");
 require_once("tools.inc");
@@ -60,6 +60,7 @@ $session->getform('heigth');
 $session->getform('layout');
 $session->getform('timespan');
 $session->getform('size');
+print $session;
 print "\xa"."done</pre>";
 
 print "<pre>Testing rrdtool: ";
@@ -81,6 +82,12 @@ print "\xa"."done</pre>";
 
 print "<pre>Testing layout: ";
 require_once("class_layout.inc");
-$l = new Layout($session->get("layout"));
+$layout = $session->get('layout');
+print $layout;
+if ($layout == 'default') {
+    $l = new Layout('');
+} else {
+    $l = new Layout($layout);
+}
 $l->_test();
 print "\xa"."done</pre>";

@@ -1,4 +1,10 @@
-04/03/2005 - 0.5
+16/02/2005 - 0.51
+
+   - configtest.php can accept other layouts using ?layout=
+
+   - cpu[123].rrd is now recognised (Tiago Andre Cunha)
+
+04/02/2005 - 0.5
 
    - pf.layout now also shows daily averages (Gaby Vanhegan)
 

@@ -1,5 +1,5 @@
 <?php
-/* $Id: graph_defaults.inc,v 1.9 2005/01/16 15:36:26 dijkstra Exp $ */
+/* $Id: graph_defaults.inc,v 1.10 2005/02/16 20:22:05 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -37,8 +37,11 @@
 
 function get_default_template($graph_type) {
     switch (strtolower($graph_type)) {
-	case "cpu0":
-	    return '
+    case "cpu0":
+    case "cpu1":
+    case "cpu2":
+    case "cpu3":
+	return '
 -u 100
 --rigid
 -v % cpu
@@ -81,10 +84,10 @@ GPRINT:E:AVERAGE:%6.2lf %%
 GPRINT:E:MAX:%6.2lf %%
 GPRINT:E:LAST:%6.2lf %%\n
 ';
-	    break;
+	break;
 
-	    case 'io1':
-		return '
+    case 'io1':
+	return '
 -v bytes/s
 -t %title%
 -w %width%
@@ -113,10 +116,10 @@ GPRINT:A:AVERAGE:%6.2lf
 GPRINT:A:MAX:%6.2lf     
 GPRINT:A:LAST:%6.2lf\n
 ';
-		break;
+	break;
 
-	    case 'io':
-		return '
+    case 'io':
+	return '
 -v bytes/s
 -t %title%
 -w %width%
@@ -160,10 +163,10 @@ GPRINT:seeks:AVERAGE:%6.2lf
 GPRINT:seeks:MAX:%6.2lf     
 GPRINT:seeks:LAST:%6.2lf\n
 ';
-		break;
+	break;
 
-	    case 'if':
-		return '
+    case 'if':
+	return '
 -v bits/s
 -t %title%
 -w %width%
@@ -247,10 +250,10 @@ STACK:n80#6A2990: <80%
 STACK:n90#0571B0: <90%
 STACK:n100#000000: <100%
 ';
-		break;
+	break;
 
-	    case 'mem':
-		return '
+    case 'mem':
+	return '
 -v bytes
 -b 1024
 -t %title%
@@ -292,10 +295,10 @@ GPRINT:E:AVERAGE:%6.2lf %sb
 GPRINT:E:MAX:%6.2lf %sb
 GPRINT:E:LAST:%6.2lf %sb\n
 ';
-		break;
+	break;
 
-	    case 'pf':
-		return '
+    case 'pf':
+	return '
 -t %title%
 -v bits/s
 -w %width%
@@ -322,10 +325,10 @@ GPRINT:outb:AVERAGE:%6.2lf %sbps
 GPRINT:outb:MAX:%6.2lf %sbps
 GPRINT:outb:LAST:%6.2lf %sbps\n
 ';
-		break;
+	break;
 
-	    case 'proc':
-		return '
+    case 'proc':
+	return '
 -t %title%
 -v ticks/s
 -w %width%
@@ -381,8 +384,8 @@ GPRINT:rsssz:AVERAGE:%6.2lf %s
 GPRINT:rsssz:MAX:%6.2lf %s
 GPRINT:rsssz:LAST:%6.2lf %s\n
 ';
-	   case 'mbuf':
-return '
+    case 'mbuf':
+	return '
 -t %title%
 -w %width%
 -h %heigth%
@@ -462,8 +465,8 @@ GPRINT:m_wait:AVERAGE:%6.2lf %s
 GPRINT:m_wait:MAX:%6.2lf %s
 GPRINT:m_wait:LAST:%6.2lf %s\n
 ';
-	   case 'sensor':
-return '
+    case 'sensor':
+	return '
 -t %title%
 -w %width%
 -h %heigth%
@@ -479,8 +482,8 @@ GPRINT:value:AVERAGE:%3.2lf %s
 GPRINT:value:MAX:%3.2lf %s
 GPRINT:value:LAST:%3.2lf %s\n
 ';
-	    default:
-		return "";
+    default:
+	return "";
     }
 }
 ?>

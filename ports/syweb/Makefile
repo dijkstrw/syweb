@@ -1,7 +1,7 @@
 # $OpenBSD: Makefile,v 1.7 2003/03/31 22:13:51 dhartmei Exp $
 
 COMMENT=		"web frontend to symon"
-V=			0.5
+V=			0.51
 DISTNAME=		syweb-${V}
 CATEGORIES=		sysutils
 
