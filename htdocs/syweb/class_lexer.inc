@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_lexer.inc,v 1.3 2003/07/26 14:41:40 dijkstra Exp $ */
+/* $Id: class_lexer.inc,v 1.4 2003/07/26 15:43:27 dijkstra Exp $ */
 
 require_once('class_vars.inc');
 
@@ -160,15 +160,21 @@ class Lexer {
 
 	$ch = $this->_get_chr();
 	while ($delimited == 0 && $ch != $quote) {
+	    if ($ch == "\\") {
+		$delimited = 1;
+		$ch = $this->_get_chr();
+		if ($this->eof) {
+		    $this->parse_error("starting $quote without closing $quote", $start_lineno);
+		    return;
+		}
+	    } else {
+		$delimited = 0;
+	    }
 	    $this->token .= $ch;
-	    $delimited = 0;
 	    $ch = $this->_get_chr();
 	    if ($this->eof) {
 		$this->parse_error("starting $quote without closing $quote", $start_lineno);
 		return;
-	    }
-	    if ($ch == "\\") {
-		$delimited = 1;
 	    }
 	}
 	return $this->token;

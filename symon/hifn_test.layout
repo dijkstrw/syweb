@@ -1,0 +1,59 @@
+name 	"hifn test";
+
+group   "introduction";
+
+text	"<div>
+	This page shows a series of cryptographic tests that were performed to
+	determine the strength of the Hifn 7951PT6 on a Soekris NET4521. A modified
+	openssl command was used that tries to run as many cypher/hash operations as
+	possible on 16/64/256/1k/8k/16k/32k/64k/256k byte buffers. Every openssl test
+	was run both with hardware encryption on and off. </div>";
+
+group 	"des test", host=soekris;
+graph 	title="soekris cpu(0) : 300s des-cbc", 
+	start=1057959293, end=1057961995, 
+	rrdfile=/symon/rrds/soekris/cpu0.rrd;
+graph 	title="soekris cpu(0) : 300s des-cbc with hifn",
+	start=1057973150, end=1057975851, 
+	rrdfile=/symon/rrds/soekris/cpu0.rrd;
+text	'<div type="source"><table>
+		<tr><td>type</td>
+		<td>16</td><td>64</td><td>256</td>
+		<td>1k</td><td>8k</td><td>16k</td>
+		<td>32k</td><td>64k</td><td>256k</td></tr>
+
+		<tr><td>des-cbc / cpu</td>
+		<td>345.96k</td><td>414.68k</td><td>441.75k</td>
+		<td>450.44k</td><td>449.44k</td><td>436.87k</td>
+		<td>449.03k</td><td>435.68k</td><td>451.40k</td></tr>
+
+		<tr><td>des-cbc / hifn</td>
+		<td>25.21k</td><td>99.10k</td><td>361.29k</td>
+		<td>1213.72k</td><td>3585.13k</td><td>4039.20k</td>
+		<td>4559.23k</td><td>3288991.18k</td><td>12695752.37k</td></tr>
+	</table>
+	</div>';
+
+group 	"des3 test", host=soekris;
+graph 	title="soekris cpu(0) : 300s des-cbc", 
+	start=1057962065, end=1057964767, 
+	rrdfile=/symon/rrds/soekris/cpu0.rrd;
+graph 	title="soekris cpu(0) : 300s des-cbc with hifn",
+	start=1057975921, end=1057978622, 
+	rrdfile=/symon/rrds/soekris/cpu0.rrd;
+text	"<table>
+		<tr><td>type</td>
+		<td>16 bytes</td><td>64 bytes</td><td>256 bytes</td>
+		<td>1024 bytes</td><td>8192 bytes</td><td>16384 bytes</td>
+		<td>32768 bytes</td><td>65536 bytes</td><td>262144 bytes</td></tr>
+
+		<tr><td>des-ede3-cbc / cpu</td>
+		<td>170.23k</td><td>176.77k</td><td>181.15k</td>
+		<td>184.24k</td><td>183.77k</td><td>184.54k</td>
+		<td>172.26k</td><td>182.66k</td><td>184.80k</td></tr>
+
+		<tr><td>des-ede3-cbc / hifn</td>
+		<td>24.55k</td><td>96.35k</td><td>353.69k</td>
+		<td>1177.38k</td><td>3567.46k</td><td>4034.60k</td>
+		<td>4553.32k</td><td>3594904.42k</td><td>14423749.01k</td></tr>
+	</table>";

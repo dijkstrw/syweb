@@ -1,5 +1,5 @@
 <?php
-/* $Id: setup.inc,v 1.8 2003/07/26 14:41:40 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.9 2003/07/26 15:43:27 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
@@ -24,6 +24,7 @@ $symon['cache_duration']=20;
  *                   directory structure.
  */
 $symon['host_tree']='/symon/rrds';
+/* $symon['host_tree']='/var/www/symon/rrds'; // when not running chrooted */
 
 /* 
  * layout_dir :      location of layout files - remove this value to disable user layouts
@@ -31,7 +32,7 @@ $symon['host_tree']='/symon/rrds';
  * default_layout :  
  */
 $symon['layout_dir']='/symon';
-$symon['default_layout']='all';
+/* $symon['layout_dir']='/var/www/symon'; // when not running chrooted */
 
 /* 
 /* DEFAULT USER CONFIGURATION ENDS HERE */

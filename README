@@ -1,21 +1,47 @@
-There are a number of input parameters that need to be transferred from one
-unit within the program to the next.
+$Id: README,v 1.4 2003/07/26 15:43:27 dijkstra Exp $
 
-Values that need a place:
-- default settings for a graph
-  need a choice between defaults
+Syweb is the new frontend to symon/symux. Syweb was built to deal with:
 
-- user settings for a graph
-  need to be parameterised
+1. different users' needs
+2. chrooted environments
+3. caching of recently drawn graphs
+4. complex rrdtool graphs without big urls
+5. wildly varying graphs/layouts that users want to see
 
-- constraints for graph values
-  apply just before rendering
+Each of the above will be described in short below. 
 
+1. Different users' needs
 
-The Cache and Session classes create singleton instances of themselves for
-global use when loaded.
+Most behaviour can be customised by changing the default settings in
+'setup.inc'. 
 
-Graph creates rrdtool recipes when instantiated. pseudo code:
+2. Dealing with chrooted environments
 
-graph(layout parameters, local parameters)
-	graph_parameters = layout + local + session parameters
+While in the chroot syweb needs to spawn rrdtool to draw graphs. For this to
+happen, rrdtool and everything that it depends on have to live somewhere in
+the chrooted directory space. This can be accomplisched by using the supplied
+install_rrdtool.sh script.
+
+3. Caching of recently drawn graphs
+
+All graph parameters together are used to make a cache entry where that
+particular graph can be found for the next cache timeout seconds. Look at
+setup.inc to change cache timeouts. The cache itself must be located under the
+chroot ideally out of reach for browsers. E.g. /var/www/symon/cache.
+
+4. Complex rrdtools without big urls
+
+The recipe for a graph (the entire rrdtool commandline) is stored in the cache
+until someone requests that particular graph. Graphs are uniquely identified
+using the md5 hash of their graph parameters. This means small urls that any
+browser can support.
+
+5. User layouts
+
+User layouts are files that contain recipes for a screen layout. I use layouts,
+for instance, to make the experiments pages. They give me the ability to make
+once off rrdtool graphs that do not move in time that highlight a particular
+experiment. Layouts can also be used to group all network interfaces on one
+page, only show the cpu usage of zeus and belial, etc.
+
+Have a look at the example layout to understand what it can do.
