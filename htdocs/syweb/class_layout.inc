@@ -1,20 +1,19 @@
 <?php
-/* $Id: class_layout.inc,v 1.3 2003/06/19 06:20:59 dijkstra Exp $
- * 
+/* $Id: class_layout.inc,v 1.4 2003/07/12 12:01:55 dijkstra Exp $ */
+
+/* 
  * Layout class
- * - load a layout from disk if a layout was specified
- * - provide a default layout if no layout is specified
  *
- * layout consists of
- * - groups with a name that consist of
- *   - a number of items (graph or html)
+ * - load a layout from disk if a layout was specified
+ * - provide a default layout with basic graphs on the host tree if no layout
+ *   was specified
  */
-require_once("class_vars.inc");
+require_once('class_vars.inc');
 require_once('class_graph.inc');
 
-require_once("setup.inc");
-require_once("error.inc");
-require_once("tools.inc");
+require_once('setup.inc');
+require_once('error.inc');
+require_once('tools.inc');
 
 class Layout {
     var $id;           /* name for this layout */

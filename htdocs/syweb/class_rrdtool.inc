@@ -1,9 +1,8 @@
 <?php
-/* $Id: class_rrdtool.inc,v 1.4 2003/06/19 06:20:59 dijkstra Exp $ */
+/* $Id: class_rrdtool.inc,v 1.5 2003/07/12 12:01:55 dijkstra Exp $ */
 
 /*
- * This class provides a generic interface to rrdtool. RRDTool can either be
- * available through a php module/extension, or as a command line executable.
+ * This class provides a convenient interface to rrdtool.
  */
 require_once('setup.inc');
 require_once('error.inc');
@@ -33,6 +32,7 @@ class RRDTool {
 
     function graph($filename, $args) {
 	global $symon;
+	global $runtime_args;
 
 	if (!is_array($args)) {
 	    $temp = preg_split("/\n/", $args);
@@ -52,6 +52,11 @@ class RRDTool {
 	    hash2cmdline($args) . ' 2>&1';
 	    
 	$this->exec($cmdline);
+
+	if (isset($runtime_args['rrdtool_debug'])) {
+	    $output = "\xa rrdtool graph debug output \xa cmdline: '$cmdline'\xa errors:'".$this->get_error()."'\xa output:'".$this->get_output()."'";
+	    error_log($output);
+	}
 
 	return 1;
     }
@@ -89,6 +94,8 @@ class RRDTool {
     }
 
     function exec($cmdline) {
+	global $runtime;
+
 	$this->error = '';
 	$this->output = '';
 	$this->cmdline = $cmdline;

@@ -1,21 +1,29 @@
 <?
-/* $Id: graph.php,v 1.3 2003/06/19 06:20:59 dijkstra Exp $
- *
- * Construct a graph from a posted set of parameters
- *
- * The rrdtool php module does not relinquish memory. To minimize system impact
- * at most one graph should be created with in one go. 
- */
+/* $Id: graph.php,v 1.4 2003/07/12 12:01:55 dijkstra Exp $*/
+
+$runtime_args['cache_keepstale']=1;
+$runtime_args['rrdtool_debug']=1;
+
 require_once("setup.inc");
 require_once("class_cache.inc");
 require_once("class_rrdtool.inc");
 require_once("tools.inc");
 
 function output_picture($filename) {
-//    header("content-type: image/png");
+    global $symon;
+
+    $wait = $symon['graph_max_wait'];
+    
+    while (!is_readable($filename) && $wait > 0) {
+	sleep(1);
+	$wait -=1;
+    }
+    
+    if (!is_readable($filename)) {
+	runtime_error("cannot read graph file");
+    }
+
     header("content-type: image/gif");
-//    header("content-type: text/plain");
-//    print("\xa");
     readfile($filename);
 }
 
@@ -35,12 +43,7 @@ if ($_REQUEST) {
 	} else {
 	    $graph_file = $filename;
 	}
-
-	if (is_readable($graph_file)) {
-	    output_picture($graph_file);
-	} else {
-	    runtime_error("cannot read graph file");
-	}
+	output_picture($graph_file);
     }
 }
 ?>

@@ -1,5 +1,5 @@
 <?php
-/* $Id: setup.inc,v 1.4 2003/06/19 06:20:59 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.5 2003/07/12 12:01:55 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
@@ -16,7 +16,7 @@ $symon['rrdtool_path']='/bin/rrdtool';
  */
 $symon['cache_dir']='/symon/cache';
 //$symon['cache_dir']='/var/www/symon/cache';
-$symon['cache_duration']=5000;
+$symon['cache_duration']=20;
 
 /* 
  * host_tree       : where is the host tree located
@@ -47,8 +47,11 @@ $symon['graph_remove']=TRUE;
 
 /* make php verbose */
 ini_set('display_errors', 1);
-ini_set('log_errors', 0);
+ini_set('log_errors', 1);
 ini_set('error_reporting' , E_ALL);
+
+/* maximum time for graph to wait for file to appear */
+$symon['graph_max_wait']=3;
 
 /* constraints for rrdtool command line arguments */
 $symon['constraints'] = array(

@@ -1,6 +1,7 @@
 <?php
-/* $Id: index.php,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
- *
+/* $Id: index.php,v 1.3 2003/07/12 12:01:55 dijkstra Exp $ */
+
+/*
  * Generate the main screen
  *
  * - Check user inputs for a layout choice
@@ -34,10 +35,10 @@ $hidden = '';
  <link rel="stylesheet" href="symon.css" type="text/css" />
 </head>
 <body>
- <table border="0" cellspacing="0" cellpadding="0" align="center">
+ <table border="0" width="100%" cellspacing="0" cellpadding="0" align="center">
   <tr>
    <td valign="top">
-    <table border="0" cellpadding="0" cellspacing="0">
+    <table border="0" cellpadding="0" cellspacing="0" width=100%>
      <tr>
       <td width="5%"></td>
       <td colspan="5" bgcolor="#555599"><img src="spacer.png" width="1" height="1" alt="|"/></td>
@@ -66,7 +67,7 @@ $hidden = '';
 $session->printoptions('timespan', array('six_months' => 'last 6 months',
 					 'month' => 'last month',
 					 'week' => 'last week',
-					 'today' => 'last hour',
+					 'today' => 'today',
 					 'hour' => 'last hour',
 					 'custom' => 'custom'));
 ?>

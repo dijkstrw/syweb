@@ -1,20 +1,23 @@
 <?php
-/* $Id: class_cache.inc,v 1.3 2003/06/19 06:20:59 dijkstra Exp $
- *
+/* $Id: class_cache.inc,v 1.4 2003/07/12 12:01:55 dijkstra Exp $ */
+
+/*
  * This class provides a filesystem cache. Cache entries can be requested and
  * are dated at the time of the request.
  *
  * The current implementation gets the date once at class creation. All files
  * in the cache are evaluated on class creation and are deleted if eligable.
  * 
- * $runtime['cache_keepstale'] : set to true before load to disable file
- *                               deletion.
+ * $runtime_args['cache_keepstale'] : set to disable file deletion.
  *
  * Typical use:
  *
  * $key = $cache->insert(content, <content_identifiers>+);
  * $filename = $cache->getfilename($key);
  * $cache->expire($key);
+ *
+ * Use obtain_file_cache(key) to get a direct filename to a cache entry with
+ * key <key>.
  */
 require_once("setup.inc");
 require_once("error.inc");
@@ -63,10 +66,13 @@ class Cache {
     }
 
     function _cache($filename) {
+	global $runtime_args;
+
 	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i", 
 		       $filename, $match)) {
 	    $this->db[$match[2]] = $filename;
-	    if ($this->timestamp > $match[1]) {
+	    if (($this->timestamp > $match[1]) &&
+		(!isset($runtime_args['cache_keepstale']))) {
 		$this->expire_key($match[2]);
 	    }
 	} else {
@@ -172,10 +178,8 @@ class Cache {
 
 	$filename = $this->getfilename($key);
 	if (is_file($filename)) {
-	    if (!isset($runtime_args['cache_keepstale'])) {
-		if (!unlink($filename)) {
-		    runtime_error("'".$filename."' cannot be deleted");
-		}
+	    if (!unlink($filename)) {
+		runtime_error("'".$filename."' cannot be deleted");
 	    }
 	}
 	

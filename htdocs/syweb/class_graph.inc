@@ -1,10 +1,11 @@
 <?php
-/* $Id: class_graph.inc,v 1.3 2003/06/19 06:20:59 dijkstra Exp $
- * 
+/* $Id: class_graph.inc,v 1.4 2003/07/12 12:01:55 dijkstra Exp $ */
+
+/*
  * Graph class
- * - manage inputs from user, standard graph definitions and constraints
  * 
- * 
+ * Generates rrdtool recipes by rewriting a template using a joined set of all
+ * variables (layout vars, graph vars, session vars - in order of precendence).
  */
 require_once('class_session.inc');
 require_once('class_cache.inc');
@@ -38,14 +39,14 @@ class Graph {
 	if ($this->vars->defp('rrdfile')) { 
 	    $f = $this->vars->get('rrdfile');
 	    if (is_file($f) && 
-		preg_match("/^(.*\/)?(cpu|if|io|mem|pf|proc|debug)(_([a-z]+))?([0-9]?).rrd$/", 
+		preg_match("/^(.*\/)?(cpu|if|io|mem|pf|proc|debug|mbuf)(_([a-z]+))?([0-9]?).rrd$/", 
 			   $f, $match)) {
 		$rrdtype = $match[2];
 		$rrdwhat = $match[4];
 		$rrdwhich = $match[5];
-		$this->vars->set('type', $rrdtype);
-		$this->vars->set('what', $rrdwhat);
-		$this->vars->set('which', $rrdwhich);
+		$this->vars->set('rrdtype', $rrdtype);
+		$this->vars->set('rrdwhat', $rrdwhat);
+		$this->vars->set('rrdwhich', $rrdwhich);
 		$this->vars->set('title', $rrdtype.'('.$rrdwhat.$rrdwhich.') of '.$this->vars->get('group'));
 
 		if ($this->vars->defp('graphdefault')) {
@@ -101,29 +102,26 @@ class Graph {
 	    return;
 	}
 	reset($this->template);
+
 	foreach ($this->template as $t) {
-	    if (preg_match("/^(.+)\%([^%]+)\%(.*)$/", $t)) {
-		/* search for %varname% */
-		while (preg_match("/^(.+)\%([^%]*)\%(.*)$/", $t, $match)) {
-		    $definition .= $match[1];
-		    if ($this->vars->defp($match[2])) {
-			/* found, insert variable */
-			$definition .= $this->vars->get($match[2]);
+	    if (preg_match("/%([^%0-9][^%]*)%/", $t)) {
+		$items = preg_split("/%([^%0-9][^%]*)%/", $t, -1, PREG_SPLIT_DELIM_CAPTURE);
+		$definition .= array_shift($items);
+		while ($key = array_shift($items)) {
+		    if ($this->vars->defp($key)) {
+			$definition .= $this->vars->get($key);
 		    } else {
-			/* found %nonvar% */
-			$definition .= '%'.$match[2].'%';
+			$definition .= '%'.$key.'%';
 		    }
-		    $t = $match[3];
+		    $definition .= array_shift($items);
 		}
-		/* done matching, add remainder of line */
-		$definition .= $t;
 	    } else {
-		/* no match, add line */
 		$definition .= $t;
 	    }
-	    /* add linebreak after line */
+
 	    $definition .= "\n";
 	}
+
 	$this->definition = preg_split("/\n/", $definition);
     }
     /* constrain arguments */
@@ -131,6 +129,10 @@ class Graph {
 	global $symon;
 
 	$definition = '';
+	if (!is_array($this->definition)) {
+	    return 1;
+	}
+
 	reset($this->definition);
 	foreach ($this->definition as $t) {
 	    if (preg_match("/^([^-]*)(-[^ ]+) ([^ ]+)(.*)$/", $t)) {

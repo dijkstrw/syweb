@@ -1,15 +1,11 @@
 <?php
-/*
- * $Id: error.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
- *
- * Error
- */
+/* $Id: error.inc,v 1.3 2003/07/12 12:01:55 dijkstra Exp $ */
 
-function config_error($item, $problem) { /* called for setup.inc problems */
+function config_error($item, $problem) {
     print("\xa\xa".'<b>check setup.inc: $symbol["'.$item.'"] '. $problem);
     exit(1);
 }
-function runtime_error($problem) { /* called for http arg errors */
+function runtime_error($problem) {
     print("\xa\xa<b>".$problem.'</b>');
     exit(1);
 }

@@ -1,9 +1,5 @@
 <?php
-/* 
- * $Id: configtest.php,v 1.4 2003/06/19 06:20:59 dijkstra Exp $
- *
- * Test the current configuration for problems
- */
+/* $Id: configtest.php,v 1.5 2003/07/12 12:01:55 dijkstra Exp $ */
 
 require_once("setup.inc");
 

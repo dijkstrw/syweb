@@ -1,12 +1,16 @@
 <?php
-/* $Id: graph_defaults.inc,v 1.1 2003/06/19 06:20:59 dijkstra Exp $
- * Default view for the cpu class 
+/* $Id: graph_defaults.inc,v 1.2 2003/07/12 12:01:55 dijkstra Exp $ */
+
+/*
+ * Default rrdtool graph definitions
  */
+
 function get_default_template($graph_type) {
     switch (strtolower($graph_type)) {
 	case "cpu":
 	    return '
--u 100 --rigid
+-u 100 
+--rigid
 -v % cpu
 -t %title%
 -w %width%
@@ -48,7 +52,33 @@ GPRINT:E:LAST:%6.2lf %%\n
 	    break;
 
             case 'io':
-		return 'COMMENT: io not implemented';
+		return '
+-v bytes/s
+-t %title%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:A=%rrdfile%:transfers:AVERAGE
+DEF:B=%rrdfile%:seeks:AVERAGE
+DEF:C=%rrdfile%:bytes:AVERAGE
+COMMENT:               min          avg          max          last\n
+AREA:C#00FF00:bytes    
+GPRINT:C:MIN:%4.2lf %sBps
+GPRINT:C:AVERAGE:%4.2lf %sBps
+GPRINT:C:MAX:%4.2lf %sBps
+GPRINT:C:LAST:%4.2lf %sBps
+LINE1:B#0000FF:seeks    
+GPRINT:B:MIN:%4.2lf      
+GPRINT:B:AVERAGE:%4.2lf      
+GPRINT:B:MAX:%4.2lf      
+GPRINT:B:LAST:%4.2lf\n
+LINE1:A#FF0000:transfers
+GPRINT:A:MIN:%4.2lf      
+GPRINT:A:AVERAGE:%4.2lf      
+GPRINT:A:MAX:%4.2lf      
+GPRINT:A:LAST:%4.2lf\n
+';
 		break;
 
             case 'if':
@@ -207,12 +237,67 @@ GPRINT:outb:LAST:%6.2lf %sbps\n
 ';
 		break;
 
+            case 'proc':
+		return '
+-t %title%
+-v ticks/s
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:number=%rrdfile%:number:AVERAGE
+DEF:uticks=%rrdfile%:uticks:AVERAGE
+DEF:sticks=%rrdfile%:sticks:AVERAGE
+DEF:iticks=%rrdfile%:iticks:AVERAGE
+DEF:cpusec=%rrdfile%:cpusec:AVERAGE
+DEF:procsz=%rrdfile%:procsz:AVERAGE
+DEF:rsssz=%rrdfile%:rsssz:AVERAGE
+CDEF:null=number,number,-
+CDEF:iprocsz=0,procsz,-
+CDEF:irsssz=0,rsssz,-
+COMMENT:                 min       avg       max       last\n
+AREA:inumber#0000FF:number     
+GPRINT:number:MIN: %5.0lf 
+GPRINT:number:AVERAGE:%5.0lf 
+GPRINT:number:MAX:%5.0lf 
+GPRINT:number:LAST:%5.0lf \n
+AREA:uticks#00FF00:uticks    
+GPRINT:uticks:MIN: %3.2lf %s
+GPRINT:uticks:AVERAGE:%3.2lf %s
+GPRINT:uticks:MAX:%3.2lf %s
+GPRINT:uticks:LAST:%3.2lf %s\n
+STACK:sticks#DDA0DD:sticks    
+GPRINT:sticks:MIN: %3.2lf %s
+GPRINT:sticks:AVERAGE:%3.2lf %s
+GPRINT:sticks:MAX:%3.2lf %s
+GPRINT:sticks:LAST:%3.2lf %s\n
+STACK:iticks#9932CC:iticks   
+GPRINT:iticks:MIN: %3.2lf %s
+GPRINT:iticks:AVERAGE:%3.2lf %s
+GPRINT:iticks:MAX:%3.2lf %s
+GPRINT:iticks:LAST:%3.2lf %s\n
+STACK:null#000000:cpusec   
+GPRINT:cpusec:MIN: %5.0lf 
+GPRINT:cpusec:AVERAGE:%5.0lf 
+GPRINT:cpusec:MAX:%5.0lf 
+GPRINT:cpusec:LAST:%5.0lf \n
+LINE1:iprocsz#555555:procsz    
+GPRINT:procsz:MIN: %3.2lf %s
+GPRINT:procsz:AVERAGE:%3.2lf %S
+GPRINT:procsz:MAX:%3.2lf %S
+GPRINT:procsz:LAST:%3.2lf %S\n
+LINE1:irsssz#777777:rsssz     
+GPRINT:rsssz:MIN:  %3.2lf %S
+GPRINT:rsssz:AVERAGE:%3.2lf %S
+GPRINT:rsssz:MAX:%3.2lf %S
+GPRINT:rsssz:LAST:%3.2lf %S\n
+';
             default:
 		return'
 -t %title%
 -w %width%
 -h %heigth%
-COMMENT: have no default graph file for file %rrdfile%';
+COMMENT: no default for %rrdwhat% (%rrdfile%)';
     }
 }
 ?>

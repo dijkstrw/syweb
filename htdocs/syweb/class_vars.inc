@@ -1,6 +1,7 @@
 <?php
-/* $Id: class_vars.inc,v 1.2 2003/03/07 15:49:05 dijkstra Exp $
- * 
+/* $Id: class_vars.inc,v 1.3 2003/07/12 12:01:55 dijkstra Exp $ */
+
+/* 
  * Vars class
  * - provide a repository of user variables
  * - read and write the repository to a single line string
