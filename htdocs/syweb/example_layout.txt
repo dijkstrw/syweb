@@ -1,0 +1,9 @@
+layout "soekris experiment 1"
+description "Example of how to define a custom layout"
+
+host soekris
+var hostname=soekris
+var start_exp1=1056568827
+var end_exp1=1056569000
+graph default_cpu_graph rrdfile=symon/rrds/soekris/cpu0.rrd start=%start_exp1% end=%end_exp1%
+graph 
