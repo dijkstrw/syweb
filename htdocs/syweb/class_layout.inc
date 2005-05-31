@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_layout.inc,v 1.13 2005/01/16 15:36:26 dijkstra Exp $ */
+/* $Id: class_layout.inc,v 1.14 2005/05/31 09:14:51 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -125,7 +125,7 @@ class Layout {
     }
 
     function _add_group(&$vars) {
-	if (get_class($vars) != 'vars') {
+	if (strtolower(get_class($vars)) != 'vars') {
 	    print_r($vars);
 	    runtime_error('layout: internal: add_group(vars) - vars are not variables');
 	}

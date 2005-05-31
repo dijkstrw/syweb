@@ -33,7 +33,6 @@ RUN_DEPENDS=		:rrdtool-*:net/rrdtool \
 do-install:
 	${TAR} -C ${WRKDIR}/syweb -cpf - htdocs symon | \
 		${TAR} -C ${PREFIX} -xpf -
-	echo aap is ${CMDPREFIX}
 	${INSTALL_DATA_DIR} ${CMDPREFIX}
 	${INSTALL_SCRIPT} ${WRKDIR}/syweb/install_rrdtool.sh ${CMDPREFIX}
 
