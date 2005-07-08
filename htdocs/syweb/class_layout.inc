@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_layout.inc,v 1.14 2005/05/31 09:14:51 dijkstra Exp $ */
+/* $Id: class_layout.inc,v 1.15 2005/07/08 12:50:55 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -108,6 +108,33 @@ class Layout {
 		    }
 		}
 		asort($files);
+		/* get combined graphs */
+		foreach ($symon['combine'] as $type => $enabled) {
+		    if ($enabled) {
+			$combine = array();
+			$newfiles = array();
+			foreach ($files as $key => $item) {
+			    if (preg_match("/^".$type."[0-9_]/", $item)) {
+				$combine[] = $item;
+			    } else {
+				$newfiles[] = $item;
+			    }
+			}
+
+			$files = $newfiles;
+
+			if (count($combine)) {
+			    $v = new Vars();
+			    foreach ($combine as $key => $item) {
+				$v->set('rrdfile'.$key, $symon["host_tree"].'/'.$machine.'/'.$item);
+			    }
+			    $g = new Graph($groupvars);
+			    $g->set_graph_vars($v);
+			    $this->_add_item($machine, $g);
+			}
+		    }
+		}
+
 		foreach ($files as $key => $item) {
 		    $v = new Vars();
 		    $v->set('rrdfile', $symon["host_tree"].'/'.$machine.'/'.$item);

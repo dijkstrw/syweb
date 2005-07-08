@@ -1,8 +1,8 @@
 <?php
-/* $Id: graph_defaults.inc,v 1.10 2005/02/16 20:22:05 dijkstra Exp $ */
+/* $Id: graph_defaults.inc,v 1.11 2005/07/08 12:50:55 dijkstra Exp $ */
 
 /*
- * Copyright (c) 2003 Willem Dijkstra
+ * Copyright (c) 2003-2005 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -35,7 +35,21 @@
  * Default rrdtool graph definitions
  */
 
-function get_default_template($graph_type) {
+function get_template(&$vars) {
+    if ($vars->defp('rrdfile0')) {
+	return get_combined_template($vars);
+    } else {
+	if (!$vars->defp('rrdtype')) {
+	    if (isset($symon['graph_debug'])) {
+		warning('graph: cannot load graph template; rrdtype not set');
+	    }
+	} else {
+	    return get_single_template($vars->get('rrdtype'));
+	}
+    }
+}
+
+function get_single_template($graph_type) {
     switch (strtolower($graph_type)) {
     case "cpu0":
     case "cpu1":
@@ -327,6 +341,35 @@ GPRINT:outb:LAST:%6.2lf %sbps\n
 ';
 	break;
 
+    case 'pfq':
+	return '
+-t %title%
+-v bits/s
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:A=%rrdfile%:sent_bytes:AVERAGE
+DEF:B=%rrdfile%:drop_bytes:AVERAGE
+CDEF:sent=A,8,*
+CDEF:dropped=B,8,*
+CDEF:ndropped=dropped,-1,*
+CDEF:nodata=A,UN,0,*
+COMMENT:                min          avg          max          last\n
+LINE1:nodata#FF0000
+AREA:sent#00FF00:sent    
+GPRINT:sent:MIN: %6.2lf %sbps
+GPRINT:sent:AVERAGE:%6.2lf %sbps
+GPRINT:sent:MAX:%6.2lf %sbps
+GPRINT:sent:LAST:%6.2lf %sbps\n
+AREA:ndropped#00FFFF:dropped  
+GPRINT:dropped:MIN:%6.2lf %sbps
+GPRINT:dropped:AVERAGE:%6.2lf %sbps
+GPRINT:dropped:MAX:%6.2lf %sbps
+GPRINT:dropped:LAST:%6.2lf %sbps\n
+';
+	break;
+
     case 'proc':
 	return '
 -t %title%
@@ -486,4 +529,64 @@ GPRINT:value:LAST:%3.2lf %s\n
 	return "";
     }
 }
+function get_combined_template($graph_type, $number) {
+    global $symon;
+
+    switch (strtolower($graph_type)) {
+    case "pfq":
+	$color = $symon['color']['pfq'][0];
+	$def = '
+-t pfq of %name%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:sb0=%rrdfile0%:sent_bytes:AVERAGE
+DEF:db0=%rrdfile0%:drop_bytes:AVERAGE
+CDEF:idb0=0,db0,-
+CDEF:nodata=sb0,UN,0,*
+COMMENT:                 min       avg       max       last\n
+';
+	$top = 'AREA:sb0'. $color. ':%rrdwhat0%%rrdwhich0% sent
+GPRINT:sb0:MIN:%6.2lf %sbps
+GPRINT:sb0:AVERAGE:%6.2lf %sbps
+GPRINT:sb0:MAX:%6.2lf %sbps
+GPRINT:sb0:LAST:%6.2lf %sbps\n
+';
+	$bottom = 'AREA:idb0'. $color. ':%rrdwhat0%%rrdwhich0% drop
+GPRINT:db0:MIN:%6.2lf %sbps
+GPRINT:db0:AVERAGE:%6.2lf %sbps
+GPRINT:db0:MAX:%6.2lf %sbps
+GPRINT:db0:LAST:%6.2lf %sbps\n
+';
+
+	$size = count($symon['color']['pfq']);
+	for ($item = 1; $item < $number; $item++) {
+	    $color = $symon['color']['pfq'][$item % $size];
+	    $ncolor = $symon['color']['pfq'][($size - $item) % $size];
+
+	    $def .= 'DEF:sb'. $item. '=%rrdfile'. $item. '%:sent_bytes:AVERAGE
+DEF:db'. $item. '=%rrdfile'. $item. '%:drop_bytes:AVERAGE
+CDEF:idb'. $item. '=0,db'. $item .',-
+';
+
+	    $top .= 'STACK:sb'. $item . $color .':%rrdwhat'. $item .'%%rrdwhich'. $item. '% sent
+GPRINT:sb'. $item .':MIN:%6.2lf %sbps
+GPRINT:sb'. $item .':AVERAGE:%6.2lf %sbps
+GPRINT:sb'. $item .':MAX:%6.2lf %sbps
+GPRINT:sb'. $item .':LAST:%6.2lf %sbps\n
+';
+	    $bottom .= 'STACK:idb'. $item . $ncolor .':%rrdwhat'. $item. '%%rrdwhich'. $item. '% drop
+GPRINT:db'. $item .':MIN:%6.2lf %sbps
+GPRINT:db'. $item .':AVERAGE:%6.2lf %sbps
+GPRINT:db'. $item .':MAX:%6.2lf %sbps
+GPRINT:db'. $item .':LAST:%6.2lf %sbps\n
+';
+	}
+	return $def . $top . $bottom;
+	break;
+
+    }
+}
+
 ?>

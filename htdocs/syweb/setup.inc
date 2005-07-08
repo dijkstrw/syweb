@@ -1,5 +1,5 @@
 <?php
-/* $Id: setup.inc,v 1.17 2005/02/04 12:49:29 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.18 2005/07/08 12:50:55 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
@@ -29,15 +29,22 @@ $symon['host_tree']='/symon/rrds';
 /*
  * layout_dir :      location of layout files - remove this value to disable user layouts
  *
- * default_layout :
  */
 $symon['layout_dir']='/symon';
 /* $symon['layout_dir']='/var/www/symon'; // when not running chrooted */
 
+/*
+ * combine :         combine all rrdfiles of a certain type together
+ *
+ */
+$symon['combine']['pfq']=1;
+$symon['combine']['if']=0;
+$symon['combine']['io']=1;
+
 /* DEFAULT USER CONFIGURATION ENDS HERE */
 
 /* Troubleshooting section */
-/* $symon['rrdtool_debug']=1; // make rrdtool dump state apache error log */
+$symon['rrdtool_debug']=1; // make rrdtool dump state apache error log */
 /* $symon['layout_debug']=1;  // make layout dump state on screen */
 /* $symon['graph_debug']=1;   // make graph dump state on screen */
 /* $symon['lexer_debug']=1;   // make lexer dump state on screen */
@@ -118,4 +125,21 @@ $symon['defaults'] = array(
     );
 /* maximum buffer for file loads */
 $symon['loadbuffer'] = 81920;
+
+/* color codes for graphs */
+$symon['color'] = array(
+    'pfq' => array('#1D4885',
+		   '#73A186',
+		   '#44789D',
+		   '#739FB6',
+		   '#48876D',
+		   '#8AB1C2',
+		   '#005743',
+		   '#1A6B52',
+		   '#AAC2CD',
+		   '#5D8FAE',
+		   '#32765E',
+		   '#598F75',
+		   '#2F6B98',
+		   '#7CA572'));
 ?>

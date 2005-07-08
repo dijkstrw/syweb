@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.16 2005/01/16 15:36:26 dijkstra Exp $ */
+/* $Id: class_graph.inc,v 1.17 2005/07/08 12:50:55 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -73,46 +73,54 @@ class Graph {
 	$this->vars->addvars($this->group_vars);
 
 	if ($this->vars->defp('rrdfile')) {
-	    $f = $this->vars->get('rrdfile');
-	    if (is_file($f) &&
-		preg_match("/^(.*\/)?((cpu|if|io|mem|pf|proc|debug|mbuf|sensor)([0-9]?))(_([a-z\.]+))?([0-9]{0,2}).rrd$/",
-			   $f, $match)) {
-		$rrdtype = $match[2];
-		$rrdwhat = $match[6];
-		$rrdwhich = $match[7];
-
-		if (!$this->vars->defp('rrdtype')) {
-		    $this->vars->set('rrdtype', $rrdtype);
-		}
-
-		if (!$this->vars->defp('rrdwhat')) {
-		    $this->vars->set('rrdwhat', $rrdwhat);
-		}
-
-		if (!$this->vars->defp('rrdwhich')) {
-		    $this->vars->set('rrdwhich', $rrdwhich);
-		}
-
-		if (!$this->vars->defp('title')) {
-		    $this->vars->set('title', $rrdtype.'('.$rrdwhat.$rrdwhich.') of '.$this->vars->get('name'));
-		}
+	    $this->_parse_filename($this->vars->get('rrdfile'));
+	} else if ($this->vars->defp('rrdfile0')) {
+	    $n = 0;
+	    $this->_parse_filename($this->vars->get('rrdfile0'));
+	    while ($this->vars->defp('rrdfile'.$n)) {
+		$this->_parse_filename($this->vars->get('rrdfile'.$n), $n);
+		$n++;
 	    }
 	}
 
 	if (!$this->vars->defp('template')) {
-	    if (!$this->vars->defp('rrdtype')) {
+	    if ($this->vars->defp('rrdtype0')) {
+		$template = get_combined_template($this->vars->get('rrdtype0'), $n);
+	    } else if ($this->vars->defp('rrdtype')) {
+		$template = get_single_template($this->vars->get('rrdtype'));
+	    } else {
+		warning('graph: cannot load graph template: filename does not yield a graphtype ('. $this->vars->get('rrdfile'));
 		if (isset($symon['graph_debug'])) {
 		    $this->_display();
-		    warning('graph: trying to load default template, but rrdtype is not set');
-		}
-	    } else {
-		$template = get_default_template($this->vars->get('rrdtype'));
-		if ($template != "") {
-		    $this->template = preg_split("/\n/", $template);
 		}
 	    }
 	} else {
-	    $this->template = preg_split("/\n/", $this->vars->get('template'));
+	    $template = $this->vars->get('template');
+	}
+
+	if ($template != "") {
+	    $this->template = preg_split("/\n/", $template);
+	} else {
+	    if (isset($symon['graph_debug'])) {
+		$this->_display();
+		warning('graph: template not set');
+	    }
+	}
+    }
+
+    function _parse_filename($filename, $index='') {
+	if (preg_match("/^(.*\/)?((cpu|if|io|mem|pf|pfq|proc|debug|mbuf|sensor)([0-9]?))(_([a-z\.]+))?([0-9]{0,2}).rrd$/",
+		       $filename, $match)) {
+	    $this->vars->def('rrdtype'. $index, $match[2]);
+	    $this->vars->def('rrdwhat'. $index, $match[6]);
+	    $this->vars->def('rrdwhich'. $index, $match[7]);
+	    $this->vars->def('title'. $index,
+			     $match[2].'('.$match[6].$match[7].') of '. $this->vars->get('name'));
+	} else {
+	    if (isset($symon['graph_debug'])) {
+		$this->_display();
+		warning('graph: cannot determine rrd type from filename "'.$filename.'"');
+	    }
 	}
     }
 

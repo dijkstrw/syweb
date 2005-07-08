@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_vars.inc,v 1.11 2004/02/13 16:51:36 dijkstra Exp $ */
+/* $Id: class_vars.inc,v 1.12 2005/07/08 12:50:55 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -94,16 +94,20 @@ class Vars {
 	}
     }
 
-    function get($n) {
-	return $this->vars[$n];
-    }
-
-    function set($n, $v) {
-	$this->vars[$n] = $v;
+    function def($k, $v) {
+	if (isset($this->vars[$k])) {
+	    return;
+	} else {
+	    $this->vars[$k] = $v;
+	}
     }
 
     function defp($k) {
 	return isset($this->vars[$k]);
+    }
+
+    function get($n) {
+	return $this->vars[$n];
     }
 
     function parse(&$lexer) {
@@ -128,6 +132,10 @@ class Vars {
 		$done_parsing = 1;
 	    }
 	}
+    }
+
+    function set($n, $v) {
+	$this->vars[$n] = $v;
     }
 
     function _display($name="vars") {
