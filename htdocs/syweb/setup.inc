@@ -1,5 +1,5 @@
 <?php
-/* $Id: setup.inc,v 1.18 2005/07/08 12:50:55 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.19 2005/07/08 13:30:09 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
@@ -34,17 +34,16 @@ $symon['layout_dir']='/symon';
 /* $symon['layout_dir']='/var/www/symon'; // when not running chrooted */
 
 /*
- * combine :         combine all rrdfiles of a certain type together
+ * combine :         combine all 'type' rrdfiles for a host in one graph
  *
  */
 $symon['combine']['pfq']=1;
-$symon['combine']['if']=0;
 $symon['combine']['io']=1;
 
 /* DEFAULT USER CONFIGURATION ENDS HERE */
 
 /* Troubleshooting section */
-$symon['rrdtool_debug']=1; // make rrdtool dump state apache error log */
+/* $symon['rrdtool_debug']=1; // make rrdtool dump state apache error log */
 /* $symon['layout_debug']=1;  // make layout dump state on screen */
 /* $symon['graph_debug']=1;   // make graph dump state on screen */
 /* $symon['lexer_debug']=1;   // make lexer dump state on screen */
@@ -75,7 +74,6 @@ $symon['defaults'] = array(
 	'type'        => 'named',
 	'default'     => 'normal',
 	'namedvalues' => array(
-	    'tiny'      => array( 'width' =>  100, 'heigth' =>  75 ),
 	    'small'     => array( 'width' =>  200, 'heigth' => 125 ),
 	    'normal'    => array( 'width' =>  300, 'heigth' => 225 ),
 	    'big'       => array( 'width' =>  600, 'heigth' => 450 ),
@@ -126,20 +124,34 @@ $symon['defaults'] = array(
 /* maximum buffer for file loads */
 $symon['loadbuffer'] = 81920;
 
-/* color codes for graphs */
+/* color codes for combine graphs */
 $symon['color'] = array(
-    'pfq' => array('#1D4885',
-		   '#73A186',
-		   '#44789D',
-		   '#739FB6',
-		   '#48876D',
-		   '#8AB1C2',
-		   '#005743',
+    'io'  => array('#570043',
+		   '#6B1A52',
+	           '#481D85',
+		   '#6B2F98',
+		   '#76325E',
+		   '#78449D',
+		   '#87486D',
+		   '#8F5975',
+		   '#8F5DAE',
+		   '#9F73B6',
+		   '#A17386',
+		   '#A57C72',
+		   '#B18AC2',
+		   '#C2AACD'),
+    'pfq' => array('#005743',
 		   '#1A6B52',
-		   '#AAC2CD',
-		   '#5D8FAE',
-		   '#32765E',
-		   '#598F75',
+	           '#1D4885',
 		   '#2F6B98',
-		   '#7CA572'));
+		   '#32765E',
+		   '#44789D',
+		   '#48876D',
+		   '#598F75',
+		   '#5D8FAE',
+		   '#739FB6',
+		   '#73A186',
+		   '#7CA572',
+		   '#8AB1C2',
+		   '#AAC2CD'));
 ?>
