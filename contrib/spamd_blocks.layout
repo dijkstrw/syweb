@@ -1,0 +1,114 @@
+# Gaby Vanhegan <gaby@vanhegan.net> 2004-12-02
+# Layout to show spamd blocks, by list
+# Works under rrdtool
+
+group	name="spamd+pf blocking";
+
+text	"<div>
+	The following graphs shows:
+	<ul>
+	    <li>The number of blocked connections per half hour</li>
+	    <!-- 
+	    <li>The total amount of time the connections waited</li>
+	    <li>The average wait per connection</li>
+	    -->
+	</ul>
+	</div>";
+
+group	name="Cumulative", 
+             all_rrd=/var/symon/rrds/localhost/spamd.rrd,
+             spamhaus_rrd=/var/symon/rrds/localhost/spamd_spamhaus.rrd,
+             korea_rrd=/var/symon/rrds/localhost/spamd_korea.rrd,
+             china_rrd=/var/symon/rrds/localhost/spamd_china.rrd,
+             spews1_rrd=/var/symon/rrds/localhost/spamd_spews1.rrd,
+             spews2_rrd=/var/symon/rrds/localhost/spamd_spews2.rrd;
+
+graph	template='-v blocks/half hour
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+-t  blocks (all lists)
+DEF:blocks_spamhaus=%spamhaus_rrd%:blocks:MAX
+DEF:blocks_china=%china_rrd%:blocks:MAX
+DEF:blocks_korea=%korea_rrd%:blocks:MAX
+DEF:blocks_spews1=%spews1_rrd%:blocks:MAX
+DEF:blocks_all=%all_rrd%:blocks:MAX
+CDEF:sum1=blocks_spamhaus,0,+
+CDEF:sum2=sum1,blocks_china,+
+CDEF:sum3=sum2,blocks_korea,+
+CDEF:sum4=sum3,blocks_spews1,+
+AREA:blocks_spamhaus#F0F31C:Spamhaus\n
+STACK:blocks_china#44ff44:China\n
+STACK:blocks_korea#5555ee:Korea\n
+LINE1:blocks_all#FF0000:Total blocked
+';
+#AREA:sum4#F12222:Spews level 1\n
+
+group	name="Individual Lists", 
+             all_rrd=/var/symon/rrds/localhost/spamd.rrd,
+             spamhaus_rrd=/var/symon/rrds/localhost/spamd_spamhaus.rrd,
+             korea_rrd=/var/symon/rrds/localhost/spamd_korea.rrd,
+             china_rrd=/var/symon/rrds/localhost/spamd_china.rrd,
+             spews1_rrd=/var/symon/rrds/localhost/spamd_spews1.rrd,
+             spews2_rrd=/var/symon/rrds/localhost/spamd_spews2.rrd;
+ 
+graph	template='-v blocks/half hourn
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+-t spamhaus
+DEF:blocks=%spamhaus_rrd%:blocks:MAX
+DEF:wait=%spamhaus_rrd%:time:MAX
+CDEF:avg=wait,blocks,/
+AREA:blocks#F0F31C:Blocked
+';
+
+graph	template='-v blocks/half hour
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+-t china
+DEF:blocks=%china_rrd%:blocks:MAX
+DEF:wait=%china_rrd%:time:MAX
+CDEF:avg=wait,blocks,/
+AREA:blocks#44ff44:Blocked
+';
+
+graph	template='-v blocks/half hour
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+-t korea
+DEF:blocks=%korea_rrd%:blocks:MAX
+DEF:wait=%korea_rrd%:time:MAX
+CDEF:avg=wait,blocks,/
+AREA:blocks#5555ee:Blocked
+';
+
+#graph	template='-v blocks/half hour
+#-w %width%
+#-h %heigth%
+#-s %start%
+#-e %end%
+#-t spews1
+#DEF:blocks=%spews1_rrd%:blocks:MAX
+#DEF:wait=%spews1_rrd%:time:MAX
+#CDEF:avg=wait,blocks,/
+#AREA:blocks#F12222:Blocked
+#';
+
+#graph	template='-v blocks/half hour
+#-w %width%
+#-h %heigth%
+#-s %start%
+#-e %end%
+#-t spews2
+#DEF:blocks=%spews2_rrd%:blocks:MAX
+#DEF:wait=%spews2_rrd%:time:MAX
+#CDEF:avg=wait,blocks,/
+#LINE1:blocks#33cc33:Blocked
+#';

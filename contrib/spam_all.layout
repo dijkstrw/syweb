@@ -1,0 +1,105 @@
+# Gaby Vanhegan <gaby@vanhegan.net> 2004-12-02
+# Layout to show spamd blocks, by list
+# Works under rrdtool
+
+group	name="Blocked Spam";
+
+text	"<div>
+	The following graphs show:
+	<ul>
+	    <li>Statistics about all spam blocked at various stages in the mail pipeline</li>
+	</ul>
+	</div>";
+
+group	name="Cumulative", 
+             spamd_rrd=/var/symon/rrds/localhost/spamd.rrd,
+             rbl_rrd=/var/symon/rrds/localhost/rblsmtpd.rrd,
+             sa_rrd=/var/symon/rrds/localhost/spamassassin.rrd;
+
+graph	template='-v blocks/half hour
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+-t  blocks (Total)
+DEF:blocks_spamd=%spamd_rrd%:blocks:MAX
+DEF:blocks_sa=%sa_rrd%:spam:MAX
+CDEF:blocks_all=blocks_spamd,blocks_sa,+
+AREA:blocks_spamd#ee2222:spamd\n
+STACK:blocks_sa#ff9933:SpamAssassin\n
+LINE1:blocks_all#444444:Total
+';
+
+group	name="SpamAssassin", 
+             sa_rrd=/var/symon/rrds/localhost/spamassassin.rrd;
+
+# Spamassassin graphs
+graph	template='-v emails
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+-t Messages Processed (Cumulative)
+DEF:ham=%sa_rrd%:ham:MAX
+DEF:spam=%sa_rrd%:spam:MAX
+AREA:ham#22ee22:Ham\n
+STACK:spam#dd2222:Spam\n
+';
+
+group	name="pf+spamd", 
+             all_rrd=/var/symon/rrds/localhost/spamd.rrd,
+             spamhaus_rrd=/var/symon/rrds/localhost/spamd_spamhaus.rrd,
+             korea_rrd=/var/symon/rrds/localhost/spamd_korea.rrd,
+             china_rrd=/var/symon/rrds/localhost/spamd_china.rrd,
+             spews1_rrd=/var/symon/rrds/localhost/spamd_spews1.rrd,
+             spews2_rrd=/var/symon/rrds/localhost/spamd_spews2.rrd;
+
+graph	template='-v blocks/half hour
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+-t  blocks (pf+spamd)
+DEF:blocks_spamhaus=%spamhaus_rrd%:blocks:MAX
+DEF:blocks_china=%china_rrd%:blocks:MAX
+DEF:blocks_korea=%korea_rrd%:blocks:MAX
+DEF:blocks_spews1=%spews1_rrd%:blocks:MAX
+DEF:blocks_all=%all_rrd%:blocks:MAX
+CDEF:sum1=blocks_spamhaus,0,+
+CDEF:sum2=sum1,blocks_china,+
+CDEF:sum3=sum2,blocks_korea,+
+CDEF:sum4=sum3,blocks_spews1,+
+AREA:sum3#5555ee:Korea\n
+AREA:sum2#44ff44:China\n
+AREA:sum1#F0F31C:Spamhaus\n
+LINE1:blocks_all#FF0000:Total blocked
+';
+
+group	name="rblsmtpd", 
+             all_rrd=/var/symon/rrds/localhost/rblsmtpd.rrd,
+             spamhaus_rrd=/var/symon/rrds/localhost/rblsmtpd_spamhaus.rrd,
+             spamcop_rrd=/var/symon/rrds/localhost/rblsmtpd_spamcop.rrd,
+             ordb_rrd=/var/symon/rrds/localhost/rblsmtpd_ordb.rrd,
+             dsbl_rrd=/var/symon/rrds/localhost/rblsmtpd_dsbl.rrd;
+
+graph	template='-v blocks/half hour
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+-t  blocks (rblsmtpd)
+DEF:blocks_spamhaus=%spamhaus_rrd%:blocks:MAX
+DEF:blocks_spamcop=%spamcop_rrd%:blocks:MAX
+DEF:blocks_ordb=%ordb_rrd%:blocks:MAX
+DEF:blocks_dsbl=%dsbl_rrd%:blocks:MAX
+DEF:blocks_all=%all_rrd%:blocks:MAX
+CDEF:sum1=blocks_spamhaus,0,+
+CDEF:sum2=sum1,blocks_spamcop,+
+CDEF:sum3=sum2,blocks_ordb,+
+CDEF:sum4=sum3,blocks_dsbl,+
+AREA:sum4#F12222:DSBL\n
+AREA:sum3#5555ee:ORDB\n
+AREA:sum2#44ff44:Spamcop\n
+AREA:sum1#F0F31C:Spamhaus\n
+LINE2:blocks_all#DC29D2:Total blocked
+';

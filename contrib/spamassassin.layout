@@ -1,0 +1,82 @@
+# Gaby Vanhegan <gaby@vanhegan.net> 2004-12-02
+# Layout to show the gaby_spam trap graph
+# Works under rrdtool
+
+group	name="spamassassin logs";
+text	"<div>
+	The following graph shows:
+	<ul><li>The number of emails filtered by 1/2 hour</li>
+	    <li>The number of ham emails 1/2 hour</li>
+	    <li>The number of spam emails per 1/2 hour</li>
+	    <li>The total time spent scanning email per 1/2 hour</li>
+	    <li>The average score of spam per 1/2 hour</li>
+	    <li>The total bytes of spam processed per 1/2 hour</li>
+	</ul>
+	</div>";
+group	name="spamassassin", sa_rrd=/var/symon/rrds/localhost/spamassassin.rrd;
+
+# Spamassassin graphs
+graph	template='-v emails
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+-t Messages Processed (Cumulative)
+DEF:ham=%sa_rrd%:ham:MAX
+DEF:spam=%sa_rrd%:spam:MAX
+AREA:ham#22ee22:Ham\n
+STACK:spam#dd2222:Spam\n
+';
+
+# Spamassassin graphs
+graph	template='-v average scanning time
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+-t Scanning Time (seconds)
+DEF:ham=%sa_rrd%:ham:MAX
+DEF:spam=%sa_rrd%:spam:MAX
+DEF:s_time=%sa_rrd%:spam_time:MAX
+DEF:h_time=%sa_rrd%:ham_time:MAX
+CDEF:spam_time=s_time,spam,/
+CDEF:ham_time=h_time,ham,/
+LINE2:ham_time#22ee22:Ham\n
+LINE2:spam_time#ee2222:Spam\n
+';
+
+# Spamassassin graphs
+graph	template='-v average score
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+-t Points
+DEF:spam=%sa_rrd%:spam:MAX
+DEF:ham=%sa_rrd%:ham:MAX
+DEF:spam_score=%sa_rrd%:spam_score:MAX
+DEF:ham_score=%sa_rrd%:ham_score:MAX
+CDEF:avg_spam_score=spam_score,spam,/
+CDEF:avg_ham_score=ham_score,ham,/
+LINE2:avg_ham_score#22ee22:Ham\n
+LINE2:avg_spam_score#ee2222:Spam\n
+';
+
+# Spamassassin graphs
+graph	template='-v bytes processed
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+-t Processed (bytes)
+DEF:ham=%sa_rrd%:ham:MAX
+DEF:spam=%sa_rrd%:spam:MAX
+DEF:s_bytes=%sa_rrd%:spam_bytes:MAX
+DEF:h_bytes=%sa_rrd%:ham_bytes:MAX
+CDEF:s_avg=s_bytes,spam,/
+CDEF:h_avg=h_bytes,ham,/
+AREA:h_bytes#22ee22:Ham (Total)  
+STACK:s_bytes#ee2222:Spam (Total)\n
+LINE2:h_avg#eeee22:Ham (Average)
+LINE2:s_avg#ee22ee:Spam (Average)\n
+';

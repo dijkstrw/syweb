@@ -1,0 +1,16 @@
+#!/bin/sh
+
+rrdtool create \
+		spamassassin.rrd \
+		--start=1089327599 \
+		--step=1800 \
+		DS:ham:GAUGE:1800:0.0:999999999999.99 \
+		DS:spam:GAUGE:1800:0.0:999999999999.99 \
+		DS:spam_time:GAUGE:1800:0.0:999999999999.99 \
+		DS:ham_time:GAUGE:1800:0.0:999999999999.99 \
+		DS:spam_score:GAUGE:1800:0.0:999999999999.99 \
+		DS:ham_score:GAUGE:1800:0.0:999999999999.99 \
+		DS:spam_bytes:GAUGE:1800:0..0:999999999999.99 \
+		DS:ham_bytes:GAUGE:1800:0..0:999999999999.99 \
+		RRA:MAX:0.5:1:17520 \
+		RRA:AVERAGE:0.5:48:365
