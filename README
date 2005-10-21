@@ -1,4 +1,4 @@
-$Id: README,v 1.6 2005/01/16 15:59:08 dijkstra Exp $
+$Id: README,v 1.7 2005/10/21 19:11:05 dijkstra Exp $
 
 Syweb is the new frontend to symon/symux. Syweb was built to deal with:
 
@@ -19,7 +19,7 @@ Most behaviour can be customised by changing the default settings in
 
 While in the chroot syweb needs to spawn rrdtool to draw graphs. For this to
 happen, rrdtool and everything that it depends on have to live somewhere in
-the chrooted directory space. This can be accomplisched by using the supplied
+the chrooted directory space. This can be accomplished by using the supplied
 install_rrdtool.sh script.
 
 3. Caching of recently drawn graphs
@@ -42,4 +42,6 @@ User layouts are files that contain recipes for a screen layout. I use layouts,
 for instance, to make experiments pages. They give me the ability to make once
 off rrdtool graphs that do not move in time that highlight a particular
 experiment. Layouts can also be used to group all network interfaces on one
-page, only show the cpu usage of zeus and belial, etc.
+page, only show the cpu usage of zeus and belial, etc. Take a look at the
+layouts in the contrib directory and at the layout that gets generated when you
+run configtest.php.

@@ -1,5 +1,5 @@
 <?php
-/* $Id: setup.inc,v 1.19 2005/07/08 13:30:09 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.20 2005/10/21 19:11:08 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
@@ -39,6 +39,9 @@ $symon['layout_dir']='/symon';
  */
 $symon['combine']['pfq']=1;
 $symon['combine']['io']=1;
+
+/* graph configuration */
+$symon['options']['df']='bytes';  /* $symon['options']['df']='blocks'; */
 
 /* DEFAULT USER CONFIGURATION ENDS HERE */
 

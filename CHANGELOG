@@ -1,7 +1,12 @@
-31/05/2005 - 0.52
+07/07/2005 - 0.52
 
-   - class names are no longer lowercase in php5 (Steven Stremciuc, Peter
-     Klett)
+   - pfq and io files can now be combined into single graphs
+
+   - class names are no longer lowercase in php5 (first reported by Steven Stremciuc)
+
+   - allow if_vlan999.rrd (Stuart Henderson)
+
+   - Gaby Vanhegan contributed even more layouts
 
 16/02/2005 - 0.51
 

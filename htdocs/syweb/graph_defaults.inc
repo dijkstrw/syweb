@@ -1,5 +1,5 @@
 <?php
-/* $Id: graph_defaults.inc,v 1.12 2005/07/08 13:30:09 dijkstra Exp $ */
+/* $Id: graph_defaults.inc,v 1.13 2005/10/21 19:11:08 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003-2005 Willem Dijkstra
@@ -50,6 +50,8 @@ function get_template(&$vars) {
 }
 
 function get_single_template($graph_type) {
+    global $symon;
+
     switch (strtolower($graph_type)) {
     case "cpu0":
     case "cpu1":
@@ -528,6 +530,86 @@ GPRINT:value:MAX:%3.2lf %s
 GPRINT:value:LAST:%3.2lf %s\n
 ';
 	break;
+
+    case 'df':
+	$show = 'blocks';
+	if (isset($symon['options']['df'])) {
+	    if ($symon['options']['df'] != 'blocks') {
+		$show = 'bytes';
+	    }
+	}
+
+	if ($show == 'blocks') {
+	return '
+-v blocks
+-b 1024
+-t %title%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:blocks=%rrdfile%:blocks:AVERAGE
+DEF:free=%rrdfile%:bfree:AVERAGE
+DEF:avail=%rrdfile%:bavail:AVERAGE
+CDEF:nodata=blocks,UN,0,*
+CDEF:Bavail=blocks,free,avail,-,-
+CDEF:Bused=blocks,free,-
+COMMENT:                  min        avg        max        last\n
+LINE1:nodata#FF0000
+LINE2:blocks#FF0000:total
+GPRINT:blocks:MIN:        %4.1lf %s
+GPRINT:blocks:AVERAGE: %4.1lf %s
+GPRINT:blocks:MAX: %4.1lf %s
+GPRINT:blocks:LAST: %4.1lf %s\n
+LINE1:Bavail#55FF55:avail
+GPRINT:Bavail:MIN:        %4.1lf %s
+GPRINT:Bavail:AVERAGE: %4.1lf %s
+GPRINT:Bavail:MAX: %4.1lf %s
+GPRINT:Bavail:LAST: %4.1lf %s\n
+AREA:Bused#D0D0FF:used
+GPRINT:Bused:MIN:         %4.1lf %s
+GPRINT:Bused:AVERAGE: %4.1lf %s
+GPRINT:Bused:MAX: %4.1lf %s
+GPRINT:Bused:LAST: %4.1lf %s\n
+';
+	} else {
+	return '
+-v bytes
+-b 1024
+-t %title%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:b=%rrdfile%:blocks:AVERAGE
+DEF:f=%rrdfile%:bfree:AVERAGE
+DEF:a=%rrdfile%:bavail:AVERAGE
+CDEF:nodata=b,UN,0,*
+CDEF:Btotal=b,512,*
+CDEF:Bavail=b,f,a,-,-,512,*
+CDEF:Bused=b,f,-,512,*
+COMMENT:                  min        avg        max        last\n
+LINE1:nodata#FF0000
+LINE2:Btotal#FF0000:total
+GPRINT:Btotal:MIN:        %4.1lf %s
+GPRINT:Btotal:AVERAGE: %4.1lf %s
+GPRINT:Btotal:MAX: %4.1lf %s
+GPRINT:Btotal:LAST: %4.1lf %s\n
+LINE1:Bavail#55FF55:avail
+GPRINT:Bavail:MIN:        %4.1lf %s
+GPRINT:Bavail:AVERAGE: %4.1lf %s
+GPRINT:Bavail:MAX: %4.1lf %s
+GPRINT:Bavail:LAST: %4.1lf %s\n
+AREA:Bused#D0D0FF:used
+GPRINT:Bused:MIN:         %4.1lf %s
+GPRINT:Bused:AVERAGE: %4.1lf %s
+GPRINT:Bused:MAX: %4.1lf %s
+GPRINT:Bused:LAST: %4.1lf %s\n
+';
+	}
+
+	break;
+
     default:
 	return "";
 	break;

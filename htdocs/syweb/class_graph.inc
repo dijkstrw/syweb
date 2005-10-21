@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.18 2005/07/08 14:41:44 dijkstra Exp $ */
+/* $Id: class_graph.inc,v 1.19 2005/10/21 19:11:08 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -109,7 +109,7 @@ class Graph {
     }
 
     function _parse_filename($filename, $index='') {
-	if (preg_match("/^(.*\/)?((cpu|if|io|mem|pf|pfq|proc|debug|mbuf|sensor)([0-9]?))(_([a-z\.]+))?([0-9]{0,4}).rrd$/",
+	if (preg_match("/^(.*\/)?((cpu|if|io|mem|pf|pfq|proc|debug|mbuf|sensor|df)([0-9]?))(_([a-z\.]+))?([0-9]{0,4}[a-z]{0,1}[0-9]{0,1}[a-z]{0,1}).rrd$/",
 		       $filename, $match)) {
 	    $this->vars->def('rrdtype'. $index, $match[2]);
 	    $this->vars->def('rrdwhat'. $index, $match[6]);
