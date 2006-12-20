@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# $Id: install_rrdtool.sh,v 1.5 2005/01/16 15:59:08 dijkstra Exp $
+# $Id: install_rrdtool.sh,v 1.6 2006/12/20 20:59:14 dijkstra Exp $
 #
 # Script to install rrdtool inside apache chroot
 
@@ -20,9 +20,9 @@ fi
 
 ELF=`echo ${FORMAT} | grep ELF`
 if [ "${ELF}x" = x ]; then
-    LIBS=`ldd "${RRD_CMD}" | tail +2 | awk '{print $3}'`
+    LIBS=`ldd "${RRD_CMD}" | sed -e '1d' -e '$d' -e 's/^.* \([^ ]*\)$/\1/g'`
 else
-    LIBS=`ldd "${RRD_CMD}" | tail +4 | grep -v ld.so | awk '{print $5}'`
+    LIBS=`ldd "${RRD_CMD}" | sed -e '1,3d' -e '$d' -e 's/^.* \([^ ]*\)$/\1/g'`
 fi
 
 if [ "${LIBS}x" = x ]; then
