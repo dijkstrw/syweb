@@ -1,3 +1,22 @@
+20/12/2006 - 0.55
+
+   - $symon['isolate_hosts'] in setup.inc generates default host layouts for
+     all hosts
+
+   - Holop Ferenc's alternate index.php is now the default one
+
+   - sensor template regexp in class_graph now matches correctly
+
+25/06/2006 - 0.54
+
+   - install_rrdtool.sh deals with new ldd layout in OpenBSD 3.9
+
+21/09/2005 - 0.53
+
+   - df layout contributed by Marc Winiger. setup.inc has a new configuration
+     option to select whether the df graphs should show bytes or 512 byte
+     blocks.
+
 07/07/2005 - 0.52
 
    - pfq and io files can now be combined into single graphs
