@@ -1,5 +1,5 @@
 <?php
-/* $Id: configtest.php,v 1.11 2005/02/16 20:22:05 dijkstra Exp $ */
+/* $Id: configtest.php,v 1.12 2006/12/20 20:50:46 dijkstra Exp $ */
 
 require_once("setup.inc");
 require_once("tools.inc");
@@ -60,7 +60,7 @@ $session->getform('heigth');
 $session->getform('layout');
 $session->getform('timespan');
 $session->getform('size');
-print $session;
+print_r($session);
 print "\xa"."done</pre>";
 
 print "<pre>Testing rrdtool: ";

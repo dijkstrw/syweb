@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_layout.inc,v 1.15 2005/07/08 12:50:55 dijkstra Exp $ */
+/* $Id: class_layout.inc,v 1.16 2006/12/20 20:50:46 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -64,7 +64,13 @@ class Layout {
 		return 0;
 	    }
 
-	    $this->_load($name);
+            if (isset($symon["isolate_hosts"]) &&
+                ($symon["isolate_hosts"] > 0) &&
+                is_dir($symon["host_tree"]."/".normalise_filename($name))) {
+                $this->_generate_host($name);
+            } else {
+                $this->_load($name);
+            }
 	} else {
 	    $this->_generate_default();
 	}
@@ -83,72 +89,83 @@ class Layout {
 	    return 0;
 	}
 
-	/* get machines */
 	$root_dir = dir($symon["host_tree"]);
-	while ($machine = $root_dir->read()) {
-	    if (is_file($symon["host_tree"]."/".$machine)) {
-		runtime_error('$symon["host_tree"] should contain machine directories, not files. ($symon["host_tree"]/cpu0.rrd => $symon["host_tree"]/localhost/cpu0.rrd)');
-	    }
-	    if ($machine != '.' &&
-		$machine != '..' &&
-		is_dir($symon["host_tree"]."/".$machine)) {
-		$groupvars = new Vars();
-		$groupvars->set('host', $machine);
-		$groupvars->set('dir', $symon["host_tree"].'/'.$machine);
-		$groupvars->set('name', $machine);
-		$this->_add_group($groupvars);
-		/* get all graphs */
-		$graph_dir = dir($symon["host_tree"].'/'.$machine);
-		$files = array();
-		while ($item = $graph_dir->read()) {
-		    if ($item != '.' &&
-			$item != '..' &&
-			preg_match("/.rrd$/", $item)) {
-			$files[] = $item;
-		    }
-		}
-		asort($files);
-		/* get combined graphs */
-		foreach ($symon['combine'] as $type => $enabled) {
-		    if ($enabled) {
-			$combine = array();
-			$newfiles = array();
-			foreach ($files as $key => $item) {
-			    if (preg_match("/^".$type."[0-9_]/", $item)) {
-				$combine[] = $item;
-			    } else {
-				$newfiles[] = $item;
-			    }
-			}
-
-			$files = $newfiles;
-
-			if (count($combine)) {
-			    $v = new Vars();
-			    foreach ($combine as $key => $item) {
-				$v->set('rrdfile'.$key, $symon["host_tree"].'/'.$machine.'/'.$item);
-			    }
-			    $g = new Graph($groupvars);
-			    $g->set_graph_vars($v);
-			    $this->_add_item($machine, $g);
-			}
-		    }
-		}
-
-		foreach ($files as $key => $item) {
-		    $v = new Vars();
-		    $v->set('rrdfile', $symon["host_tree"].'/'.$machine.'/'.$item);
-		    $g = new Graph($groupvars);
-		    $g->set_graph_vars($v);
-		    $this->_add_item($machine, $g);
-		}
-	    }
-	}
+	while ($host = $root_dir->read()) {
+            $this->_generate_host($host);
+        }
 
 	if (!isset($this->groups)) {
 	    runtime_error('layout: need $symon["host_tree"]/hostname/cpu0.rrd like files to generate the default layout - none found.');
 	    return 0;
 	}
+    }
+
+    function _generate_host($machine) {
+	global $symon;
+
+	if (!is_dir($symon["host_tree"])) {
+	    config_error("host_tree", "does not point to a directory");
+	    return 0;
+	}
+
+        if (is_file($symon["host_tree"]."/".$machine)) {
+            runtime_error('$symon["host_tree"] should contain machine directories, not files. ($symon["host_tree"]/cpu0.rrd => $symon["host_tree"]/localhost/cpu0.rrd)');
+        }
+
+        if ($machine != '.' &&
+            $machine != '..' &&
+            is_dir($symon["host_tree"]."/".$machine)) {
+            $groupvars = new Vars();
+            $groupvars->set('host', $machine);
+            $groupvars->set('dir', $symon["host_tree"].'/'.$machine);
+            $groupvars->set('name', $machine);
+            $this->_add_group($groupvars);
+            /* get all graphs */
+            $graph_dir = dir($symon["host_tree"].'/'.$machine);
+            $files = array();
+            while ($item = $graph_dir->read()) {
+                if ($item != '.' &&
+                    $item != '..' &&
+                    preg_match("/.rrd$/", $item)) {
+                    $files[] = $item;
+                }
+            }
+            asort($files);
+            /* get combined graphs */
+            foreach ($symon['combine'] as $type => $enabled) {
+                if ($enabled) {
+                    $combine = array();
+                    $newfiles = array();
+                    foreach ($files as $key => $item) {
+                        if (preg_match("/^".$type."[0-9_]/", $item)) {
+                            $combine[] = $item;
+                        } else {
+                            $newfiles[] = $item;
+                        }
+                    }
+
+                    $files = $newfiles;
+
+                    if (count($combine)) {
+                        $v = new Vars();
+                        foreach ($combine as $key => $item) {
+                            $v->set('rrdfile'.$key, $symon["host_tree"].'/'.$machine.'/'.$item);
+                        }
+                        $g = new Graph($groupvars);
+                        $g->set_graph_vars($v);
+                        $this->_add_item($machine, $g);
+                    }
+                }
+            }
+
+            foreach ($files as $key => $item) {
+                $v = new Vars();
+                $v->set('rrdfile', $symon["host_tree"].'/'.$machine.'/'.$item);
+                $g = new Graph($groupvars);
+                $g->set_graph_vars($v);
+                $this->_add_item($machine, $g);
+            }
+        }
     }
 
     function _add_group(&$vars) {

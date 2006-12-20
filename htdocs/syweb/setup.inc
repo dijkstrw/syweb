@@ -1,47 +1,49 @@
 <?php
-/* $Id: setup.inc,v 1.20 2005/10/21 19:11:08 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.21 2006/12/20 20:50:46 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
-/* rrdtool_path   : path to rrdtool executable */
+/* rrdtool_path :   path to rrdtool executable
+ * cache_dir :      where generated graphs (and their definitions) are
+ *                  stored. garbage collection, ie file removal will happen
+ *                  automatically; this directory cannot be shared with other
+ *                  files.
+ * cache_duration : number of seconds until files are refreshed
+ * combine :        combine all 'type' rrdfiles for a host in one graph
+ * host_tree :      where is the host tree located symon expects
+ *                  a <host>/<rrds> directory structure.
+ * isolate_hosts :  show a single host only when the default layout is selected
+ * layout_dir :     location of layout files - remove this value to
+ *                  disable user layouts
+ *
+ */
+
+/* running OpenBSD, apache chrooted:
 $symon['rrdtool_path']='/bin/rrdtool';
-/* $symon['rrdtool_path']='/usr/local/bin/rrdtool'; // when not running chrooted */
-
-/*
- * cache_dir :       where generated graphs (and their definitions) are
- *                   stored. garbage collection, ie file removal will happen
- *                   automatically; this directory cannot be shared with other
- *                   files.
- *
- * cache_duration :  number of seconds until files are refreshed
- */
 $symon['cache_dir']='/symon/cache';
-/* $symon['cache_dir']='/var/www/symon/cache'; // when not running chrooted */
-$symon['cache_duration']=20;
-
-/*
- * host_tree :       where is the host tree located symon expects a <host>/<rrds>
- *                   directory structure.
- */
 $symon['host_tree']='/symon/rrds';
-/* $symon['host_tree']='/var/www/symon/rrds'; // when not running chrooted */
-
-/*
- * layout_dir :      location of layout files - remove this value to disable user layouts
- *
- */
 $symon['layout_dir']='/symon';
-/* $symon['layout_dir']='/var/www/symon'; // when not running chrooted */
+*/
 
-/*
- * combine :         combine all 'type' rrdfiles for a host in one graph
- *
- */
+/* running OpenBSD, apache not chrooted:
+$symon['rrdtool_path']='/usr/local/bin/rrdtool';
+$symon['cache_dir']='/var/www/symon/cache';
+$symon['host_tree']='/var/www/symon/rrds';
+$symon['layout_dir']='/var/www/symon';
+*/
+
+/* running FreeBSD, apache not chrooted: */
+$symon['rrdtool_path']='/usr/local/bin/rrdtool';
+$symon['cache_dir']='/usr/local/www/symon/cache';
+$symon['host_tree']='/usr/local/www/symon/rrds';
+$symon['layout_dir']='/usr/local/www/symon';
+
+$symon['cache_duration']=20;
+$symon['isolate_hosts']=1;
 $symon['combine']['pfq']=1;
 $symon['combine']['io']=1;
-
-/* graph configuration */
-$symon['options']['df']='bytes';  /* $symon['options']['df']='blocks'; */
+$symon['options']['df']='bytes';
+/* $symon['options']['df']='blocks'; */
 
 /* DEFAULT USER CONFIGURATION ENDS HERE */
 
