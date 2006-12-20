@@ -1,3 +1,7 @@
+20/12/2006 - 0.56
+
+   - Extended regexp in class_graph to match proc names with '-' (Ulrich Spörlein)
+
 20/12/2006 - 0.55
 
    - $symon['isolate_hosts'] in setup.inc generates default host layouts for
