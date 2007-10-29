@@ -1,5 +1,5 @@
 <?php
-/* $Id: setup.inc,v 1.21 2006/12/20 20:50:46 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.22 2007/10/29 14:59:59 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
@@ -80,9 +80,9 @@ $symon['defaults'] = array(
 	'default'     => 'normal',
 	'namedvalues' => array(
 	    'small'     => array( 'width' =>  200, 'heigth' => 125 ),
-	    'normal'    => array( 'width' =>  300, 'heigth' => 225 ),
-	    'big'       => array( 'width' =>  600, 'heigth' => 450 ),
-	    'huge'      => array( 'width' => 1024, 'heigth' => 640 ),
+	    'normal'    => array( 'width' =>  400, 'heigth' => 225 ),
+	    'big'       => array( 'width' =>  800, 'heigth' => 450 ),
+	    'huge'      => array( 'width' => 1000, 'heigth' => 575 ),
 	    'custom'    => ''
 	    )
 	),

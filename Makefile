@@ -1,6 +1,6 @@
-# $Id: Makefile,v 1.7 2006/12/20 20:59:22 dijkstra Exp $
+# $Id: Makefile,v 1.8 2007/10/29 14:59:59 dijkstra Exp $
 
-V= 0.55
+V= 0.56
 
 dist:
 	@workdir=`basename ${.CURDIR}`; \

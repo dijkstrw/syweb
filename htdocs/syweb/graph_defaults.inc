@@ -1,5 +1,5 @@
 <?php
-/* $Id: graph_defaults.inc,v 1.13 2005/10/21 19:11:08 dijkstra Exp $ */
+/* $Id: graph_defaults.inc,v 1.14 2007/10/29 14:59:59 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003-2005 Willem Dijkstra
@@ -690,13 +690,13 @@ CDEF:idb0=0,db0,-
 CDEF:nodata=sb0,UN,0,*
 COMMENT:                min          avg          max         last\n
 ';
-	$top = 'AREA:sb0'. $color. ':%rrdwhat0%%rrdwhich0% sent
+	$top = 'AREA:sb0'. $color. ':%rrdwhat0%/%rrdwhich0% sent
 GPRINT:sb0:MIN:%6.2lf %sbps
 GPRINT:sb0:AVERAGE:%6.2lf %sbps
 GPRINT:sb0:MAX:%6.2lf %sbps
 GPRINT:sb0:LAST:%6.2lf %sbps\n
 ';
-	$bottom = 'AREA:idb0'. $ncolor. ':%rrdwhat0%%rrdwhich0% drop
+	$bottom = 'AREA:idb0'. $ncolor. ':%rrdwhat0%/%rrdwhich0% drop
 GPRINT:db0:MIN:%6.2lf %sbps
 GPRINT:db0:AVERAGE:%6.2lf %sbps
 GPRINT:db0:MAX:%6.2lf %sbps
@@ -712,13 +712,13 @@ DEF:db'. $item. '=%rrdfile'. $item. '%:drop_bytes:AVERAGE
 CDEF:idb'. $item. '=0,db'. $item .',-
 ';
 
-	    $top .= 'STACK:sb'. $item . $color .':%rrdwhat'. $item .'%%rrdwhich'. $item. '% sent
+	    $top .= 'STACK:sb'. $item . $color .':%rrdwhat'. $item .'%/%rrdwhich'. $item. '% sent
 GPRINT:sb'. $item .':MIN:%6.2lf %sbps
 GPRINT:sb'. $item .':AVERAGE:%6.2lf %sbps
 GPRINT:sb'. $item .':MAX:%6.2lf %sbps
 GPRINT:sb'. $item .':LAST:%6.2lf %sbps\n
 ';
-	    $bottom .= 'STACK:idb'. $item . $ncolor .':%rrdwhat'. $item. '%%rrdwhich'. $item. '% drop
+	    $bottom .= 'STACK:idb'. $item . $ncolor .':%rrdwhat'. $item. '%/%rrdwhich'. $item. '% drop
 GPRINT:db'. $item .':MIN:%6.2lf %sbps
 GPRINT:db'. $item .':AVERAGE:%6.2lf %sbps
 GPRINT:db'. $item .':MAX:%6.2lf %sbps

@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.22 2007/09/07 12:10:54 dijkstra Exp $ */
+/* $Id: class_graph.inc,v 1.23 2007/10/29 14:59:59 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -134,6 +134,14 @@ class Graph {
 	    $this->vars->def('rrdwhich'. $index, $match[4]);
 	    $this->vars->def('title'. $index,
 			     $match[2].'('.$match[3].$match[4].') of '. $this->vars->get('name'));
+        } else if (preg_match("/^(.*\/)?(pfq)_([a-z0-9\.-]+)_([a-z0-9\.-]+).rrd$/",
+		       $filename, $match)) {
+            /* pfq_<identifier1>_<identifier2>.rrd */
+	    $this->vars->def('rrdtype'. $index, $match[2]);
+	    $this->vars->def('rrdwhat'. $index, $match[3]);
+	    $this->vars->def('rrdwhich'. $index, $match[4]);
+	    $this->vars->def('title'. $index,
+			     $match[2].'('.$match[3].'/'.$match[4].') of '. $this->vars->get('name'));
         } else if (preg_match("/^(.*\/)?(io|df)([0-9]{0,2})_([a-z\.-]+)([0-9]{0,4}[a-z]{0,1}[0-9]{0,1}[a-z]{0,1}).rrd$/",
 		       $filename, $match)) {
             /* <diskstream><version>_<identifier><disknumber>.rrd */
@@ -144,6 +152,7 @@ class Graph {
 			     $match[2].'('.$match[4].$match[5].') of '. $this->vars->get('name'));
         } else if (preg_match("/^(.*\/)?(sensor)_([a-z]+[0-9]{1,2}).([a-z]+[0-9]{1,2}).rrd$/",
 		       $filename, $match)) {
+            /* sensor_<name>.<name>.rrd */
 	    $this->vars->def('rrdtype'. $index, $match[2]);
 	    $this->vars->def('rrdwhat'. $index, $match[3]);
 	    $this->vars->def('rrdwhich'. $index, $match[4]);
