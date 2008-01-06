@@ -1,6 +1,11 @@
+06/01/2008 - 0.57
+
+   - Extended regexp in class_graph to allow multiple _ in df names
+
 09/09/2007 - 0.56
 
-   - Extended regexp in class_graph to match proc names with '-' (Ulrich Spörlein)
+   - Extended regexp in class_graph to match proc names with '-' (Ulrich
+     Spörlein)
 
    - Rewrote regexps into several statements to ease maintainability
 

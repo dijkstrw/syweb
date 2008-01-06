@@ -1,5 +1,5 @@
 <?php
-/* $Id: setup.inc,v 1.22 2007/10/29 14:59:59 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.23 2008/01/06 14:45:35 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
