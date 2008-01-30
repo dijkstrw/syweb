@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.24 2008/01/06 14:45:35 dijkstra Exp $ */
+/* $Id: class_graph.inc,v 1.25 2008/01/30 16:05:47 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -120,7 +120,7 @@ class Graph {
 	    $this->vars->def('rrdtype'. $index, $match[2]);
 	    $this->vars->def('title'. $index,
 			     $match[2] . ' of ' . $this->vars->get('name'));
-        } else if (preg_match("/^(.*\/)?(cpu)([0-9]{0,2}).rrd$/",
+        } else if (preg_match("/^(.*\/)?(cpu|cpuiow)([0-9]{0,2}).rrd$/",
 		       $filename, $match)) {
             /* <name><number>.rrd */
 	    $this->vars->def('rrdtype'. $index, $match[2].$match[3]);
@@ -217,7 +217,19 @@ class Graph {
 	$this->_constrain();
 
 	if (isset($symon['graph_debug'])) {
-	    print "<pre>\xa constrained template = ";
+	    print "<pre>\xa constrained = ";
+	    if (isset($this->definition) && $this->definition != "") {
+		foreach ($this->definition as $line) {
+		    print "\xa    '$line'";
+		}
+	    }
+	    print "</pre>";
+	}
+
+        $this->_justify();
+
+	if (isset($symon['graph_debug'])) {
+	    print "<pre>\xa justified = ";
 	    if (isset($this->definition) && $this->definition != "") {
 		foreach ($this->definition as $line) {
 		    print "\xa    '$line'";
@@ -281,6 +293,33 @@ class Graph {
 
 	$this->definition = preg_split("/\n/", $definition);
     }
+
+    function _justify() {
+        reset($this->definition);
+
+        /* determine max length of legend items */
+        $oplen = 0;
+        foreach ($this->definition as $t) {
+            if (preg_match("/^ *(AREA|LINE.|STACK):([^:]+):([^:]+)$/", $t, $match)) {
+                $oplen = max($oplen, strlen($match[3]));
+            }
+        }
+
+        $justified = '';
+        reset($this->definition);
+
+        /* justify legend items */
+        foreach ($this->definition as $t) {
+            if (preg_match("/^ *(AREA|LINE.|STACK):([^:]+):([^:]+)$/", $t, $match)) {
+                $t = $match[1].':'.$match[2].':'.'% -'.$oplen.'s';
+                $t = sprintf($t, $match[3]);
+            }
+            $justified .= $t . "\n";
+        }
+
+        $this->definition = preg_split("/\n/", $justified);
+    }
+
     /* constrain arguments */
     function _constrain() {
 	global $symon;
@@ -338,7 +377,7 @@ class Graph {
 		print $vars;
 	    }
 	    print ";";
-	}
+        }
     }
 }
 

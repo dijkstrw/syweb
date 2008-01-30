@@ -1,3 +1,9 @@
+30/01/2008 - 0.58
+
+   - Added cpuiow
+
+   - Graph labels are now justified
+
 06/01/2008 - 0.57
 
    - Extended regexp in class_graph to allow multiple _ in df names

@@ -1,8 +1,8 @@
 <?php
-/* $Id: graph_defaults.inc,v 1.14 2007/10/29 14:59:59 dijkstra Exp $ */
+/* $Id: graph_defaults.inc,v 1.15 2008/01/30 16:05:48 dijkstra Exp $ */
 
 /*
- * Copyright (c) 2003-2005 Willem Dijkstra
+ * Copyright (c) 2003-2008 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -72,19 +72,19 @@ DEF:C=%rrdfile%:system:AVERAGE
 DEF:D=%rrdfile%:interrupt:AVERAGE
 DEF:E=%rrdfile%:idle:AVERAGE
 CDEF:nodata=A,UN,0,*
-COMMENT:                 min       avg       max       last\n
+COMMENT:                  min       avg       max       last\n
 LINE1:nodata#FF0000
-AREA:A#00FF00:user     
+AREA:A#00FF00:user
 GPRINT:A:MIN: %6.2lf %%
 GPRINT:A:AVERAGE:%6.2lf %%
 GPRINT:A:MAX:%6.2lf %%
 GPRINT:A:LAST:%6.2lf %%\n
-STACK:B#00FFFF:nice     
+STACK:B#00FFFF:nice
 GPRINT:B:MIN: %6.2lf %%
 GPRINT:B:AVERAGE:%6.2lf %%
 GPRINT:B:MAX:%6.2lf %%
 GPRINT:B:LAST:%6.2lf %%\n
-STACK:C#DDA0DD:system   
+STACK:C#DDA0DD:system
 GPRINT:C:MIN: %6.2lf %%
 GPRINT:C:AVERAGE:%6.2lf %%
 GPRINT:C:MAX:%6.2lf %%
@@ -94,11 +94,66 @@ GPRINT:D:MIN: %6.2lf %%
 GPRINT:D:AVERAGE:%6.2lf %%
 GPRINT:D:MAX:%6.2lf %%
 GPRINT:D:LAST:%6.2lf %%\n
-STACK:E#F5FFFA:idle     
+STACK:E#F5FFFA:idle
 GPRINT:E:MIN: %6.2lf %%
 GPRINT:E:AVERAGE:%6.2lf %%
 GPRINT:E:MAX:%6.2lf %%
 GPRINT:E:LAST:%6.2lf %%\n
+';
+	break;
+
+    case "cpuiow0":
+    case "cpuiow1":
+    case "cpuiow2":
+    case "cpuiow3":
+	return '
+-u 100
+--rigid
+-v % cpu
+-t %title%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:A=%rrdfile%:user:AVERAGE
+DEF:B=%rrdfile%:nice:AVERAGE
+DEF:C=%rrdfile%:system:AVERAGE
+DEF:D=%rrdfile%:interrupt:AVERAGE
+DEF:E=%rrdfile%:idle:AVERAGE
+DEF:F=%rrdfile%:iowait:AVERAGE
+CDEF:nodata=A,UN,0,*
+COMMENT:                  min       avg       max       last\n
+LINE1:nodata#FF0000
+AREA:A#00FF00:user
+GPRINT:A:MIN: %6.2lf %%
+GPRINT:A:AVERAGE:%6.2lf %%
+GPRINT:A:MAX:%6.2lf %%
+GPRINT:A:LAST:%6.2lf %%\n
+STACK:B#00FFFF:nice
+GPRINT:B:MIN: %6.2lf %%
+GPRINT:B:AVERAGE:%6.2lf %%
+GPRINT:B:MAX:%6.2lf %%
+GPRINT:B:LAST:%6.2lf %%\n
+STACK:C#DDA0DD:system
+GPRINT:C:MIN: %6.2lf %%
+GPRINT:C:AVERAGE:%6.2lf %%
+GPRINT:C:MAX:%6.2lf %%
+GPRINT:C:LAST:%6.2lf %%\n
+STACK:D#9932CC:interrupt
+GPRINT:D:MIN: %6.2lf %%
+GPRINT:D:AVERAGE:%6.2lf %%
+GPRINT:D:MAX:%6.2lf %%
+GPRINT:D:LAST:%6.2lf %%\n
+STACK:E#F5FFFA:idle
+GPRINT:E:MIN: %6.2lf %%
+GPRINT:E:AVERAGE:%6.2lf %%
+GPRINT:E:MAX:%6.2lf %%
+GPRINT:E:LAST:%6.2lf %%\n
+STACK:F#CC3232:iowait
+GPRINT:F:MIN: %6.2lf %%
+GPRINT:F:AVERAGE:%6.2lf %%
+GPRINT:F:MAX:%6.2lf %%
+GPRINT:F:LAST:%6.2lf %%\n
 ';
 	break;
 
@@ -116,12 +171,12 @@ DEF:C=%rrdfile%:bytes:AVERAGE
 CDEF:nodata=A,UN,0,*
 COMMENT:               min          avg          max          last\n
 LINE1:nodata#FF0000
-AREA:C#00FF00:bytes    
+AREA:C#00FF00:bytes
 GPRINT:C:MIN:%6.2lf %sBps
 GPRINT:C:AVERAGE:%6.2lf %sBps
 GPRINT:C:MAX:%6.2lf %sBps
 GPRINT:C:LAST:%6.2lf %sBps\n
-LINE1:B#0000FF:seeks    
+LINE1:B#0000FF:seeks
 GPRINT:B:MIN:%6.2lf     
 GPRINT:B:AVERAGE:%6.2lf     
 GPRINT:B:MAX:%6.2lf     
@@ -152,13 +207,12 @@ CDEF:nwx=wx,-1,*
 CDEF:nodata=rx,UN,0,*
 COMMENT:               min          avg          max          last\n
 LINE1:nodata#FF0000
-
-AREA:rb#00FF00:rbytes   
+AREA:rb#00FF00:rbytes
 GPRINT:rb:MIN:%6.2lf %sBps
 GPRINT:rb:AVERAGE:%6.2lf %sBps
 GPRINT:rb:MAX:%6.2lf %sBps
 GPRINT:rb:LAST:%6.2lf %sBps\n
-LINE1:rx#9932CC:rxfer    
+LINE1:rx#9932CC:rxfer
 GPRINT:rx:MIN:%6.2lf     
 GPRINT:rx:AVERAGE:%6.2lf     
 GPRINT:rx:MAX:%6.2lf     
@@ -168,12 +222,12 @@ GPRINT:wb:MIN:%6.2lf %sBps
 GPRINT:wb:AVERAGE:%6.2lf %sBps
 GPRINT:wb:MAX:%6.2lf %sBps
 GPRINT:wb:LAST:%6.2lf %sBps\n
-LINE1:nwx#DDA0DD:wxfer    
+LINE1:nwx#DDA0DD:wxfer
 GPRINT:wx:MIN:%6.2lf     
 GPRINT:wx:AVERAGE:%6.2lf     
 GPRINT:wx:MAX:%6.2lf     
 GPRINT:wx:LAST:%6.2lf\n
-LINE1:seeks#F5FFFA:seeks    
+LINE1:seeks#F5FFFA:seeks
 GPRINT:seeks:MIN:%6.2lf     
 GPRINT:seeks:AVERAGE:%6.2lf     
 GPRINT:seeks:MAX:%6.2lf     
@@ -226,10 +280,10 @@ CDEF:n90=p90,-1,*
 CDEF:n100=p100,-1,*
 LINE1:pmax
 LINE1:nmax
-COMMENT:           min          avg          max          last\n
+COMMENT:              min           avg          max          last\n
 LINE1:nodata#FF0000
-AREA:inb#00FF00:in 
-GPRINT:inb:MIN: %6.2lf %sbps
+AREA:inb#00FF00:in
+GPRINT:inb:MIN:%6.2lf %sbps
 GPRINT:inb:AVERAGE:%6.2lf %sbps
 GPRINT:inb:MAX:%6.2lf %sbps
 GPRINT:inb:LAST:%6.2lf %sbps\n
@@ -244,7 +298,7 @@ STACK:p70#CC91BA
 STACK:p80#6A2990
 STACK:p90#0571B0
 STACK:p100#000000
-AREA:noutb#00FFFF:out 
+AREA:noutb#00FFFF:out
 GPRINT:outb:MIN:%6.2lf %sbps
 GPRINT:outb:AVERAGE:%6.2lf %sbps
 GPRINT:outb:MAX:%6.2lf %sbps
@@ -283,24 +337,24 @@ DEF:C=%rrdfile%:free:AVERAGE
 DEF:D=%rrdfile%:swap_used:AVERAGE
 DEF:E=%rrdfile%:swap_total:AVERAGE
 CDEF:nodata=A,UN,0,*
-COMMENT:                  min        avg        max        last\n
+COMMENT:                  min         avg        max        last\n
 LINE1:nodata#FF0000
-AREA:B#008B8B:real      
+AREA:B#008B8B:real
 GPRINT:B:MIN: %6.2lf %sb
 GPRINT:B:AVERAGE:%6.2lf %sb
 GPRINT:B:MAX:%6.2lf %sb
 GPRINT:B:LAST:%6.2lf %sb\n
-STACK:C#3CB371:free      
+STACK:C#3CB371:free
 GPRINT:C:MIN: %6.2lf %sb
 GPRINT:C:AVERAGE:%6.2lf %sb
 GPRINT:C:MAX:%6.2lf %sb
 GPRINT:C:LAST:%6.2lf %sb\n
-LINE1:A#00FFFF:active    
+LINE1:A#00FFFF:active
 GPRINT:A:MIN: %6.2lf %sb
 GPRINT:A:AVERAGE:%6.2lf %sb
 GPRINT:A:MAX:%6.2lf %sb
 GPRINT:A:LAST:%6.2lf %sb\n
-LINE1:D#888C00:swap used 
+LINE1:D#888C00:swap used
 GPRINT:D:MIN: %6.2lf %sb
 GPRINT:D:AVERAGE:%6.2lf %sb
 GPRINT:D:MAX:%6.2lf %sb
@@ -328,14 +382,14 @@ DEF:D=%rrdfile%:bytes_v6_out:AVERAGE
 CDEF:inb=A,C,+,8,*
 CDEF:outb=B,D,+,8,*
 CDEF:nodata=A,UN,0,*
-COMMENT:                min          avg          max          last\n
+COMMENT:               min           avg          max          last\n
 LINE1:nodata#FF0000
 AREA:inb#00FF00:incoming
-GPRINT:inb:MIN: %6.2lf %sbps
+GPRINT:inb:MIN:%6.2lf %sbps
 GPRINT:inb:AVERAGE:%6.2lf %sbps
 GPRINT:inb:MAX:%6.2lf %sbps
 GPRINT:inb:LAST:%6.2lf %sbps\n
-LINE1:outb#00FFFF:outgoing 
+LINE1:outb#00FFFF:outgoing
 GPRINT:outb:MIN:%6.2lf %sbps
 GPRINT:outb:AVERAGE:%6.2lf %sbps
 GPRINT:outb:MAX:%6.2lf %sbps
@@ -359,12 +413,12 @@ CDEF:ndropped=dropped,-1,*
 CDEF:nodata=A,UN,0,*
 COMMENT:                min          avg          max          last\n
 LINE1:nodata#FF0000
-AREA:sent#00FF00:sent    
+AREA:sent#00FF00:sent
 GPRINT:sent:MIN: %6.2lf %sbps
 GPRINT:sent:AVERAGE:%6.2lf %sbps
 GPRINT:sent:MAX:%6.2lf %sbps
 GPRINT:sent:LAST:%6.2lf %sbps\n
-AREA:ndropped#00FFFF:dropped  
+AREA:ndropped#00FFFF:dropped
 GPRINT:dropped:MIN:%6.2lf %sbps
 GPRINT:dropped:AVERAGE:%6.2lf %sbps
 GPRINT:dropped:MAX:%6.2lf %sbps
@@ -391,7 +445,7 @@ CDEF:null=number,number,-
 CDEF:iprocsz=0,procsz,-
 CDEF:irsssz=0,rsssz,-
 CDEF:nodata=number,UN,0,*
-COMMENT:             min       avg       max       last\n
+COMMENT:             min        avg       max       last\n
 LINE1:nodata#FF0000
 AREA:number#0000FF:number
 GPRINT:number:MIN:%6.2lf  
@@ -452,60 +506,60 @@ DEF:m_drops=%rrdfile%:m_drops:AVERAGE
 DEF:m_wait=%rrdfile%:m_wait:AVERAGE
 DEF:m_drain=%rrdfile%:m_drain:AVERAGE
 CDEF:nodata=totmbufs,UN,0,*
-COMMENT:                   min       avg       max       last\n
+COMMENT:                 min        avg       max       last\n
 LINE1:nodata#FF0000
-AREA:mt_data#00FF00:mt_data   
-GPRINT:mt_data:MIN:  %6.2lf %s
+AREA:mt_data#00FF00:mt_data
+GPRINT:mt_data:MIN:%6.2lf %s
 GPRINT:mt_data:AVERAGE:%6.2lf %s
 GPRINT:mt_data:MAX:%6.2lf %s
 GPRINT:mt_data:LAST:%6.2lf %s\n
 STACK:mt_oobdata#888C00:mt_oobdata
-GPRINT:mt_oobdata:MIN:  %6.2lf %s
+GPRINT:mt_oobdata:MIN:%6.2lf %s
 GPRINT:mt_oobdata:AVERAGE:%6.2lf %s
 GPRINT:mt_oobdata:MAX:%6.2lf %s
 GPRINT:mt_oobdata:LAST:%6.2lf %s\n
 STACK:mt_control#FF8C00:mt_control
-GPRINT:mt_control:MIN:  %6.2lf %s
+GPRINT:mt_control:MIN:%6.2lf %s
 GPRINT:mt_control:AVERAGE:%6.2lf %s
 GPRINT:mt_control:MAX:%6.2lf %s
 GPRINT:mt_control:LAST:%6.2lf %s\n
-STACK:mt_header#DDA0DD:mt_header 
-GPRINT:mt_header:MIN:  %6.2lf %s
+STACK:mt_header#DDA0DD:mt_header
+GPRINT:mt_header:MIN:%6.2lf %s
 GPRINT:mt_header:AVERAGE:%6.2lf %s
 GPRINT:mt_header:MAX:%6.2lf %s
 GPRINT:mt_header:LAST:%6.2lf %s\n
-STACK:mt_ftable#CC3299:mt_ftable 
-GPRINT:mt_ftable:MIN:  %6.2lf %s
+STACK:mt_ftable#CC3299:mt_ftable
+GPRINT:mt_ftable:MIN:%6.2lf %s
 GPRINT:mt_ftable:AVERAGE:%6.2lf %s
 GPRINT:mt_ftable:MAX:%6.2lf %s
 GPRINT:mt_ftable:LAST:%6.2lf %s\n
-STACK:mt_soname#9932CC:mt_soname 
-GPRINT:mt_soname:MIN:  %6.2lf %s
+STACK:mt_soname#9932CC:mt_soname
+GPRINT:mt_soname:MIN:%6.2lf %s
 GPRINT:mt_soname:AVERAGE:%6.2lf %s
 GPRINT:mt_soname:MAX:%6.2lf %s
 GPRINT:mt_soname:LAST:%6.2lf %s\n
-STACK:mt_soopts#3299CC:mt_soopts 
-GPRINT:mt_soopts:MIN:  %6.2lf %s
+STACK:mt_soopts#3299CC:mt_soopts
+GPRINT:mt_soopts:MIN:%6.2lf %s
 GPRINT:mt_soopts:AVERAGE:%6.2lf %s
 GPRINT:mt_soopts:MAX:%6.2lf %s
 GPRINT:mt_soopts:LAST:%6.2lf %s\n
-LINE1:totmbufs#000000:totmbufs  
-GPRINT:totmbufs:MIN:  %6.2lf %s
+LINE1:totmbufs#000000:totmbufs
+GPRINT:totmbufs:MIN:%6.2lf %s
 GPRINT:totmbufs:AVERAGE:%6.2lf %s
 GPRINT:totmbufs:MAX:%6.2lf %s
 GPRINT:totmbufs:LAST:%6.2lf %s\n
-LINE1:m_drops#ff0000:m_drops   
-GPRINT:m_drops:MIN:  %6.2lf %s
+LINE1:m_drops#ff0000:m_drops
+GPRINT:m_drops:MIN:%6.2lf %s
 GPRINT:m_drops:AVERAGE:%6.2lf %s
 GPRINT:m_drops:MAX:%6.2lf %s
 GPRINT:m_drops:LAST:%6.2lf %s\n
-LINE1:m_drain#00ff00:m_drain   
-GPRINT:m_drain:MIN:  %6.2lf %s
+LINE1:m_drain#00ff00:m_drain
+GPRINT:m_drain:MIN:%6.2lf %s
 GPRINT:m_drain:AVERAGE:%6.2lf %s
 GPRINT:m_drain:MAX:%6.2lf %s
 GPRINT:m_drain:LAST:%6.2lf %s\n
-LINE1:m_wait#0000ff:m_wait    
-GPRINT:m_wait:MIN:  %6.2lf %s
+LINE1:m_wait#0000ff:m_wait
+GPRINT:m_wait:MIN:%6.2lf %s
 GPRINT:m_wait:AVERAGE:%6.2lf %s
 GPRINT:m_wait:MAX:%6.2lf %s
 GPRINT:m_wait:LAST:%6.2lf %s\n
@@ -524,7 +578,7 @@ CDEF:nodata=value,UN,0,*
 COMMENT:                 min       avg       max       last\n
 LINE1:nodata#FF0000
 LINE1:value#00FF00:value
-GPRINT:value:MIN:  %3.2lf %s
+GPRINT:value:MIN:%3.2lf %s
 GPRINT:value:AVERAGE:%3.2lf %s
 GPRINT:value:MAX:%3.2lf %s
 GPRINT:value:LAST:%3.2lf %s\n
@@ -554,23 +608,23 @@ DEF:avail=%rrdfile%:bavail:AVERAGE
 CDEF:nodata=blocks,UN,0,*
 CDEF:Bavail=blocks,free,avail,-,-
 CDEF:Bused=blocks,free,-
-COMMENT:                  min        avg        max        last\n
+COMMENT:            min       avg        max       last\n
 LINE1:nodata#FF0000
 LINE2:blocks#FF0000:total
-GPRINT:blocks:MIN:        %4.1lf %s
-GPRINT:blocks:AVERAGE: %4.1lf %s
-GPRINT:blocks:MAX: %4.1lf %s
-GPRINT:blocks:LAST: %4.1lf %s\n
+GPRINT:blocks:MIN:%6.2lf %s
+GPRINT:blocks:AVERAGE: %6.2lf %s
+GPRINT:blocks:MAX:%6.2lf %s
+GPRINT:blocks:LAST:%6.2lf %s\n
 LINE1:Bavail#55FF55:avail
-GPRINT:Bavail:MIN:        %4.1lf %s
-GPRINT:Bavail:AVERAGE: %4.1lf %s
-GPRINT:Bavail:MAX: %4.1lf %s
-GPRINT:Bavail:LAST: %4.1lf %s\n
+GPRINT:Bavail:MIN:%6.2lf %s
+GPRINT:Bavail:AVERAGE: %6.2lf %s
+GPRINT:Bavail:MAX:%6.2lf %s
+GPRINT:Bavail:LAST:%6.2lf %s\n
 AREA:Bused#D0D0FF:used
-GPRINT:Bused:MIN:         %4.1lf %s
-GPRINT:Bused:AVERAGE: %4.1lf %s
-GPRINT:Bused:MAX: %4.1lf %s
-GPRINT:Bused:LAST: %4.1lf %s\n
+GPRINT:Bused:MIN:%6.2lf %s
+GPRINT:Bused:AVERAGE:%6.2lf %s
+GPRINT:Bused:MAX:%6.2lf %s
+GPRINT:Bused:LAST:%6.2lf %s\n
 ';
 	} else {
 	return '
@@ -588,23 +642,23 @@ CDEF:nodata=b,UN,0,*
 CDEF:Btotal=b,512,*
 CDEF:Bavail=b,f,a,-,-,512,*
 CDEF:Bused=b,f,-,512,*
-COMMENT:                  min        avg        max        last\n
+COMMENT:            min        avg       max       last\n
 LINE1:nodata#FF0000
 LINE2:Btotal#FF0000:total
-GPRINT:Btotal:MIN:        %4.1lf %s
-GPRINT:Btotal:AVERAGE: %4.1lf %s
-GPRINT:Btotal:MAX: %4.1lf %s
-GPRINT:Btotal:LAST: %4.1lf %s\n
+GPRINT:Btotal:MIN:%6.2lf %s
+GPRINT:Btotal:AVERAGE:%6.2lf %s
+GPRINT:Btotal:MAX:%6.2lf %s
+GPRINT:Btotal:LAST:%6.2lf %s\n
 LINE1:Bavail#55FF55:avail
-GPRINT:Bavail:MIN:        %4.1lf %s
-GPRINT:Bavail:AVERAGE: %4.1lf %s
-GPRINT:Bavail:MAX: %4.1lf %s
-GPRINT:Bavail:LAST: %4.1lf %s\n
+GPRINT:Bavail:MIN:%6.2lf %s
+GPRINT:Bavail:AVERAGE:%6.2lf %s
+GPRINT:Bavail:MAX:%6.2lf %s
+GPRINT:Bavail:LAST:%6.2lf %s\n
 AREA:Bused#D0D0FF:used
-GPRINT:Bused:MIN:         %4.1lf %s
-GPRINT:Bused:AVERAGE: %4.1lf %s
-GPRINT:Bused:MAX: %4.1lf %s
-GPRINT:Bused:LAST: %4.1lf %s\n
+GPRINT:Bused:MIN:%6.2lf %s
+GPRINT:Bused:AVERAGE:%6.2lf %s
+GPRINT:Bused:MAX:%6.2lf %s
+GPRINT:Bused:LAST:%6.2lf %s\n
 ';
 	}
 
@@ -637,13 +691,13 @@ CDEF:nodata=rb0,UN,0,*
 COMMENT:                   min          avg          max          last\n
 LINE1:nodata#FF0000
 ';
-	$top = 'AREA:rb0' . $color .':%rrdwhat0%%rrdwhich0% read    
+	$top = 'AREA:rb0' . $color .':%rrdwhat0%%rrdwhich0% read
 GPRINT:rb0:MIN:%6.2lf %sBps
 GPRINT:rb0:AVERAGE:%6.2lf %sBps
 GPRINT:rb0:MAX:%6.2lf %sBps
 GPRINT:rb0:LAST:%6.2lf %sBps\n
 ';
-	$bottom = 'AREA:nwb0'. $ncolor .':%rrdwhat0%%rrdwhich0% write   
+	$bottom = 'AREA:nwb0'. $ncolor .':%rrdwhat0%%rrdwhich0% write
 GPRINT:wb0:MIN:%6.2lf %sBps
 GPRINT:wb0:AVERAGE:%6.2lf %sBps
 GPRINT:wb0:MAX:%6.2lf %sBps
@@ -657,13 +711,13 @@ GPRINT:wb0:LAST:%6.2lf %sBps\n
 DEF:wb'. $item. '=%rrdfile'. $item. '%:wbytes:AVERAGE
 CDEF:nwb'. $item. '=wb'. $item. ',-1,*
 ';
-	    $top .= 'STACK:rb' . $item . $color .':%rrdwhat'. $item .'%%rrdwhich' . $item .'% read    
+	    $top .= 'STACK:rb' . $item . $color .':%rrdwhat'. $item .'%%rrdwhich' . $item .'% read
 GPRINT:rb'. $item. ':MIN:%6.2lf %sBps
 GPRINT:rb'. $item. ':AVERAGE:%6.2lf %sBps
 GPRINT:rb'. $item. ':MAX:%6.2lf %sBps
 GPRINT:rb'. $item. ':LAST:%6.2lf %sBps\n
 ';
-	    $bottom .= 'STACK:nwb'. $item . $ncolor .':%rrdwhat'. $item. '%%rrdwhich'. $item. '% write   
+	    $bottom .= 'STACK:nwb'. $item . $ncolor .':%rrdwhat'. $item. '%%rrdwhich'. $item. '% write
 GPRINT:wb'. $item. ':MIN:%6.2lf %sBps
 GPRINT:wb'. $item. ':AVERAGE:%6.2lf %sBps
 GPRINT:wb'. $item. ':MAX:%6.2lf %sBps
