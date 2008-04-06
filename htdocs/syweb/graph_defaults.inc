@@ -1,5 +1,5 @@
 <?php
-/* $Id: graph_defaults.inc,v 1.15 2008/01/30 16:05:48 dijkstra Exp $ */
+/* $Id: graph_defaults.inc,v 1.16 2008/04/06 12:52:11 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003-2008 Willem Dijkstra
@@ -72,7 +72,7 @@ DEF:C=%rrdfile%:system:AVERAGE
 DEF:D=%rrdfile%:interrupt:AVERAGE
 DEF:E=%rrdfile%:idle:AVERAGE
 CDEF:nodata=A,UN,0,*
-COMMENT:                  min       avg       max       last\n
+COMMENT:min        avg       max       last\n
 LINE1:nodata#FF0000
 AREA:A#00FF00:user
 GPRINT:A:MIN: %6.2lf %%
@@ -122,7 +122,7 @@ DEF:D=%rrdfile%:interrupt:AVERAGE
 DEF:E=%rrdfile%:idle:AVERAGE
 DEF:F=%rrdfile%:iowait:AVERAGE
 CDEF:nodata=A,UN,0,*
-COMMENT:                  min       avg       max       last\n
+COMMENT:min       avg       max       last\n
 LINE1:nodata#FF0000
 AREA:A#00FF00:user
 GPRINT:A:MIN: %6.2lf %%
@@ -169,7 +169,7 @@ DEF:A=%rrdfile%:transfers:AVERAGE
 DEF:B=%rrdfile%:seeks:AVERAGE
 DEF:C=%rrdfile%:bytes:AVERAGE
 CDEF:nodata=A,UN,0,*
-COMMENT:               min          avg          max          last\n
+COMMENT:min          avg          max          last\n
 LINE1:nodata#FF0000
 AREA:C#00FF00:bytes
 GPRINT:C:MIN:%6.2lf %sBps
@@ -177,14 +177,14 @@ GPRINT:C:AVERAGE:%6.2lf %sBps
 GPRINT:C:MAX:%6.2lf %sBps
 GPRINT:C:LAST:%6.2lf %sBps\n
 LINE1:B#0000FF:seeks
-GPRINT:B:MIN:%6.2lf     
-GPRINT:B:AVERAGE:%6.2lf     
-GPRINT:B:MAX:%6.2lf     
+GPRINT:B:MIN:%6.2lf
+GPRINT:B:AVERAGE:%6.2lf
+GPRINT:B:MAX:%6.2lf
 GPRINT:B:LAST:%6.2lf\n
 LINE1:A#FFF000:transfers
-GPRINT:A:MIN:%6.2lf     
-GPRINT:A:AVERAGE:%6.2lf     
-GPRINT:A:MAX:%6.2lf     
+GPRINT:A:MIN:%6.2lf
+GPRINT:A:AVERAGE:%6.2lf
+GPRINT:A:MAX:%6.2lf
 GPRINT:A:LAST:%6.2lf\n
 ';
 	break;
@@ -205,7 +205,7 @@ DEF:wb=%rrdfile%:wbytes:AVERAGE
 CDEF:nwb=wb,-1,*
 CDEF:nwx=wx,-1,*
 CDEF:nodata=rx,UN,0,*
-COMMENT:               min          avg          max          last\n
+COMMENT:min          avg          max          last\n
 LINE1:nodata#FF0000
 AREA:rb#00FF00:rbytes
 GPRINT:rb:MIN:%6.2lf %sBps
@@ -213,25 +213,50 @@ GPRINT:rb:AVERAGE:%6.2lf %sBps
 GPRINT:rb:MAX:%6.2lf %sBps
 GPRINT:rb:LAST:%6.2lf %sBps\n
 LINE1:rx#9932CC:rxfer
-GPRINT:rx:MIN:%6.2lf     
-GPRINT:rx:AVERAGE:%6.2lf     
-GPRINT:rx:MAX:%6.2lf     
+GPRINT:rx:MIN:%6.2lf
+GPRINT:rx:AVERAGE:%6.2lf
+GPRINT:rx:MAX:%6.2lf
 GPRINT:rx:LAST:%6.2lf\n
-AREA:nwb#00FFFF:wbytes   
+AREA:nwb#00FFFF:wbytes
 GPRINT:wb:MIN:%6.2lf %sBps
 GPRINT:wb:AVERAGE:%6.2lf %sBps
 GPRINT:wb:MAX:%6.2lf %sBps
 GPRINT:wb:LAST:%6.2lf %sBps\n
 LINE1:nwx#DDA0DD:wxfer
-GPRINT:wx:MIN:%6.2lf     
-GPRINT:wx:AVERAGE:%6.2lf     
-GPRINT:wx:MAX:%6.2lf     
+GPRINT:wx:MIN:%6.2lf
+GPRINT:wx:AVERAGE:%6.2lf
+GPRINT:wx:MAX:%6.2lf
 GPRINT:wx:LAST:%6.2lf\n
 LINE1:seeks#F5FFFA:seeks
-GPRINT:seeks:MIN:%6.2lf     
-GPRINT:seeks:AVERAGE:%6.2lf     
-GPRINT:seeks:MAX:%6.2lf     
+GPRINT:seeks:MIN:%6.2lf
+GPRINT:seeks:AVERAGE:%6.2lf
+GPRINT:seeks:MAX:%6.2lf
 GPRINT:seeks:LAST:%6.2lf\n
+';
+    case 'iops':
+        return '
+-v io/s
+-t %title%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:rb0=%rrdfile%:rxfer:AVERAGE
+DEF:wb0=%rrdfile%:wxfer:AVERAGE
+CDEF:nwb0=wb0,-1,*
+CDEF:nodata=rb0,UN,0,*
+COMMENT:min       avg       max       last\n
+LINE1:nodata#FF0000
+AREA:rb0#9932CC:rxfer
+GPRINT:rb0:MIN:%6.2lf %s
+GPRINT:rb0:AVERAGE:%6.2lf %s
+GPRINT:rb0:MAX:%6.2lf %s
+GPRINT:rb0:LAST:%6.2lf %s\n
+AREA:nwb0#DDA0DD:wxfer
+GPRINT:wb0:MIN:%6.2lf %s
+GPRINT:wb0:AVERAGE:%6.2lf %s
+GPRINT:wb0:MAX:%6.2lf %s
+GPRINT:wb0:LAST:%6.2lf %s\n
 ';
 	break;
 
@@ -280,7 +305,7 @@ CDEF:n90=p90,-1,*
 CDEF:n100=p100,-1,*
 LINE1:pmax
 LINE1:nmax
-COMMENT:              min           avg          max          last\n
+COMMENT:min           avg          max          last\n
 LINE1:nodata#FF0000
 AREA:inb#00FF00:in
 GPRINT:inb:MIN:%6.2lf %sbps
@@ -303,7 +328,7 @@ GPRINT:outb:MIN:%6.2lf %sbps
 GPRINT:outb:AVERAGE:%6.2lf %sbps
 GPRINT:outb:MAX:%6.2lf %sbps
 GPRINT:outb:LAST:%6.2lf %sbps\n
-COMMENT:packetloss
+COMMENT: packetloss
 GPRINT:per:MIN:%6.2lf%%
 GPRINT:per:AVERAGE:%6.2lf%%
 GPRINT:per:MAX:%6.2lf%%
@@ -337,7 +362,7 @@ DEF:C=%rrdfile%:free:AVERAGE
 DEF:D=%rrdfile%:swap_used:AVERAGE
 DEF:E=%rrdfile%:swap_total:AVERAGE
 CDEF:nodata=A,UN,0,*
-COMMENT:                  min         avg        max        last\n
+COMMENT:min         avg        max        last\n
 LINE1:nodata#FF0000
 AREA:B#008B8B:real
 GPRINT:B:MIN: %6.2lf %sb
@@ -382,7 +407,7 @@ DEF:D=%rrdfile%:bytes_v6_out:AVERAGE
 CDEF:inb=A,C,+,8,*
 CDEF:outb=B,D,+,8,*
 CDEF:nodata=A,UN,0,*
-COMMENT:               min           avg          max          last\n
+COMMENT:min           avg          max          last\n
 LINE1:nodata#FF0000
 AREA:inb#00FF00:incoming
 GPRINT:inb:MIN:%6.2lf %sbps
@@ -411,7 +436,7 @@ CDEF:sent=A,8,*
 CDEF:dropped=B,8,*
 CDEF:ndropped=dropped,-1,*
 CDEF:nodata=A,UN,0,*
-COMMENT:                min          avg          max          last\n
+COMMENT:min          avg          max          last\n
 LINE1:nodata#FF0000
 AREA:sent#00FF00:sent
 GPRINT:sent:MIN: %6.2lf %sbps
@@ -445,12 +470,12 @@ CDEF:null=number,number,-
 CDEF:iprocsz=0,procsz,-
 CDEF:irsssz=0,rsssz,-
 CDEF:nodata=number,UN,0,*
-COMMENT:             min        avg       max       last\n
+COMMENT:min        avg       max       last\n
 LINE1:nodata#FF0000
 AREA:number#0000FF:number
-GPRINT:number:MIN:%6.2lf  
-GPRINT:number:AVERAGE:%6.2lf  
-GPRINT:number:MAX:%6.2lf  
+GPRINT:number:MIN:%6.2lf
+GPRINT:number:AVERAGE:%6.2lf
+GPRINT:number:MAX:%6.2lf
 GPRINT:number:LAST:%6.2lf \n
 AREA:uticks#00FF00:uticks
 GPRINT:uticks:MIN:%6.2lf %s
@@ -506,7 +531,7 @@ DEF:m_drops=%rrdfile%:m_drops:AVERAGE
 DEF:m_wait=%rrdfile%:m_wait:AVERAGE
 DEF:m_drain=%rrdfile%:m_drain:AVERAGE
 CDEF:nodata=totmbufs,UN,0,*
-COMMENT:                 min        avg       max       last\n
+COMMENT:min        avg       max       last\n
 LINE1:nodata#FF0000
 AREA:mt_data#00FF00:mt_data
 GPRINT:mt_data:MIN:%6.2lf %s
@@ -575,7 +600,7 @@ GPRINT:m_wait:LAST:%6.2lf %s\n
 -e %end%
 DEF:value=%rrdfile%:value:AVERAGE
 CDEF:nodata=value,UN,0,*
-COMMENT:                 min       avg       max       last\n
+COMMENT:min       avg       max       last\n
 LINE1:nodata#FF0000
 LINE1:value#00FF00:value
 GPRINT:value:MIN:%3.2lf %s
@@ -608,7 +633,7 @@ DEF:avail=%rrdfile%:bavail:AVERAGE
 CDEF:nodata=blocks,UN,0,*
 CDEF:Bavail=blocks,free,avail,-,-
 CDEF:Bused=blocks,free,-
-COMMENT:            min       avg        max       last\n
+COMMENT:min       avg        max       last\n
 LINE1:nodata#FF0000
 LINE2:blocks#FF0000:total
 GPRINT:blocks:MIN:%6.2lf %s
@@ -642,7 +667,7 @@ CDEF:nodata=b,UN,0,*
 CDEF:Btotal=b,512,*
 CDEF:Bavail=b,f,a,-,-,512,*
 CDEF:Bused=b,f,-,512,*
-COMMENT:            min        avg       max       last\n
+COMMENT:min        avg       max       last\n
 LINE1:nodata#FF0000
 LINE2:Btotal#FF0000:total
 GPRINT:Btotal:MIN:%6.2lf %s
@@ -673,13 +698,95 @@ function get_combined_template($graph_type, $number) {
     global $symon;
 
     switch (strtolower($graph_type)) {
+    case 'df':
+	$size = count($symon['color']['df']);
+	$color = $symon['color']['df'][0];
+	$ncolor = $symon['color']['df'][$size - 1];
+        $show = 'blocks';
+        if (isset($symon['options']['df'])) {
+            if ($symon['options']['df'] != 'blocks') {
+                $show = 'bytes';
+            }
+        }
+
+        if ($show == 'blocks') {
+            $def= '
+-v blocks
+-b 1024
+-t %title%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:bf0=%rrdfile0%:bfree:AVERAGE
+CDEF:nodata=bf0,UN,0,*
+COMMENT:min          avg          max          last\n
+LINE1:nodata#FF0000
+';
+            $top = 'AREA:bf0' . $color .':%rrdwhat0%%rrdwhich0% free
+GPRINT:bf0:MIN:%6.2lf %s
+GPRINT:bf0:AVERAGE:%6.2lf %s
+GPRINT:bf0:MAX:%6.2lf %s
+GPRINT:bf0:LAST:%6.2lf %s\n
+';
+            for ($item = 1; $item < $number; $item++) {
+                $color = $symon['color']['df'][$item % $size];
+
+                $def .= 'DEF:bf'. $item. '=%rrdfile'. $item. '%:bfree:AVERAGE
+';
+                $top .= 'STACK:bf' . $item . $color .':%rrdwhat'. $item .'%%rrdwhich' . $item .'% free
+GPRINT:bf'. $item. ':MIN:%6.2lf %s
+GPRINT:bf'. $item. ':AVERAGE:%6.2lf %s
+GPRINT:bf'. $item. ':MAX:%6.2lf %s
+GPRINT:bf'. $item. ':LAST:%6.2lf %s\n
+';
+            }
+            return $def . $top;
+        } else {
+            $def= '
+-v bytes
+-b 1024
+-t %title%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:bf0=%rrdfile0%:bfree:AVERAGE
+CDEF:f0=bf0,512,*
+CDEF:nodata=bf0,UN,0,*
+COMMENT:min         avg        max        last\n
+LINE1:nodata#FF0000
+';
+            $top = 'AREA:f0' . $color .':%rrdwhat0%%rrdwhich0% free
+GPRINT:f0:MIN:%6.2lf %sB
+GPRINT:f0:AVERAGE:%6.2lf %sB
+GPRINT:f0:MAX:%6.2lf %sB
+GPRINT:f0:LAST:%6.2lf %sB\n
+';
+            for ($item = 1; $item < $number; $item++) {
+                $color = $symon['color']['df'][$item % $size];
+
+                $def .= 'DEF:bf'. $item. '=%rrdfile'. $item. '%:bfree:AVERAGE
+CDEF:f'. $item .'=bf'. $item .',512,*
+';
+                $top .= 'STACK:f' . $item . $color .':%rrdwhat'. $item .'%%rrdwhich' . $item .'% free
+GPRINT:f'. $item. ':MIN:%6.2lf %sB
+GPRINT:f'. $item. ':AVERAGE:%6.2lf %sB
+GPRINT:f'. $item. ':MAX:%6.2lf %sB
+GPRINT:f'. $item. ':LAST:%6.2lf %sB\n
+';
+            }
+            return $def . $top;
+        }
+        break;
+
     case 'io':
 	$size = count($symon['color']['io']);
 	$color = $symon['color']['io'][0];
 	$ncolor = $symon['color']['io'][$size - 1];
 	$def= '
 -v bytes/s
--t io of %name%
+-t %title%
 -w %width%
 -h %heigth%
 -s %start%
@@ -688,7 +795,7 @@ DEF:rb0=%rrdfile0%:rbytes:AVERAGE
 DEF:wb0=%rrdfile0%:wbytes:AVERAGE
 CDEF:nwb0=wb0,-1,*
 CDEF:nodata=rb0,UN,0,*
-COMMENT:                   min          avg          max          last\n
+COMMENT:min          avg          max          last\n
 LINE1:nodata#FF0000
 ';
 	$top = 'AREA:rb0' . $color .':%rrdwhat0%%rrdwhich0% read
@@ -704,8 +811,8 @@ GPRINT:wb0:MAX:%6.2lf %sBps
 GPRINT:wb0:LAST:%6.2lf %sBps\n
 ';
 	for ($item = 1; $item < $number; $item++) {
-	    $color = $symon['color']['pfq'][$item % $size];
-	    $ncolor = $symon['color']['pfq'][($size - $item) % $size];
+	    $color = $symon['color']['io'][$item % $size];
+	    $ncolor = $symon['color']['io'][($size - $item - 1) % $size];
 
 	    $def .= 'DEF:rb'. $item. '=%rrdfile'. $item. '%:rbytes:AVERAGE
 DEF:wb'. $item. '=%rrdfile'. $item. '%:wbytes:AVERAGE
@@ -727,13 +834,67 @@ GPRINT:wb'. $item. ':LAST:%6.2lf %sBps\n
 	return $def . $top . $bottom;
 	break;
 
+    case 'iops':
+	$size = count($symon['color']['iops']);
+	$color = $symon['color']['iops'][0];
+	$ncolor = $symon['color']['iops'][$size - 1];
+	$def= '
+-v io/s
+-t %title%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:rb0=%rrdfile0%:rxfer:AVERAGE
+DEF:wb0=%rrdfile0%:wxfer:AVERAGE
+CDEF:nwb0=wb0,-1,*
+CDEF:nodata=rb0,UN,0,*
+COMMENT:min       avg       max       last\n
+LINE1:nodata#FF0000
+';
+	$top = 'AREA:rb0' . $color .':%rrdwhat0%%rrdwhich0% read
+GPRINT:rb0:MIN:%6.2lf %s
+GPRINT:rb0:AVERAGE:%6.2lf %s
+GPRINT:rb0:MAX:%6.2lf %s
+GPRINT:rb0:LAST:%6.2lf %s\n
+';
+	$bottom = 'AREA:nwb0'. $ncolor .':%rrdwhat0%%rrdwhich0% write
+GPRINT:wb0:MIN:%6.2lf %s
+GPRINT:wb0:AVERAGE:%6.2lf %s
+GPRINT:wb0:MAX:%6.2lf %s
+GPRINT:wb0:LAST:%6.2lf %s\n
+';
+	for ($item = 1; $item < $number; $item++) {
+	    $color = $symon['color']['iops'][$item % $size];
+	    $ncolor = $symon['color']['iops'][($size - $item - 1) % $size];
+
+	    $def .= 'DEF:rb'. $item. '=%rrdfile'. $item. '%:rxfer:AVERAGE
+DEF:wb'. $item. '=%rrdfile'. $item. '%:wxfer:AVERAGE
+CDEF:nwb'. $item. '=wb'. $item. ',-1,*
+';
+	    $top .= 'STACK:rb' . $item . $color .':%rrdwhat'. $item .'%%rrdwhich' . $item .'% read
+GPRINT:rb'. $item. ':MIN:%6.2lf %s
+GPRINT:rb'. $item. ':AVERAGE:%6.2lf %s
+GPRINT:rb'. $item. ':MAX:%6.2lf %s
+GPRINT:rb'. $item. ':LAST:%6.2lf %s\n
+';
+	    $bottom .= 'STACK:nwb'. $item . $ncolor .':%rrdwhat'. $item. '%%rrdwhich'. $item. '% write
+GPRINT:wb'. $item. ':MIN:%6.2lf %s
+GPRINT:wb'. $item. ':AVERAGE:%6.2lf %s
+GPRINT:wb'. $item. ':MAX:%6.2lf %s
+GPRINT:wb'. $item. ':LAST:%6.2lf %s\n
+';
+	}
+	return $def . $top . $bottom;
+	break;
+
     case "pfq":
 	$size = count($symon['color']['pfq']);
 	$color = $symon['color']['pfq'][0];
 	$ncolor = $symon['color']['pfq'][$size - 1];
 	$def = '
 -v bytes/s
--t pfq of %name%
+-t %title%
 -w %width%
 -h %heigth%
 -s %start%
@@ -742,7 +903,7 @@ DEF:sb0=%rrdfile0%:sent_bytes:AVERAGE
 DEF:db0=%rrdfile0%:drop_bytes:AVERAGE
 CDEF:idb0=0,db0,-
 CDEF:nodata=sb0,UN,0,*
-COMMENT:                min          avg          max         last\n
+COMMENT:min          avg          max         last\n
 ';
 	$top = 'AREA:sb0'. $color. ':%rrdwhat0%/%rrdwhich0% sent
 GPRINT:sb0:MIN:%6.2lf %sbps
@@ -759,7 +920,7 @@ GPRINT:db0:LAST:%6.2lf %sbps\n
 
 	for ($item = 1; $item < $number; $item++) {
 	    $color = $symon['color']['pfq'][$item % $size];
-	    $ncolor = $symon['color']['pfq'][($size - $item) % $size];
+	    $ncolor = $symon['color']['pfq'][($size - $item - 1) % $size];
 
 	    $def .= 'DEF:sb'. $item. '=%rrdfile'. $item. '%:sent_bytes:AVERAGE
 DEF:db'. $item. '=%rrdfile'. $item. '%:drop_bytes:AVERAGE

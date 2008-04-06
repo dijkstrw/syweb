@@ -1,5 +1,5 @@
 <?php
-/* $Id: setup.inc,v 1.24 2008/01/30 16:05:48 dijkstra Exp $ */
+/* $Id: setup.inc,v 1.25 2008/04/06 12:52:11 dijkstra Exp $ */
 
 /* DEFAULT USER CONFIGURATION STARTS HERE */
 
@@ -40,8 +40,12 @@ $symon['layout_dir']='/usr/local/www/symon';
 
 $symon['cache_duration']=20;
 $symon['isolate_hosts']=1;
-$symon['combine']['pfq']=1;
+
+$symon['combine']['df']=1;
 $symon['combine']['io']=1;
+$symon['combine']['iops']=1;
+$symon['combine']['pfq']=1;
+
 $symon['options']['df']='bytes';
 /* $symon['options']['df']='blocks'; */
 
@@ -76,87 +80,102 @@ $symon['constraints'] = array(
 /* setup defaults for form variables */
 $symon['defaults'] = array(
     'size' => array(
-	'type'        => 'named',
-	'default'     => 'normal',
-	'namedvalues' => array(
-	    'small'     => array( 'width' =>  200, 'heigth' => 125 ),
-	    'normal'    => array( 'width' =>  400, 'heigth' => 225 ),
-	    'big'       => array( 'width' =>  800, 'heigth' => 450 ),
-	    'huge'      => array( 'width' => 1000, 'heigth' => 575 ),
-	    'custom'    => ''
-	    )
-	),
+        'type'        => 'named',
+        'default'     => 'normal',
+        'namedvalues' => array(
+            'small'     => array( 'width' =>  200, 'heigth' => 125 ),
+            'normal'    => array( 'width' =>  400, 'heigth' => 225 ),
+            'big'       => array( 'width' =>  800, 'heigth' => 450 ),
+            'huge'      => array( 'width' => 1000, 'heigth' => 575 ),
+            'custom'    => ''
+            )
+        ),
     'timespan' => array(
-	'type'        => 'named',
-	'default'     => 'last 24 hours',
-	'namedvalues' => array(
-	    'last hour'       => array( 'start' => -3600 ),
-	    'last 24 hours'   => array( 'start' => -86400 ),
-	    'last week'       => array( 'start' => -604800 ),
-	    'last month'      => array( 'start' => -2419200 ),
-//	    'six_months' => array( 'start' => -14515200 ),
-	    'custom'     => ''
-	    )
-	),
+        'type'        => 'named',
+        'default'     => 'last 24 hours',
+        'namedvalues' => array(
+            'last hour'       => array( 'start' => -3600 ),
+            'last 24 hours'   => array( 'start' => -86400 ),
+            'last week'       => array( 'start' => -604800 ),
+            'last month'      => array( 'start' => -2419200 ),
+//          'six_months' => array( 'start' => -14515200 ),
+            'custom'     => ''
+            )
+        ),
     'layout' => array(
-	'type'        => 'named',
-	'default'     => 'default',
-	'namedvalues' => array(
-	    'default'    => ''
-	    )
-	),
+        'type'        => 'named',
+        'default'     => 'default',
+        'namedvalues' => array(
+            'default'    => ''
+            )
+        ),
     'start' => array(
-	'type'        => 'integer',
-	'default'     => $symon['constraints']['--start']['default'],
-	'bounds'      => $symon['constraints']['--start'],
-	),
+        'type'        => 'integer',
+        'default'     => $symon['constraints']['--start']['default'],
+        'bounds'      => $symon['constraints']['--start'],
+        ),
     'end' => array(
-	'type'        => 'integer',
-	'default'     => $symon['constraints']['--end']['default'],
-	'bounds'      => $symon['constraints']['--end'],
-	),
+        'type'        => 'integer',
+        'default'     => $symon['constraints']['--end']['default'],
+        'bounds'      => $symon['constraints']['--end'],
+        ),
     'width' => array(
-	'type'        => 'integer',
-	'default'     => $symon['constraints']['--width']['default'],
-	'bounds'      => $symon['constraints']['--width'],
-	),
+        'type'        => 'integer',
+        'default'     => $symon['constraints']['--width']['default'],
+        'bounds'      => $symon['constraints']['--width'],
+        ),
     'heigth' => array(
-	'type'        => 'integer',
-	'default'     => $symon['constraints']['--heigth']['default'],
-	'bounds'      => $symon['constraints']['--heigth'],
-	),
+        'type'        => 'integer',
+        'default'     => $symon['constraints']['--heigth']['default'],
+        'bounds'      => $symon['constraints']['--heigth'],
+        ),
     );
 /* maximum buffer for file loads */
 $symon['loadbuffer'] = 81920;
 
 /* color codes for combine graphs */
-$symon['color'] = array(
-    'io'  => array('#570043',
-		   '#6B1A52',
-	           '#481D85',
-		   '#6B2F98',
-		   '#76325E',
-		   '#78449D',
-		   '#87486D',
-		   '#8F5975',
-		   '#8F5DAE',
-		   '#9F73B6',
-		   '#A17386',
-		   '#A57C72',
-		   '#B18AC2',
-		   '#C2AACD'),
-    'pfq' => array('#005743',
-		   '#1A6B52',
-	           '#1D4885',
-		   '#2F6B98',
-		   '#32765E',
-		   '#44789D',
-		   '#48876D',
-		   '#598F75',
-		   '#5D8FAE',
-		   '#739FB6',
-		   '#73A186',
-		   '#7CA572',
-		   '#8AB1C2',
-		   '#AAC2CD'));
+$symon['colors'] = array(
+    's1' => array('#570043',
+                  '#6B1A52',
+                  '#481D85',
+                  '#6B2F98',
+                  '#76325E',
+                  '#78449D',
+                  '#87486D',
+                  '#8F5975',
+                  '#8F5DAE',
+                  '#9F73B6',
+                  '#A17386',
+                  '#A57C72',
+                  '#B18AC2',
+                  '#C2AACD'),
+    's2' => array('#005743',
+                  '#1A6B52',
+                  '#1D4885',
+                  '#2F6B98',
+                  '#32765E',
+                  '#44789D',
+                  '#48876D',
+                  '#598F75',
+                  '#5D8FAE',
+                  '#739FB6',
+                  '#73A186',
+                  '#7CA572',
+                  '#8AB1C2',
+                  '#AAC2CD'),
+    's3' => array('#FF9275',
+                  '#FFA484',
+                  '#FFFFCC',
+                  '#B5C393',
+                  '#78AD87'),
+    's4' => array('#EB4C17',
+                  '#4B93AF',
+                  '#C5DAE7',
+                  '#332C64',
+                  '#C9E89B'));
+
+$symon['color']['io'] = $symon['colors']['s1'];
+$symon['color']['pfq'] = $symon['colors']['s2'];
+$symon['color']['iops'] = $symon['colors']['s3'];
+$symon['color']['df'] = $symon['colors']['s4'];
 ?>

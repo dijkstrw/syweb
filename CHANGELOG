@@ -1,8 +1,15 @@
-30/01/2008 - 0.58
+06/04/2008 - 0.58
+
+   - Added combined graph for df which shows free blocks/bytes for all drives combined.
+
+   - Added graph iops; ln -s io_x.rrd iops_x.rrd for them to show up in your
+     graphs. There is also a combined variant.
 
    - Added cpuiow
 
-   - Graph labels are now justified
+   - Graph labels and comments are auto justified
+
+   - Added more color swatches for combined graphs
 
 06/01/2008 - 0.57
 

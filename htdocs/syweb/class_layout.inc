@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_layout.inc,v 1.16 2006/12/20 20:50:46 dijkstra Exp $ */
+/* $Id: class_layout.inc,v 1.17 2008/04/06 12:52:11 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -151,6 +151,7 @@ class Layout {
                         foreach ($combine as $key => $item) {
                             $v->set('rrdfile'.$key, $symon["host_tree"].'/'.$machine.'/'.$item);
                         }
+			$v->set('title', $type.' of '.$machine);
                         $g = new Graph($groupvars);
                         $g->set_graph_vars($v);
                         $this->_add_item($machine, $g);
@@ -265,11 +266,13 @@ class Layout {
 	reset($this->groups);
 	if (is_array($this->groups)) {
 	    foreach($this->groups as $group => $items) {
-		print '
+		if ($group != '') {
+			print '
 <div class="group">
 <h3 class="header"><a name="'. $group . '">'. $group. '</a></h3>
 </div>
 ';
+		}
 		reset($items);
 		foreach($items as $item) {
 		    $item->render();

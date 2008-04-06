@@ -1,5 +1,5 @@
 <?php
-/* $Id: class_graph.inc,v 1.25 2008/01/30 16:05:47 dijkstra Exp $ */
+/* $Id: class_graph.inc,v 1.26 2008/04/06 12:52:11 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003 Willem Dijkstra
@@ -142,7 +142,7 @@ class Graph {
 	    $this->vars->def('rrdwhich'. $index, $match[4]);
 	    $this->vars->def('title'. $index,
 			     $match[2].'('.$match[3].'/'.$match[4].') of '. $this->vars->get('name'));
-        } else if (preg_match("/^(.*\/)?(io|df)([0-9]{0,2})_([a-z_\.-]+)([0-9]{0,4}[a-z]{0,1}[0-9]{0,1}[a-z]{0,1}).rrd$/",
+        } else if (preg_match("/^(.*\/)?(io|iops|df)([0-9]{0,2})_([a-z_\.-]+)([0-9]{0,4}[a-z]{0,1}[0-9]{0,1}[a-z]{0,1}).rrd$/",
 		       $filename, $match)) {
             /* <diskstream><version>_<identifier><disknumber>.rrd */
 	    $this->vars->def('rrdtype'. $index, $match[2].$match[3]);
@@ -175,7 +175,7 @@ class Graph {
 	$this->_save();
 	if (isset($this->template)) {
 	    print '
-<img src="graph.php?'. $this->_url() . '" class="graph">
+<img align="top" src="graph.php?'. $this->_url() . '" class="graph">
 ';
 	}
     }
@@ -313,6 +313,9 @@ class Graph {
             if (preg_match("/^ *(AREA|LINE.|STACK):([^:]+):([^:]+)$/", $t, $match)) {
                 $t = $match[1].':'.$match[2].':'.'% -'.$oplen.'s';
                 $t = sprintf($t, $match[3]);
+            } else if (preg_match("/^ *(COMMENT):(min *[^ ]+.*)$/", $t, $match)) {
+                $t = $match[1].':'.'% -'.$oplen.'s%s';
+                $t = sprintf($t, ' ', '       ' . $match[2]);
             }
             $justified .= $t . "\n";
         }
