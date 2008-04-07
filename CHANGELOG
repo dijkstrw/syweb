@@ -1,11 +1,15 @@
 06/04/2008 - 0.58
 
-   - Added combined graph for df which shows free blocks/bytes for all drives combined.
+   - Added noui index.php for ppl that want to display graphs or their
+     particular layout without logos and copyright fuzz. (Yeb Havinga)
+
+   - Added combined graph for df which shows free blocks/bytes for all drives
+     combined.
 
    - Added graph iops; ln -s io_x.rrd iops_x.rrd for them to show up in your
      graphs. There is also a combined variant.
 
-   - Added cpuiow
+   - Added cpuiow (Yeb Havinga)
 
    - Graph labels and comments are auto justified
 

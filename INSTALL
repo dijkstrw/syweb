@@ -1,17 +1,17 @@
-$Id: INSTALL,v 1.7 2006/12/20 20:59:22 dijkstra Exp $
+$Id: INSTALL,v 1.8 2008/04/07 06:00:50 dijkstra Exp $
 
 Installation
 ------------
 
 Download syweb-version.tar.gz from the website and copy htdocs/ and symon/ from
-the archive into /var/www. Install rrdtool into the chroot using
+the archive into ~www. Install rrdtool into the chroot using
 ~syweb/install_rrdtool.sh.
 
-Make your symon rrds accessable to apache. Move them into /var/www/symon/rrds
+Make your symon rrds accessable to apache. Move them into ~www/symon/rrds
 and update symux.
 
-Customise /var/www/htdocs/syweb/setup.inc. The supplied setup.inc should work
-fine if you are using an chrooted apache and have copied all the files as
+Customise ~www/htdocs/syweb/setup.inc. The supplied setup.inc should work
+fine if you are using  apache on FreeBSD and have copied all the files as
 instructed. Interesting things to set in setup.inc:
 
 $symon['cache_duration'] - set this to the number of seconds that generated
@@ -32,3 +32,5 @@ Point your browser to http://127.0.0.1/syweb/index.php for the main page.
 
 Your graphs may be off by a couple of hours. Let apache know in what timezone
 you live by adding a etc/localtime in your chrooted apache dir.
+
+You can move index_nogui.php to index.php if you do not need the gui.
