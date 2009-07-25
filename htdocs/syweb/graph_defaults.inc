@@ -1,5 +1,5 @@
 <?php
-/* $Id: graph_defaults.inc,v 1.16 2008/04/06 12:52:11 dijkstra Exp $ */
+/* $Id: graph_defaults.inc,v 1.17 2009/07/25 19:58:22 dijkstra Exp $ */
 
 /*
  * Copyright (c) 2003-2008 Willem Dijkstra
@@ -57,6 +57,10 @@ function get_single_template($graph_type) {
     case "cpu1":
     case "cpu2":
     case "cpu3":
+    case "cpu4":
+    case "cpu5":
+    case "cpu6":
+    case "cpu7":
 	return '
 -u 100
 --rigid

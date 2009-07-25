@@ -1,4 +1,4 @@
-$Id: INSTALL,v 1.8 2008/04/07 06:00:50 dijkstra Exp $
+$Id: INSTALL,v 1.9 2009/07/25 19:58:22 dijkstra Exp $
 
 Installation
 ------------
@@ -33,4 +33,4 @@ Point your browser to http://127.0.0.1/syweb/index.php for the main page.
 Your graphs may be off by a couple of hours. Let apache know in what timezone
 you live by adding a etc/localtime in your chrooted apache dir.
 
-You can move index_nogui.php to index.php if you do not need the gui.
+You can move index_noui.php to index.php if you do not need the ui.
