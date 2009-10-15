@@ -158,7 +158,14 @@ class Graph {
 	    $this->vars->def('rrdwhich'. $index, $match[4]);
 	    $this->vars->def('title'. $index,
 			     $match[2].'('.$match[3].'.'.$match[4].') of '. $this->vars->get('name'));
-	} else {
+	} else if (preg_match("/^(.*\/)?(smart)_([a-z][a-z0-9]+).rrd$/",
+                       $filename, $match)) {
+            /* smart_<name>.rrd */
+	    $this->vars->def('rrdtype'. $index, $match[2]);
+	    $this->vars->def('rrdwhat'. $index, $match[3]);
+	    $this->vars->def('title'. $index,
+			     $match[2].'('.$match[3].') of '. $this->vars->get('name'));
+        } else {
 	    if (isset($symon['graph_debug'])) {
 		$this->_display();
 		warning('graph: cannot determine rrd type from filename "'.$filename.'"');

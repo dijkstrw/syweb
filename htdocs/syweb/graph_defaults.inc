@@ -110,6 +110,10 @@ GPRINT:E:LAST:%6.2lf %%\n
     case "cpuiow1":
     case "cpuiow2":
     case "cpuiow3":
+    case "cpuiow4":
+    case "cpuiow5":
+    case "cpuiow6":
+    case "cpuiow7":
 	return '
 -u 100
 --rigid
@@ -238,7 +242,7 @@ GPRINT:seeks:MAX:%6.2lf
 GPRINT:seeks:LAST:%6.2lf\n
 ';
     case 'iops':
-        return '
+	return '
 -v io/s
 -t %title%
 -w %width%
@@ -690,9 +694,81 @@ GPRINT:Bused:MAX:%6.2lf %s
 GPRINT:Bused:LAST:%6.2lf %s\n
 ';
 	}
-
 	break;
 
+        /* Smart attributes need some work before they can be presented in a
+         * meaningfull manner;
+         *
+         * Normal attributes are always specified in a normalized value ranging
+         * from 1 (worst) to 253 (best). Most vendors choose 100, 200 or 253 as
+         * the normal value. Symon will report an attribute as 0 when it is not
+         * supported by the drive. We guess that things are ok when such a
+         * magic value appears.
+         *
+         * In pseudo code:
+         * if (a > 200) a-= 253
+         * if (a > 100) a-= 200
+         * if (a > 0) a-= 100
+         * a=-a to get the number of errors
+         *
+         * Temperatures need some work also - there are three possible sources
+         * with different interpretations:
+         * - temperature, temperature2 = temperature in degrees celcius
+         * - air_flow_temp = 100 - air flow temp in degrees celcius
+         * - raw value (which we do not have here) specific
+         * We like the air flow temp best, followed by temp and temp2. If the
+         * resulting number comes out negative we state that the temperature is
+         * unknown.
+         *
+         * */
+    case 'smart':
+	return '
+-v degrees celcius
+-t %title%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:rer=%rrdfile%:read_error_rate:AVERAGE
+DEF:ras=%rrdfile%:realloc_sectors:AVERAGE
+DEF:sr=%rrdfile%:spin_retries:AVERAGE
+DEF:at=%rrdfile%:air_flow_temp:AVERAGE
+DEF:t=%rrdfile%:temperature:AVERAGE
+DEF:re=%rrdfile%:realloc:AVERAGE
+DEF:cp=%rrdfile%:cur_pending:AVERAGE
+DEF:uc=%rrdfile%:uncorr:AVERAGE
+DEF:sre=%rrdfile%:sread_error_rate:AVERAGE
+DEF:gse=%rrdfile%:gsense_error_rate:AVERAGE
+DEF:t2=%rrdfile%:temperature2:AVERAGE
+DEF:ff=%rrdfile%:freefall:AVERAGE
+CDEF:nodata=rer,UN,0,*
+CDEF:nrer=rer,200,GT,rer,100,GT,rer,0,GT,rer,100,-,rer,IF,rer,200,-,EXC,IF,rer,253,-,EXC,IF,-1,*
+CDEF:nras=ras,200,GT,ras,100,GT,ras,0,GT,ras,100,-,ras,IF,ras,200,-,EXC,IF,ras,253,-,EXC,IF,-1,*
+CDEF:nsr=sr,200,GT,sr,100,GT,sr,0,GT,sr,100,-,sr,IF,sr,200,-,EXC,IF,sr,253,-,EXC,IF,-1,*
+CDEF:nre=re,200,GT,re,100,GT,re,0,GT,re,100,-,re,IF,re,200,-,EXC,IF,re,253,-,EXC,IF,-1,*
+CDEF:ncp=cp,200,GT,cp,100,GT,cp,0,GT,cp,100,-,cp,IF,cp,200,-,EXC,IF,cp,253,-,EXC,IF,-1,*
+CDEF:nuc=uc,200,GT,uc,100,GT,uc,0,GT,uc,100,-,uc,IF,uc,200,-,EXC,IF,uc,253,-,EXC,IF,-1,*
+CDEF:nsre=sre,200,GT,sre,100,GT,sre,0,GT,sre,100,-,sre,IF,sre,200,-,EXC,IF,sre,253,-,EXC,IF,-1,*
+CDEF:ngse=gse,200,GT,gse,100,GT,gse,0,GT,gse,100,-,gse,IF,gse,200,-,EXC,IF,gse,253,-,EXC,IF,-1,*
+CDEF:nff=ff,200,GT,ff,100,GT,ff,0,GT,ff,100,-,ff,IF,ff,200,-,EXC,IF,ff,253,-,EXC,IF,-1,*
+CDEF:errors=nrer,nras,nsr,nre,ncp,nuc,nsre,ngse,nff,+,+,+,+,+,+,+,+
+CDEF:nerr=rer,UN,0,errors,0,GT,INF,UNKN,IF,IF
+CDEF:temp=at,0,EQ,t,0,EQ,t2,100,t,-,IF,100,at,-,IF,DUP,0,GT,EXC,UNKN,IF
+COMMENT:min        avg       max       last\n
+LINE1:nodata#FF0000
+AREA:nerr#88000088
+LINE2:errors#880000:errors
+GPRINT:errors:MIN:%6.2lf\g
+GPRINT:errors:AVERAGE:\t%6.2lf\g
+GPRINT:errors:MAX:\t%6.2lf\g
+GPRINT:errors:LAST:\t%6.2lf\n
+LINE1:temp#55FF55:temperature
+GPRINT:temp:MIN:%6.2lf %s\g
+GPRINT:temp:AVERAGE:\t%6.2lf %s\g
+GPRINT:temp:MAX:\t%6.2lf %s\g
+GPRINT:temp:LAST:\t%6.2lf %s\n
+VRULE:-1#000000
+';
     default:
 	return "";
 	break;
@@ -706,15 +782,15 @@ function get_combined_template($graph_type, $number) {
 	$size = count($symon['color']['df']);
 	$color = $symon['color']['df'][0];
 	$ncolor = $symon['color']['df'][$size - 1];
-        $show = 'blocks';
-        if (isset($symon['options']['df'])) {
-            if ($symon['options']['df'] != 'blocks') {
-                $show = 'bytes';
-            }
-        }
+	$show = 'blocks';
+	if (isset($symon['options']['df'])) {
+	    if ($symon['options']['df'] != 'blocks') {
+		$show = 'bytes';
+	    }
+	}
 
-        if ($show == 'blocks') {
-            $def= '
+	if ($show == 'blocks') {
+	    $def= '
 -v blocks
 -b 1024
 -t %title%
@@ -727,27 +803,27 @@ CDEF:nodata=bf0,UN,0,*
 COMMENT:min          avg          max          last\n
 LINE1:nodata#FF0000
 ';
-            $top = 'AREA:bf0' . $color .':%rrdwhat0%%rrdwhich0% free
+	    $top = 'AREA:bf0' . $color .':%rrdwhat0%%rrdwhich0% free
 GPRINT:bf0:MIN:%6.2lf %s
 GPRINT:bf0:AVERAGE:%6.2lf %s
 GPRINT:bf0:MAX:%6.2lf %s
 GPRINT:bf0:LAST:%6.2lf %s\n
 ';
-            for ($item = 1; $item < $number; $item++) {
-                $color = $symon['color']['df'][$item % $size];
+	    for ($item = 1; $item < $number; $item++) {
+		$color = $symon['color']['df'][$item % $size];
 
-                $def .= 'DEF:bf'. $item. '=%rrdfile'. $item. '%:bfree:AVERAGE
+		$def .= 'DEF:bf'. $item. '=%rrdfile'. $item. '%:bfree:AVERAGE
 ';
-                $top .= 'STACK:bf' . $item . $color .':%rrdwhat'. $item .'%%rrdwhich' . $item .'% free
+		$top .= 'STACK:bf' . $item . $color .':%rrdwhat'. $item .'%%rrdwhich' . $item .'% free
 GPRINT:bf'. $item. ':MIN:%6.2lf %s
 GPRINT:bf'. $item. ':AVERAGE:%6.2lf %s
 GPRINT:bf'. $item. ':MAX:%6.2lf %s
 GPRINT:bf'. $item. ':LAST:%6.2lf %s\n
 ';
-            }
-            return $def . $top;
-        } else {
-            $def= '
+	    }
+	    return $def . $top;
+	} else {
+	    $def= '
 -v bytes
 -b 1024
 -t %title%
@@ -761,28 +837,28 @@ CDEF:nodata=bf0,UN,0,*
 COMMENT:min         avg        max        last\n
 LINE1:nodata#FF0000
 ';
-            $top = 'AREA:f0' . $color .':%rrdwhat0%%rrdwhich0% free
+	    $top = 'AREA:f0' . $color .':%rrdwhat0%%rrdwhich0% free
 GPRINT:f0:MIN:%6.2lf %sB
 GPRINT:f0:AVERAGE:%6.2lf %sB
 GPRINT:f0:MAX:%6.2lf %sB
 GPRINT:f0:LAST:%6.2lf %sB\n
 ';
-            for ($item = 1; $item < $number; $item++) {
-                $color = $symon['color']['df'][$item % $size];
+	    for ($item = 1; $item < $number; $item++) {
+		$color = $symon['color']['df'][$item % $size];
 
-                $def .= 'DEF:bf'. $item. '=%rrdfile'. $item. '%:bfree:AVERAGE
+		$def .= 'DEF:bf'. $item. '=%rrdfile'. $item. '%:bfree:AVERAGE
 CDEF:f'. $item .'=bf'. $item .',512,*
 ';
-                $top .= 'STACK:f' . $item . $color .':%rrdwhat'. $item .'%%rrdwhich' . $item .'% free
+		$top .= 'STACK:f' . $item . $color .':%rrdwhat'. $item .'%%rrdwhich' . $item .'% free
 GPRINT:f'. $item. ':MIN:%6.2lf %sB
 GPRINT:f'. $item. ':AVERAGE:%6.2lf %sB
 GPRINT:f'. $item. ':MAX:%6.2lf %sB
 GPRINT:f'. $item. ':LAST:%6.2lf %sB\n
 ';
-            }
-            return $def . $top;
-        }
-        break;
+	    }
+	    return $def . $top;
+	}
+	break;
 
     case 'io':
 	$size = count($symon['color']['io']);
