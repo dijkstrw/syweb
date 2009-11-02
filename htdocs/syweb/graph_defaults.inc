@@ -720,9 +720,16 @@ GPRINT:Bused:LAST:%6.2lf %s\n
          * resulting number comes out negative we state that the temperature is
          * unknown.
          *
-         * */
+         */
     case 'smart':
-	return '
+        $show = 'raw';
+        if (isset($symon['options']['smart'])) {
+            if ($symon['options']['smart'] == 'cooked') {
+                $show = 'cooked';
+            }
+        }
+        if ($show == 'cooked') {
+            return '
 -v degrees celcius
 -t %title%
 -w %width%
@@ -769,6 +776,39 @@ GPRINT:temp:MAX:\t%6.2lf %s\g
 GPRINT:temp:LAST:\t%6.2lf %s\n
 VRULE:-1#000000
 ';
+        } else {
+            $size = count($symon['color']['smart']);
+            $items = array( 'read_error_rate', 'realloc_sectors', 'spin_retries', 'air_flow_temp', 'temperature', 'realloc', 'cur_pending',
+                            'uncorr', 'sread_error_rate', 'gsense_error_rate', 'temperature2', 'freefall' );
+            $def = '
+-v smart value
+-t %title%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+';
+            $top = '';
+            for ($item = 0; $item < count($items); $item++) {
+                $color = $symon['color']['smart'][$item % $size];
+                $def .= 'DEF:i' .$item. '=%rrdfile%:' .$items[$item]. ':AVERAGE
+';
+                $top .= 'LINE1:i' .$item . $color . ':' . $items[$item] .'
+GPRINT:i' . $item . ':MIN:%6.2lf %s\g
+GPRINT:i' . $item . ':AVERAGE:\t%6.2lf %s\g
+GPRINT:i' . $item . ':MAX:\t%6.2lf %s\g
+GPRINT:i' . $item . ':LAST:\t%6.2lf %s\n
+';
+            }
+
+            return $def . 'CDEF:nodata=i0,UN,0,*
+COMMENT:min        avg       max       last\n
+LINE1:nodata#FF0000
+VRULE:-1#000000
+' .$top;
+        }
+        break;
+
     default:
 	return "";
 	break;
@@ -781,7 +821,6 @@ function get_combined_template($graph_type, $number) {
     case 'df':
 	$size = count($symon['color']['df']);
 	$color = $symon['color']['df'][0];
-	$ncolor = $symon['color']['df'][$size - 1];
 	$show = 'blocks';
 	if (isset($symon['options']['df'])) {
 	    if ($symon['options']['df'] != 'blocks') {

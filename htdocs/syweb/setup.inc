@@ -46,8 +46,15 @@ $symon['combine']['io']=1;
 $symon['combine']['iops']=1;
 $symon['combine']['pfq']=1;
 
+/* df can be displayed as bytes or blocks */
 $symon['options']['df']='bytes';
 /* $symon['options']['df']='blocks'; */
+
+/* smart counters are vendor and model dependant; raw simply lists the values
+ * as measured, cooked shows an interpretation that folds all errors into one
+ * and all temperatures into another value. */
+$symon['options']['smart']='raw';
+/* $symon['options']['smart']='cooked'; */
 
 /* DEFAULT USER CONFIGURATION ENDS HERE */
 
@@ -178,4 +185,5 @@ $symon['color']['io'] = $symon['colors']['s1'];
 $symon['color']['pfq'] = $symon['colors']['s2'];
 $symon['color']['iops'] = $symon['colors']['s3'];
 $symon['color']['df'] = $symon['colors']['s4'];
+$symon['color']['smart'] = $symon['colors']['s1'];
 ?>
