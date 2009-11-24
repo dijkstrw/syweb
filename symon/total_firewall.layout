@@ -1,5 +1,3 @@
-# $Id: total_firewall.layout,v 1.2 2004/02/13 16:51:36 dijkstra Exp $
-#
 # Layout to show the last 2 years of logs of my firewall.
 
 group	name="introduction";

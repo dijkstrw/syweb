@@ -1,7 +1,9 @@
-12/08/2008 - 0.59
+23/11/2009 - 0.59
 
    - Added more cpus to graph_defaults.ini for hosts with more than 4
      cpus (Walter Russo)
+
+   - Added smart graphs
 
 06/04/2008 - 0.58
 

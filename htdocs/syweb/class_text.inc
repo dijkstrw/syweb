@@ -1,8 +1,6 @@
 <?php
-/* $Id: class_text.inc,v 1.5 2004/02/13 16:51:36 dijkstra Exp $ */
-
 /*
- * Copyright (c) 2003 Willem Dijkstra
+ * Copyright (c) 2003-2009 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without

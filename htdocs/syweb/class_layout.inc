@@ -1,8 +1,6 @@
 <?php
-/* $Id: class_layout.inc,v 1.17 2008/04/06 12:52:11 dijkstra Exp $ */
-
 /*
- * Copyright (c) 2003 Willem Dijkstra
+ * Copyright (c) 2003-2009 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without

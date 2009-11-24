@@ -1,6 +1,4 @@
-$Id: README,v 1.7 2005/10/21 19:11:05 dijkstra Exp $
-
-Syweb is the new frontend to symon/symux. Syweb was built to deal with:
+Syweb is a frontend to symon/symux. Syweb was built to deal with:
 
 1. different users' needs
 2. chrooted environments

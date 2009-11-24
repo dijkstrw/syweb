@@ -1,6 +1,4 @@
 <?php
-/* $Id: configtest.php,v 1.12 2006/12/20 20:50:46 dijkstra Exp $ */
-
 require_once("setup.inc");
 require_once("tools.inc");
 

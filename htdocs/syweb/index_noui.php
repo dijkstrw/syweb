@@ -1,6 +1,4 @@
 <?php
-/* $Id: index_noui.php,v 1.1 2008/04/06 12:54:35 dijkstra Exp $ */
-
 require_once("class_session.inc");
 require_once("class_layout.inc");
 

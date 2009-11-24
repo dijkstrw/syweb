@@ -9,8 +9,8 @@
  */
 
 // Sample log line:
-// Feb  8 00:44:14 trim spamd[15044]: clean message (2.2/6.5) for gaby:32767 in 6.1 seconds, 2114 bytes. 
-// Feb  8 00:45:16 trim spamd[7020]: identified spam (17.0/6.5) for druid:32767 in 6.6 seconds, 3475 bytes. 
+// Feb  8 00:44:14 trim spamd[15044]: clean message (2.2/6.5) for gaby:32767 in 6.1 seconds, 2114 bytes.
+// Feb  8 00:45:16 trim spamd[7020]: identified spam (17.0/6.5) for druid:32767 in 6.6 seconds, 3475 bytes.
 
 function log_msg ( $input ) {
 	$msg	= trim( $input );
@@ -48,8 +48,7 @@ while( $line = fgets( $fh ) ) {
 	$hit	= preg_match( "/^(.+) (\d+:\d+:\d+) trim spamd\[.+\]: (.+) \((\d+\.\d+)\/\d+\.\d+\) for .+ in (\d+\.\d+) seconds, (\d+) bytes.+$/", $line, $matches );
 
 	// If it matches a line
-	if ( $hit ) { 
-	
+	if ( $hit ) {
 		$count++;
 
 		//if ( !( $count % 50 ) ) { log_msg( "$count hits" ); }
@@ -94,7 +93,6 @@ while( $line = fgets( $fh ) ) {
 			$ham_time	= $time;
 			$ham_bytes	= $bytes;
 			}
-		
 
 		// Also do this for the global all list
 		$lists[ $the_time ][ "ham" ]		+= $ham;

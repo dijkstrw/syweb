@@ -45,7 +45,7 @@ while( $line = fgets( $fh ) ) {
 	$hit	= preg_match( "/^(.+) (\d+:\d+:\d+) trim spamd\[.+\]: \d+.\d+.\d+\.\d+: disconnected after (\d+) seconds. lists: (.+)$/", $line, $matches );
 
 	// If it matches a line
-	if ( $hit ) { 
+	if ( $hit ) {
 
 		// Normalise the time to the nearest half hour (1800 seconds)
 		$the_date	= $matches[1] . " " . date( "Y" );
@@ -88,7 +88,7 @@ foreach ( $lists as $list => $data ) {
 	$command_base	= "/usr/local/bin/rrdtool update $BASE_RRD/$rrd_file";
 	$command		= $command_base;
 	$count			= 1;
-	
+
 	// Sort out data in ascending date please
 	ksort( $data );
 
@@ -111,5 +111,4 @@ foreach ( $lists as $list => $data ) {
 	//log_msg( $command );
 	print trim( shell_exec( $command ) );
 	}
-
 ?>

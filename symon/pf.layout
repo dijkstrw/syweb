@@ -1,5 +1,3 @@
-# $Id: pf.layout,v 1.3 2005/02/04 12:48:57 dijkstra Exp $
-#
 # Layout to show pf usage
 
 group	name="introduction";

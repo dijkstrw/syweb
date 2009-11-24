@@ -1,8 +1,6 @@
 <?php
-/* $Id: graph_defaults.inc,v 1.17 2009/07/25 19:58:22 dijkstra Exp $ */
-
 /*
- * Copyright (c) 2003-2008 Willem Dijkstra
+ * Copyright (c) 2003-2009 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without

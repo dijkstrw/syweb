@@ -1,8 +1,6 @@
 <?php
-/* $Id: class_vars.inc,v 1.12 2005/07/08 12:50:55 dijkstra Exp $ */
-
 /*
- * Copyright (c) 2003 Willem Dijkstra
+ * Copyright (c) 2003-2009 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without

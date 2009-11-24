@@ -33,7 +33,7 @@ function log_msg ( $input ) {
 		}
 	}
 
-// Convert a tai64n to a unix timestamp 
+// Convert a tai64n to a unix timestamp
 function tai64n2unix ( $tai ) {
 
 	// Convert TAI64N to local time
@@ -63,8 +63,7 @@ while( $line = fgets( $fh ) ) {
 	$hit	= preg_match( "/^(@.+) rblsmtpd: .+http:\/\/(.+)\.[com|net|org].+$/", $line, $matches );
 
 	// If it matches a line
-	if ( $hit ) { 
-
+	if ( $hit ) {
 		// Normalise the time to the nearest half hour (1800 seconds)
 		$the_time	= tai64n2unix( $matches[1] );
 		$the_time	= ( $the_time - ( $the_time % 1800 ) );
@@ -85,7 +84,7 @@ foreach ( $lists as $list => $data ) {
 
 	$rrd_file	= "rblsmtpd_" . $list . ".rrd";
 	if ( $list == "all" ) { $rrd_file = "rblsmtpd.rrd"; }
-	
+
 	$command_base	= "/usr/local/bin/rrdtool update $BASE_RRD/$rrd_file";
 	$command		= $command_base;
 	$count			= 1;

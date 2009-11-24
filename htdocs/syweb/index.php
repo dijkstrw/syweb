@@ -1,6 +1,4 @@
 <?php
-/* $Id: index.php,v 1.10 2006/12/20 20:50:46 dijkstra Exp $ */
-
 require_once("class_session.inc");
 require_once("class_layout.inc");
 
@@ -195,7 +193,7 @@ $hidden = '';
 	$l->render($session);
 ?>
 
-<div class="copyright">Copyright &copy; 2003-2006 Willem Dijkstra,
+<div class="copyright">Copyright &copy; 2003-2009 Willem Dijkstra,
 design: Holop Ferenc</div>
 
 </body>

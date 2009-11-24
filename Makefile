@@ -1,5 +1,3 @@
-# $Id: Makefile,v 1.9 2008/04/06 12:52:10 dijkstra Exp $
-
 V= 0.58
 
 dist:

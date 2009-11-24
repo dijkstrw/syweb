@@ -1,8 +1,6 @@
 <?php
-/* $Id: tools.inc,v 1.7 2005/01/16 15:36:26 dijkstra Exp $ */
-
 /*
- * Copyright (c) 2003 Willem Dijkstra
+ * Copyright (c) 2003-2009 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
