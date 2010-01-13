@@ -3,6 +3,10 @@
    - insert abs() around % usage; php % operator uses sign of the
      divident (Yeb Havinga)
 
+   - class_cache.inc tried to be smart by double checking cached files
+     found. This made it fail when many requests are served concurrently
+     and some files had disappeared the second time it looked.
+
 23/11/2009 - 0.59
 
    - Added more cpus to graph_defaults.ini for hosts with more than 4

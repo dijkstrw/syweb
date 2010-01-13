@@ -84,11 +84,6 @@ class Cache {
 	    if ($file == '.' || $file == '..') {
 		continue;
 	    }
-	    if (!is_file($symon["cache_dir"].'/'.$file)) {
-		runtime_error("'".$file."' is not a cache file");
-		return 0;
-	    }
-
 	    $this->_cache($file);
 	}
     }
@@ -104,6 +99,7 @@ class Cache {
 		$this->expire_key($match[2]);
 	    }
 	} else {
+          runtime_error(var_dump(debug_backtrace()));
 	    runtime_error("'".$filename."' is not a cache file");
 	    return 0;
 	}

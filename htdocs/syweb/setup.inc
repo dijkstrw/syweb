@@ -30,8 +30,15 @@ $symon['host_tree']='/var/www/symon/rrds';
 $symon['layout_dir']='/var/www/symon';
 */
 
-/* running FreeBSD, apache not chrooted: */
+/* running FreeBSD, apache not chrooted:
 $symon['rrdtool_path']='/usr/local/bin/rrdtool';
+$symon['cache_dir']='/usr/local/www/symon/cache';
+$symon['host_tree']='/usr/local/www/symon/rrds';
+$symon['layout_dir']='/usr/local/www/symon';
+*/
+
+/* running Linux, apache not chrooted: */
+$symon['rrdtool_path']='/usr/bin/rrdtool';
 $symon['cache_dir']='/usr/local/www/symon/cache';
 $symon['host_tree']='/usr/local/www/symon/rrds';
 $symon['layout_dir']='/usr/local/www/symon';
