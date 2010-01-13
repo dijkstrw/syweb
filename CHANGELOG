@@ -1,3 +1,8 @@
+13/01/2010 - 0.60
+
+   - insert abs() around % usage; php % operator uses sign of the
+     divident (Yeb Havinga)
+
 23/11/2009 - 0.59
 
    - Added more cpus to graph_defaults.ini for hosts with more than 4

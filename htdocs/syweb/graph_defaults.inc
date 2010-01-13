@@ -617,6 +617,7 @@ GPRINT:value:LAST:%3.2lf %s\n
 	break;
 
     case 'df':
+        # todo: make free/avail choosable
 	$show = 'blocks';
 	if (isset($symon['options']['df'])) {
 	    if ($symon['options']['df'] != 'blocks') {
@@ -929,7 +930,7 @@ GPRINT:wb0:LAST:%6.2lf %sBps\n
 ';
 	for ($item = 1; $item < $number; $item++) {
 	    $color = $symon['color']['io'][$item % $size];
-	    $ncolor = $symon['color']['io'][($size - $item - 1) % $size];
+	    $ncolor = $symon['color']['io'][abs(($size - $item - 1) % $size)];
 
 	    $def .= 'DEF:rb'. $item. '=%rrdfile'. $item. '%:rbytes:AVERAGE
 DEF:wb'. $item. '=%rrdfile'. $item. '%:wbytes:AVERAGE
@@ -983,7 +984,7 @@ GPRINT:wb0:LAST:%6.2lf %s\n
 ';
 	for ($item = 1; $item < $number; $item++) {
 	    $color = $symon['color']['iops'][$item % $size];
-	    $ncolor = $symon['color']['iops'][($size - $item - 1) % $size];
+	    $ncolor = $symon['color']['iops'][abs(($size - $item - 1) % $size)];
 
 	    $def .= 'DEF:rb'. $item. '=%rrdfile'. $item. '%:rxfer:AVERAGE
 DEF:wb'. $item. '=%rrdfile'. $item. '%:wxfer:AVERAGE
@@ -1037,7 +1038,7 @@ GPRINT:db0:LAST:%6.2lf %sbps\n
 
 	for ($item = 1; $item < $number; $item++) {
 	    $color = $symon['color']['pfq'][$item % $size];
-	    $ncolor = $symon['color']['pfq'][($size - $item - 1) % $size];
+	    $ncolor = $symon['color']['pfq'][abs(($size - $item - 1) % $size)];
 
 	    $def .= 'DEF:sb'. $item. '=%rrdfile'. $item. '%:sent_bytes:AVERAGE
 DEF:db'. $item. '=%rrdfile'. $item. '%:drop_bytes:AVERAGE
