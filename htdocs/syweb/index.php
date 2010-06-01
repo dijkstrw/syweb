@@ -192,9 +192,5 @@ $hidden = '';
 <?php
 	$l->render($session);
 ?>
-
-<div class="copyright">Copyright &copy; 2003-2009 Willem Dijkstra,
-design: Holop Ferenc</div>
-
 </body>
 </html>

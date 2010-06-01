@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (c) 2003-2009 Willem Dijkstra
+ * Copyright (c) 2003-2010 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -99,7 +99,6 @@ class Cache {
 		$this->expire_key($match[2]);
 	    }
 	} else {
-          runtime_error(var_dump(debug_backtrace()));
 	    runtime_error("'".$filename."' is not a cache file");
 	    return 0;
 	}

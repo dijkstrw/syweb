@@ -46,6 +46,8 @@ $symon['layout_dir']='/usr/local/www/symon';
 $symon['cache_duration']=20;
 $symon['isolate_hosts']=1;
 
+$symon['combine']['cpu']=1;
+$symon['combine']['cpuiow']=1;
 $symon['combine']['df']=1;
 $symon['combine']['io']=1;
 $symon['combine']['iops']=1;

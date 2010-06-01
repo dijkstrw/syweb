@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (c) 2003-2009 Willem Dijkstra
+ * Copyright (c) 2003-2010 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -62,7 +62,5 @@ class Text {
     function _test() {
 	$this->_display();
     }
-
 }
-
 ?>

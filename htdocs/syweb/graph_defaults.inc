@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (c) 2003-2009 Willem Dijkstra
+ * Copyright (c) 2003-2010 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -51,14 +51,7 @@ function get_single_template($graph_type) {
     global $symon;
 
     switch (strtolower($graph_type)) {
-    case "cpu0":
-    case "cpu1":
-    case "cpu2":
-    case "cpu3":
-    case "cpu4":
-    case "cpu5":
-    case "cpu6":
-    case "cpu7":
+    case "cpu":
 	return '
 -u 100
 --rigid
@@ -104,14 +97,7 @@ GPRINT:E:LAST:%6.2lf %%\n
 ';
 	break;
 
-    case "cpuiow0":
-    case "cpuiow1":
-    case "cpuiow2":
-    case "cpuiow3":
-    case "cpuiow4":
-    case "cpuiow5":
-    case "cpuiow6":
-    case "cpuiow7":
+    case "cpuiow":
 	return '
 -u 100
 --rigid
@@ -815,8 +801,99 @@ VRULE:-1#000000
 }
 function get_combined_template($graph_type, $number) {
     global $symon;
+    $graph_type = strtolower($graph_type);
 
-    switch (strtolower($graph_type)) {
+    switch ($graph_type) {
+    case 'cpu':
+    case 'cpuiow':
+        $total = 100 * $number;
+	$def = '
+-u ' . 100 * $number . '
+--rigid
+-v % cpu
+-t %title%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+';
+        for ($item = 0; $item < $number; $item++) {
+            $def .= 'DEF:us' . $item . '=%rrdfile'. $item . '%:user:AVERAGE
+DEF:ni' . $item . '=%rrdfile' . $item . '%:nice:AVERAGE
+DEF:sy' . $item . '=%rrdfile' . $item . '%:system:AVERAGE
+DEF:in' . $item . '=%rrdfile' . $item . '%:interrupt:AVERAGE
+DEF:id' . $item . '=%rrdfile' . $item . '%:idle:AVERAGE
+';
+            if ($graph_type == 'cpuiow')
+                $def .= 'DEF:io' . $item . '=%rrdfile' . $item . '%:iowait:AVERAGE
+';
+
+            if ($item == 0) {
+                $cdef['us'] = 'CDEF:us=us0';
+                $cdef['ni'] = 'CDEF:ni=ni0';
+                $cdef['sy'] = 'CDEF:sy=sy0';
+                $cdef['in'] = 'CDEF:in=in0';
+                $cdef['id'] = 'CDEF:id=id0';
+                if ($graph_type == 'cpuiow')
+                    $cdef['io'] = 'CDEF:io=io0';
+                else
+                    $cdef['io'] = '';
+            } else {
+                $cdef['us'] .= ',us' . $item . ',+';
+                $cdef['ni'] .= ',ni' . $item . ',+';
+                $cdef['sy'] .= ',sy' . $item . ',+';
+                $cdef['in'] .= ',in' . $item . ',+';
+                $cdef['id'] .= ',id' . $item . ',+';
+                if ($graph_type == 'cpuiow')
+                    $cdef['io'] .= ',io' . $item . ',+';
+            }
+        }
+
+        $draw = 'CDEF:nodata=us,UN,0,*
+COMMENT:min        avg       max       last\n
+LINE1:nodata#FF0000
+AREA:us#00FF00:user
+GPRINT:us:MIN: %6.2lf %%
+GPRINT:us:AVERAGE:%6.2lf %%
+GPRINT:us:MAX:%6.2lf %%
+GPRINT:us:LAST:%6.2lf %%\n
+STACK:ni#00FFFF:nice
+GPRINT:ni:MIN: %6.2lf %%
+GPRINT:ni:AVERAGE:%6.2lf %%
+GPRINT:ni:MAX:%6.2lf %%
+GPRINT:ni:LAST:%6.2lf %%\n
+STACK:sy#DDA0DD:system
+GPRINT:sy:MIN: %6.2lf %%
+GPRINT:sy:AVERAGE:%6.2lf %%
+GPRINT:sy:MAX:%6.2lf %%
+GPRINT:sy:LAST:%6.2lf %%\n
+STACK:in#9932CC:interrupt
+GPRINT:in:MIN: %6.2lf %%
+GPRINT:in:AVERAGE:%6.2lf %%
+GPRINT:in:MAX:%6.2lf %%
+GPRINT:in:LAST:%6.2lf %%\n
+STACK:id#F5FFFA:idle
+GPRINT:id:MIN: %6.2lf %%
+GPRINT:id:AVERAGE:%6.2lf %%
+GPRINT:id:MAX:%6.2lf %%
+GPRINT:id:LAST:%6.2lf %%\n
+';
+
+        if ($graph_type == 'cpuiow')
+            $draw .= 'STACK:io#CC3232:iowait
+GPRINT:io:MIN: %6.2lf %%
+GPRINT:io:AVERAGE:%6.2lf %%
+GPRINT:io:MAX:%6.2lf %%
+GPRINT:io:LAST:%6.2lf %%\n
+';
+        return $def . $cdef['us'] .'
+'. $cdef['ni'] .'
+'. $cdef['sy'] .'
+'. $cdef['in'] .'
+'. $cdef['id'] .'
+'. $cdef['io'] .'
+'. $draw;
+        break;
     case 'df':
 	$size = count($symon['color']['df']);
 	$color = $symon['color']['df'][0];

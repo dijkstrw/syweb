@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (c) 2003-2009 Willem Dijkstra
+ * Copyright (c) 2003-2010 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -121,7 +121,7 @@ class Graph {
         } else if (preg_match("/^(.*\/)?(cpu|cpuiow)([0-9]{0,2}).rrd$/",
 		       $filename, $match)) {
             /* <name><number>.rrd */
-	    $this->vars->def('rrdtype'. $index, $match[2].$match[3]);
+	    $this->vars->def('rrdtype'. $index, $match[2]);
 	    $this->vars->def('title'. $index,
 			     $match[2].'('.$match[3].') of '. $this->vars->get('name'));
         } else if (preg_match("/^(.*\/)?(if|pfq|proc)_([a-z\.-]+)([0-9]{0,4}).rrd$/",

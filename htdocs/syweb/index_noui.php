@@ -48,6 +48,5 @@ $hidden = '';
 <?php
 	$l->render($session);
 ?>
-
 </body>
 </html>
