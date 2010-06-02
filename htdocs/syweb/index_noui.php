@@ -16,13 +16,7 @@ if (isset($symon['layout_dir'])) {
     $symon['defaults']['layout']['namedvalues']['default'] = 'default';
 }
 
-$session->getform('start');
-$session->getform('end');
-$session->getform('width');
-$session->getform('heigth');
-$session->getform('layout');
-$session->getform('timespan');
-$session->getform('size');
+$session->load();
 
 $hidden = '';
 ?>
@@ -31,7 +25,7 @@ $hidden = '';
 <head>
  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
  <title>symon statistics</title>
- <link rel="stylesheet" href="symon1.css" type="text/css" />
+ <link rel="stylesheet" href="symon.css" type="text/css" />
 </head>
 
 <body bgcolor="#ffffff">

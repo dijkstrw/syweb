@@ -5,7 +5,8 @@ require_once("class_layout.inc");
 $layouts = array();
 
 /* generate single host layouts */
-if (isset($symon['isolate_hosts'])) {
+if (isset($symon['host_layouts']) &&
+    ($symon['host_layouts'] > 0)) {
     $layout_hosts = array();
     $host_dir = dir($symon['host_tree']);
     while ($host = $host_dir->read()) {
@@ -18,7 +19,6 @@ if (isset($symon['isolate_hosts'])) {
     sort($layout_hosts);
     $layouts = array_merge($layouts, $layout_hosts);
 }
-
 /* layouts from disk */
 if (isset($symon['layout_dir'])) {
     $layout_files = array();
@@ -40,17 +40,17 @@ if (count($layouts) > 0) {
         $symon['defaults']['layout']['namedvalues'][$layout] = $layout;
     }
 
-    $symon['defaults']['layout']['namedvalues']['default'] = 'default';
+    if (isset($symon['isolate_hosts']) &&
+        ($symon['isolate_hosts'] == 0))
+        $symon['defaults']['layout']['namedvalues']['default'] = 'default';
+    else {
+        unset($symon['defaults']['layout']['namedvalues']['default']);
+        $symon['defaults']['layout']['default'] = $layout_hosts[0];
+    }
 }
 
-$session->getform('start');
-$session->getform('end');
-$session->getform('width');
-$session->getform('heigth');
-$session->getform('layout');
-$session->getform('timespan');
-$session->getform('size');
-
+$session->load();
+$layout = $session->get("layout");
 $hidden = '';
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "DTD/xhtml1-transitional.dtd">
@@ -71,7 +71,7 @@ $hidden = '';
    <table align="right" class="controls">
     <tr>
 <?php
-	if (isset($symon['layout_dir'])) {
+    if (count($layouts) > 0) {
 ?>
      <td class="boldright">layout</td>
      <td>
@@ -80,7 +80,7 @@ $hidden = '';
 	    $symon['defaults']['layout']['namedvalues']); ?>
       </select>
      </td>
-<?php   } // endif layout_dir ?>
+<?php   } ?>
     <td class="boldright">timespan</td>
     <td>
      <select size=1 name="timespan">
@@ -149,6 +149,11 @@ $hidden = '';
 		    $session->get("heigth") . '">';
 	}
 
+        if ($session->get("split"))
+            echo '<input type="hidden" name="split" value="'.$session->get("split").'">';
+        if ($session->get("grep"))
+            echo '<input type="hidden" name="grep" value="'.$session->get("grep").'">';
+
 	if ($hidden) {
 		echo $hidden;
 	}
@@ -160,13 +165,7 @@ $hidden = '';
 </table>
 
 <?php
-	$layout = $session->get("layout");
-
-	if ($layout == 'default') {
-		$layout = '';
-	}
-
-	$l = new Layout($layout);
+   $l = new Layout($layout, $session->get('grep'));
 
 	// get machines
 	$gts = $l->getgrouptitles();

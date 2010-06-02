@@ -10,6 +10,7 @@
  * combine :        combine all 'type' rrdfiles for a host in one graph
  * host_tree :      where is the host tree located symon expects
  *                  a <host>/<rrds> directory structure.
+ * host_layouts :   generate host layouts
  * isolate_hosts :  show a single host only when the default layout is selected
  * layout_dir :     location of layout files - remove this value to
  *                  disable user layouts
@@ -44,6 +45,7 @@ $symon['host_tree']='/usr/local/www/symon/rrds';
 $symon['layout_dir']='/usr/local/www/symon';
 
 $symon['cache_duration']=20;
+$symon['host_layouts']=1;
 $symon['isolate_hosts']=1;
 
 $symon['combine']['cpu']=1;
@@ -66,7 +68,7 @@ $symon['options']['smart']='raw';
 /* DEFAULT USER CONFIGURATION ENDS HERE */
 
 /* Troubleshooting section */
-/* $symon['rrdtool_debug']=1; // make rrdtool dump state apache error log */
+ $symon['rrdtool_debug']=1; // make rrdtool dump state apache error log */
 /* $symon['layout_debug']=1;  // make layout dump state on screen */
 /* $symon['graph_debug']=1;   // make graph dump state on screen */
 /* $symon['lexer_debug']=1;   // make lexer dump state on screen */
@@ -108,11 +110,13 @@ $symon['defaults'] = array(
         'type'        => 'named',
         'default'     => 'last 24 hours',
         'namedvalues' => array(
-            'last hour'       => array( 'start' => -3600 ),
-            'last 24 hours'   => array( 'start' => -86400 ),
-            'last week'       => array( 'start' => -604800 ),
-            'last month'      => array( 'start' => -2419200 ),
-//          'six_months' => array( 'start' => -14515200 ),
+            'last 5 minutes'  => array( 'start' => -360, 'end' => -1 ),
+            'last hour'       => array( 'start' => -3600, 'end' => -1 ),
+            'last 4 hours'    => array( 'start' => -14400, 'end' => -1 ),
+            'last 24 hours'   => array( 'start' => -86400, 'end' => -1 ),
+            'last week'       => array( 'start' => -604800, 'end' => -1 ),
+            'last month'      => array( 'start' => -2419200, 'end' => -1 ),
+//          'six months' => array( 'start' => -14515200, 'end' => -1 ),
             'custom'     => ''
             )
         ),
@@ -143,7 +147,28 @@ $symon['defaults'] = array(
         'default'     => $symon['constraints']['--heigth']['default'],
         'bounds'      => $symon['constraints']['--heigth'],
         ),
+    'grep' => array(
+        'type'        => 'enum',
+        'default'     => '',
+        'enum'        => array( 1 => 'cpu', 'cpuiow', 'io1', 'io', 'iops', 'if', 'mem', 'pf', 'pfq', 'proc', 'mbuf', 'sensor', 'df', 'smart')
+        ),
+    'split' => array(
+        'type'        => 'enum',
+        'default'     => '',
+        'namedvalues' => array()
+        )
     );
+
+if (count($symon['combine']) > 0) {
+    $all = array();
+    foreach ($symon['combine'] as $item => $value) {
+        if ($value == 1) {
+            $symon['defaults']['split']['namedvalues'][$item] = $item;
+            $all[] = $item;
+        }
+    }
+    $symon['defaults']['split']['namedvalues']['all'] = $all;
+}
 /* maximum buffer for file loads */
 $symon['loadbuffer'] = 81920;
 
@@ -193,4 +218,12 @@ $symon['color']['pfq'] = $symon['colors']['s2'];
 $symon['color']['iops'] = $symon['colors']['s3'];
 $symon['color']['df'] = $symon['colors']['s4'];
 $symon['color']['smart'] = $symon['colors']['s1'];
+$symon['color']['cpu'] = array(
+    'user' => '#00FF00',
+    'nice' => '#00FFFF',
+    'system' => '#DDA0DD',
+    'interrupt' => '#9932CC',
+    'idle' => '#F5FFFA', /* not shown for combined graphs */
+    'iowait' => '#CC3232');
+$symon['color']['cpuiow'] = $symon['color']['cpu'];
 ?>

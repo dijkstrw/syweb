@@ -50,7 +50,7 @@ function output_picture($filename) {
 	runtime_error("cannot read graph file");
     }
 
-    header("content-type: image/gif");
+    header("content-type: image/png");
     readfile($filename);
 }
 

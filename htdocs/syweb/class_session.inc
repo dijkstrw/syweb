@@ -58,7 +58,7 @@ class Session {
 	global $symon;
 
 	if (isset($_REQUEST[$name])) {
-	    $value = $_REQUEST[$name];
+	    $value = urldecode($_REQUEST[$name]);
 	}
 
 	if (!isset($value)) {
@@ -72,10 +72,11 @@ class Session {
 	    $s = $symon['defaults'][$name]['namedvalues'][$value];
 	    if (is_array($s)) {
 		foreach ($s as $k => $v) {
-		    $this->vars->set($k, $v);
+                    $this->vars->set($k, $v);
 		}
 	    }
 	}
+
 	$this->vars->set($name, $value);
 
 	return $value;
@@ -118,6 +119,15 @@ class Session {
 	}
 
 	switch ($symon['defaults'][$name]['type']) {
+        case 'enum':
+            if (isset($symon['defaults'][$name]['enum'])) {
+                if (array_search($value, $symon['defaults'][$name]['enum'], false) == false) {
+                    $value = $this->getformdefault($name);
+                }
+            } else if (isset($symon['defaults'][$name]['namedvalues']) &&
+                       !isset($symon['defaults'][$name]['namedvalues'][$value]))
+		$value = $this->getformdefault($name);
+	    break;
 	case 'named':
 	    if (!isset($symon['defaults'][$name]['namedvalues'][$value])) {
 		$value = $this->getformdefault($name);
@@ -137,6 +147,42 @@ class Session {
 	return $value;
     }
 
+    function load() {
+        global $symon;
+
+        $this->getform('start');
+        $this->getform('end');
+        $this->getform('width');
+        $this->getform('heigth');
+        $this->getform('layout');
+        $this->getform('timespan');
+        $this->getform('size');
+        $this->getform('split');
+        $this->getform('grep');
+
+        $split = $this->get('split');
+        if (isset($symon['defaults']['split']['namedvalues'][$split])) {
+            $s = $symon['defaults']['split']['namedvalues'][$split];
+            if (is_array($s))
+                foreach ($s as $k => $v)
+                    $symon['combine'][$v] = 0;
+            else
+                $symon['combine'][$s] = 0;
+        }
+    }
+
+    function getparm_timesize() {
+        $parm="timespan=".urlencode($this->get('timespan'));
+        if ($this->get('timespan') == 'custom')
+            $parm.="&start=".$this->get('start')."&end=".$this->get('end');
+
+        $parm.="&size=".urlencode($this->get('size'));
+        if ($this->get('size') == 'custom')
+            $parm.="&width=".$this->get('width')."&heigth=".$this->get('heigth');
+
+        return $parm;
+    }
+
     function purge() {
 	$vars = new Vars();
     }
@@ -146,14 +192,8 @@ class Session {
     }
 
     function _test() {
-	$this->getform('end');
-	$this->getform('heigth');
-	$this->getform('layout');
-	$this->getform('size');
-	$this->getform('start');
-	$this->getform('timespan');
-	$this->getform('width');
-	$this->getform('layout');
+        $this->load();
+        $this->_display();
     }
 }
 

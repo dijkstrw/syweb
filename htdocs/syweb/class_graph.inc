@@ -179,8 +179,12 @@ class Graph {
     function render() {
 	$this->_save();
 	if (isset($this->template)) {
-	    print '
-<img align="top" src="graph.php?'. $this->_url() . '" class="graph">
+            if ($this->vars->defp('drilldown'))
+                print '<a href="index.php?'.$this->vars->get('drilldown').'">';
+            print '<img align="top" src="graph.php?'. $this->_url() . '" class="graph">';
+            if ($this->vars->defp('drilldown'))
+                print '</a>';
+            print '
 ';
 	}
     }
@@ -305,7 +309,7 @@ class Graph {
         /* determine max length of legend items */
         $oplen = 0;
         foreach ($this->definition as $t) {
-            if (preg_match("/^ *(AREA|LINE.|STACK):([^:]+):([^:]+)$/", $t, $match)) {
+            if (preg_match("/^ *(AREA|LINE.|STACK):([^:]+):([^:]+)(.*)$/", $t, $match)) {
                 $oplen = max($oplen, strlen($match[3]));
             }
         }
@@ -315,8 +319,8 @@ class Graph {
 
         /* justify legend items */
         foreach ($this->definition as $t) {
-            if (preg_match("/^ *(AREA|LINE.|STACK):([^:]+):([^:]+)$/", $t, $match)) {
-                $t = $match[1].':'.$match[2].':'.'% -'.$oplen.'s';
+            if (preg_match("/^ *(AREA|LINE.|STACK):([^:]+):([^:]+)(.*)$/", $t, $match)) {
+                $t = $match[1].':'.$match[2].':'.'% -'.$oplen.'s'.$match[4];
                 $t = sprintf($t, $match[3]);
             } else if (preg_match("/^ *(COMMENT):(min *[^ ]+.*)$/", $t, $match)) {
                 $t = $match[1].':'.'% -'.$oplen.'s%s';

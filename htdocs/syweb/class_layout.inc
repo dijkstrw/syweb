@@ -47,8 +47,17 @@ class Layout {
     var $groups;
     var $groupvars;
 
-    function Layout($name = '') {
+    function Layout() {
 	global $symon;
+        global $session;
+
+        $name = $session->get("layout");
+
+        if ($name == 'default')
+            $name = '';
+
+        $grep = $session->get("grep");
+        $timesize = $session->getparm_timesize();
 
 	$this->_reset();
 
@@ -62,15 +71,15 @@ class Layout {
 		return 0;
 	    }
 
-            if (isset($symon["isolate_hosts"]) &&
-                ($symon["isolate_hosts"] > 0) &&
+            if (isset($symon["host_layouts"]) &&
+                ($symon["host_layouts"] > 0) &&
                 is_dir($symon["host_tree"]."/".normalise_filename($name))) {
-                $this->_generate_host($name);
+                $this->_generate_host($name, $grep, $timesize);
             } else {
                 $this->_load($name);
             }
 	} else {
-	    $this->_generate_default();
+	    $this->_generate_default($grep, $timesize);
 	}
 
 	if (!isset($this->groups)) {
@@ -79,7 +88,7 @@ class Layout {
 	}
     }
 
-    function _generate_default() {
+    function _generate_default($grep, $timesize) {
 	global $symon;
 
 	if (!is_dir($symon["host_tree"])) {
@@ -89,7 +98,7 @@ class Layout {
 
 	$root_dir = dir($symon["host_tree"]);
 	while ($host = $root_dir->read()) {
-            $this->_generate_host($host);
+            $this->_generate_host($host, $grep, $timesize);
         }
 
 	if (!isset($this->groups)) {
@@ -98,7 +107,7 @@ class Layout {
 	}
     }
 
-    function _generate_host($machine) {
+    function _generate_host($machine, $grep, $timesize) {
 	global $symon;
 
 	if (!is_dir($symon["host_tree"])) {
@@ -124,7 +133,8 @@ class Layout {
             while ($item = $graph_dir->read()) {
                 if ($item != '.' &&
                     $item != '..' &&
-                    preg_match("/.rrd$/", $item)) {
+                    preg_match("/.rrd$/", $item) &&
+                    ($grep == '' || (preg_match("/^".$grep."[0-9_]/", $item)))) {
                     $files[] = $item;
                 }
             }
@@ -150,6 +160,7 @@ class Layout {
                             $v->set('rrdfile'.$key, $symon["host_tree"].'/'.$machine.'/'.$item);
                         }
 			$v->set('title', $type.' of '.$machine);
+                        $v->set('drilldown', 'layout='.$machine.'&grep='.$type.'&split='.$type.'&'.$timesize);
                         $g = new Graph($groupvars);
                         $g->set_graph_vars($v);
                         $this->_add_item($machine, $g);
@@ -160,6 +171,7 @@ class Layout {
             foreach ($files as $key => $item) {
                 $v = new Vars();
                 $v->set('rrdfile', $symon["host_tree"].'/'.$machine.'/'.$item);
+                $v->set('drilldown', 'layout='.$machine.'&'.$timesize);
                 $g = new Graph($groupvars);
                 $g->set_graph_vars($v);
                 $this->_add_item($machine, $g);
@@ -265,8 +277,7 @@ class Layout {
 	if (is_array($this->groups)) {
 	    foreach($this->groups as $group => $items) {
 		if ($group != '') {
-			print '
-<div class="group">
+			print '<div class="group">
 <h3 class="header"><a name="'. $group . '">'. $group. '</a></h3>
 </div>
 ';
@@ -275,8 +286,7 @@ class Layout {
 		foreach($items as $item) {
 		    $item->render();
 		}
-		print '
-<div class="item-footer"></div>
+		print '<div class="item-footer"></div>
 ';
 	    }
 	}

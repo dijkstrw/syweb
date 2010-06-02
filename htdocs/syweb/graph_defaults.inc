@@ -806,9 +806,13 @@ function get_combined_template($graph_type, $number) {
     switch ($graph_type) {
     case 'cpu':
     case 'cpuiow':
-        $total = 100 * $number;
-	$def = '
--u ' . 100 * $number . '
+        $alpha = sprintf("%02x", ceil(0xff / $number));
+        $rrd = array('us' => 'user', 'ni' => 'nice', 'sy' => 'system',
+                     'in' => 'interrupt' , 'id' => 'idle');
+        if ($graph_type == 'cpuiow')
+            $rrd['io'] = 'iowait';
+
+	$def = '-u 100
 --rigid
 -v % cpu
 -t %title%
@@ -817,83 +821,66 @@ function get_combined_template($graph_type, $number) {
 -s %start%
 -e %end%
 ';
-        for ($item = 0; $item < $number; $item++) {
-            $def .= 'DEF:us' . $item . '=%rrdfile'. $item . '%:user:AVERAGE
-DEF:ni' . $item . '=%rrdfile' . $item . '%:nice:AVERAGE
-DEF:sy' . $item . '=%rrdfile' . $item . '%:system:AVERAGE
-DEF:in' . $item . '=%rrdfile' . $item . '%:interrupt:AVERAGE
-DEF:id' . $item . '=%rrdfile' . $item . '%:idle:AVERAGE
-';
-            if ($graph_type == 'cpuiow')
-                $def .= 'DEF:io' . $item . '=%rrdfile' . $item . '%:iowait:AVERAGE
-';
-
-            if ($item == 0) {
-                $cdef['us'] = 'CDEF:us=us0';
-                $cdef['ni'] = 'CDEF:ni=ni0';
-                $cdef['sy'] = 'CDEF:sy=sy0';
-                $cdef['in'] = 'CDEF:in=in0';
-                $cdef['id'] = 'CDEF:id=id0';
-                if ($graph_type == 'cpuiow')
-                    $cdef['io'] = 'CDEF:io=io0';
-                else
-                    $cdef['io'] = '';
-            } else {
-                $cdef['us'] .= ',us' . $item . ',+';
-                $cdef['ni'] .= ',ni' . $item . ',+';
-                $cdef['sy'] .= ',sy' . $item . ',+';
-                $cdef['in'] .= ',in' . $item . ',+';
-                $cdef['id'] .= ',id' . $item . ',+';
-                if ($graph_type == 'cpuiow')
-                    $cdef['io'] .= ',io' . $item . ',+';
-            }
-        }
-
         $draw = 'CDEF:nodata=us,UN,0,*
 COMMENT:min        avg       max       last\n
 LINE1:nodata#FF0000
-AREA:us#00FF00:user
-GPRINT:us:MIN: %6.2lf %%
-GPRINT:us:AVERAGE:%6.2lf %%
-GPRINT:us:MAX:%6.2lf %%
-GPRINT:us:LAST:%6.2lf %%\n
-STACK:ni#00FFFF:nice
-GPRINT:ni:MIN: %6.2lf %%
-GPRINT:ni:AVERAGE:%6.2lf %%
-GPRINT:ni:MAX:%6.2lf %%
-GPRINT:ni:LAST:%6.2lf %%\n
-STACK:sy#DDA0DD:system
-GPRINT:sy:MIN: %6.2lf %%
-GPRINT:sy:AVERAGE:%6.2lf %%
-GPRINT:sy:MAX:%6.2lf %%
-GPRINT:sy:LAST:%6.2lf %%\n
-STACK:in#9932CC:interrupt
-GPRINT:in:MIN: %6.2lf %%
-GPRINT:in:AVERAGE:%6.2lf %%
-GPRINT:in:MAX:%6.2lf %%
-GPRINT:in:LAST:%6.2lf %%\n
-STACK:id#F5FFFA:idle
-GPRINT:id:MIN: %6.2lf %%
-GPRINT:id:AVERAGE:%6.2lf %%
-GPRINT:id:MAX:%6.2lf %%
-GPRINT:id:LAST:%6.2lf %%\n
+';
+        for ($item = 0; $item < $number; $item++) {
+            foreach ($rrd as $key => $long) {
+                $def .= sprintf('DEF:%s%d=%%rrdfile%d%%:%s:AVERAGE
+',$key, $item, $item, $long);
+
+                /* prepare totals cdefs */
+                if ($item == 0)
+                    $cdef[$key] = sprintf('CDEF:%s=%s0', $key, $key);
+                else
+                    $cdef[$key] .= sprintf(',%s%d,+', $key, $item);
+
+                $color = $symon['color'][$graph_type][$long];
+
+                /* do not draw idle so as not to obscure previously drawn areas */
+                if ($key == 'id')
+                    $color .= '00';
+                else
+                    $color .= $alpha;
+
+                /* only show legend once */
+                if ($item > 0)
+                    $long = '';
+
+                $draw .= sprintf('AREA:%s%d%s:%s', $key, $item, $color, $long);
+
+                /* stack all other items on top of 'user' */
+                if ($key != 'us')
+                    $draw .= ':STACK';
+                $draw .='
 ';
 
-        if ($graph_type == 'cpuiow')
-            $draw .= 'STACK:io#CC3232:iowait
-GPRINT:io:MIN: %6.2lf %%
-GPRINT:io:AVERAGE:%6.2lf %%
-GPRINT:io:MAX:%6.2lf %%
-GPRINT:io:LAST:%6.2lf %%\n
-';
+                /* add stats to the legenda */
+                if ($item == 0)
+                    $draw .= sprintf('GPRINT:%s:MIN: %%6.2lf %%%%
+GPRINT:%s:AVERAGE:%%6.2lf %%%%
+GPRINT:%s:MAX:%%6.2lf %%%%
+GPRINT:%s:LAST:%%6.2lf %%%%\n
+', $key, $key, $key, $key);
+            }
+        }
+
+        if ($number > 0) {
+            $t = sprintf(',%d,/', $number);
+            foreach ($cdef as $type => $s)
+                $cdef[$type] .= $t;
+        }
+
         return $def . $cdef['us'] .'
 '. $cdef['ni'] .'
 '. $cdef['sy'] .'
 '. $cdef['in'] .'
 '. $cdef['id'] .'
-'. $cdef['io'] .'
+'. ($graph_type == 'cpuiow' ? $cdef['io']:'') .'
 '. $draw;
         break;
+
     case 'df':
 	$size = count($symon['color']['df']);
 	$color = $symon['color']['df'][0];

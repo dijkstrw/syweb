@@ -20,13 +20,10 @@ if (isset($symon['layout_dir'])) {
 ini_set("display_errors", 1);
 ini_set("log_errors", 1);
 ini_set("error_reporting" , E_ALL);
-
 $symon['rrdtool_debug']=1;
 $symon['layout_debug']=1;
 $symon['graph_debug']=1;
 
-
-/* Test PHP configuration */
 print '<pre>Printing apache configuration: ';
 print "\xa".' server = ';
 if (isset($HTTP_SERVER_VARS["SERVER_SIGNATURE"])) {
@@ -51,14 +48,6 @@ print "\xa".'done</pre>';
 print "<pre>Testing session: ";
 require_once("class_session.inc");
 $session->_test();
-$session->getform('start');
-$session->getform('end');
-$session->getform('width');
-$session->getform('heigth');
-$session->getform('layout');
-$session->getform('timespan');
-$session->getform('size');
-print_r($session);
 print "\xa"."done</pre>";
 
 print "<pre>Testing rrdtool: ";
@@ -83,9 +72,9 @@ require_once("class_layout.inc");
 $layout = $session->get('layout');
 print $layout;
 if ($layout == 'default') {
-    $l = new Layout('');
+    $l = new Layout('', $session->get('grep'));
 } else {
-    $l = new Layout($layout);
+    $l = new Layout($layout, $session->get('grep'));
 }
 $l->_test();
 print "\xa"."done</pre>";
