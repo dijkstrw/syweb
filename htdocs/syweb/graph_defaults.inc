@@ -822,8 +822,9 @@ function get_combined_template($graph_type, $number) {
 -e %end%
 ';
         $draw = 'CDEF:nodata=us,UN,0,*
-COMMENT:min        avg       max       last\n
 LINE1:nodata#FF0000
+';
+        $legend = 'COMMENT:min        avg       max       last\n
 ';
         for ($item = 0; $item < $number; $item++) {
             foreach ($rrd as $key => $long) {
@@ -838,31 +839,31 @@ LINE1:nodata#FF0000
 
                 $color = $symon['color'][$graph_type][$long];
 
-                /* do not draw idle so as not to obscure previously drawn areas */
+                /* draw full color legend and average lines */
+                if ($item == 0) {
+                    if ($key == 'io') $d = 'nio'; else $d = $key;
+                    $legend .= sprintf('LINE1:%s%s:%s
+', $d, $color, $long);
+                    $legend .= sprintf('GPRINT:%s:MIN: %%6.2lf %%%%
+GPRINT:%s:AVERAGE:%%6.2lf %%%%
+GPRINT:%s:MAX:%%6.2lf %%%%
+GPRINT:%s:LAST:%%6.2lf %%%%\n
+', $key, $key, $key, $key);
+                }
+
+                /* do not draw idle areas so as not to obscure previously drawn areas */
                 if ($key == 'id')
-                    $color .= '00';
+                    $color = '';
                 else
                     $color .= $alpha;
 
-                /* only show legend once */
-                if ($item > 0)
-                    $long = '';
-
-                $draw .= sprintf('AREA:%s%d%s:%s', $key, $item, $color, $long);
+                $draw .= sprintf('AREA:%s%d%s:', $key, $item, $color);
 
                 /* stack all other items on top of 'user' */
                 if ($key != 'us')
                     $draw .= ':STACK';
                 $draw .='
 ';
-
-                /* add stats to the legenda */
-                if ($item == 0)
-                    $draw .= sprintf('GPRINT:%s:MIN: %%6.2lf %%%%
-GPRINT:%s:AVERAGE:%%6.2lf %%%%
-GPRINT:%s:MAX:%%6.2lf %%%%
-GPRINT:%s:LAST:%%6.2lf %%%%\n
-', $key, $key, $key, $key);
             }
         }
 
@@ -872,12 +873,19 @@ GPRINT:%s:LAST:%%6.2lf %%%%\n
                 $cdef[$type] .= $t;
         }
 
+        if ($graph_type == 'cpuiow')
+            $cdef['io'] .= '
+CDEF:nio=100,io,-';
+        else
+            $cdef['io'] = '';
+
         return $def . $cdef['us'] .'
 '. $cdef['ni'] .'
 '. $cdef['sy'] .'
 '. $cdef['in'] .'
 '. $cdef['id'] .'
-'. ($graph_type == 'cpuiow' ? $cdef['io']:'') .'
+'. $cdef['io'] .'
+'. $legend .'
 '. $draw;
         break;
 

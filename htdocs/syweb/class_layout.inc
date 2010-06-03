@@ -138,7 +138,7 @@ class Layout {
                     $files[] = $item;
                 }
             }
-            asort($files);
+            natsort($files);
             /* get combined graphs */
             foreach ($symon['combine'] as $type => $enabled) {
                 if ($enabled) {

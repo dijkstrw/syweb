@@ -46,7 +46,7 @@ $symon['layout_dir']='/usr/local/www/symon';
 
 $symon['cache_duration']=20;
 $symon['host_layouts']=1;
-$symon['isolate_hosts']=1;
+$symon['isolate_hosts']=0;
 
 $symon['combine']['cpu']=1;
 $symon['combine']['cpuiow']=1;
@@ -68,7 +68,7 @@ $symon['options']['smart']='raw';
 /* DEFAULT USER CONFIGURATION ENDS HERE */
 
 /* Troubleshooting section */
- $symon['rrdtool_debug']=1; // make rrdtool dump state apache error log */
+/* $symon['rrdtool_debug']=1; // make rrdtool dump state apache error log */
 /* $symon['layout_debug']=1;  // make layout dump state on screen */
 /* $symon['graph_debug']=1;   // make graph dump state on screen */
 /* $symon['lexer_debug']=1;   // make lexer dump state on screen */
