@@ -806,7 +806,7 @@ function get_combined_template($graph_type, $number) {
     switch ($graph_type) {
     case 'cpu':
     case 'cpuiow':
-        $alpha = sprintf("%02x", ceil(0xff / $number));
+        $alpha = sprintf("%02x", 0xc0 + floor(0x40 / $number));
         $rrd = array('us' => 'user', 'ni' => 'nice', 'sy' => 'system',
                      'in' => 'interrupt' , 'id' => 'idle');
         if ($graph_type == 'cpuiow')
