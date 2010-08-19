@@ -794,6 +794,25 @@ VRULE:-1#000000
         }
         break;
 
+    case 'flukso':
+	return '
+-v watts
+-t %title%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:value=%rrdfile%:watts:AVERAGE
+CDEF:nodata=value,UN,0,*
+COMMENT:min       avg       max       last\n
+LINE1:nodata#FF0000
+LINE1:value#00FF00:power load
+GPRINT:value:MIN:%3.2lf %s
+GPRINT:value:AVERAGE:%3.2lf %s
+GPRINT:value:MAX:%3.2lf %s
+GPRINT:value:LAST:%3.2lf %s\n
+';
+
     default:
 	return "";
 	break;

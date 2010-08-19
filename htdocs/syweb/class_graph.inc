@@ -163,6 +163,13 @@ class Graph {
 	    $this->vars->def('rrdwhat'. $index, $match[3]);
 	    $this->vars->def('title'. $index,
 			     $match[2].'('.$match[3].') of '. $this->vars->get('name'));
+        } else if (preg_match("/^(.*\/)?(flukso)_([0-9a-f]{32}).rrd$/",
+		       $filename, $match)) {
+            /* sensor_<name>.<name>.rrd */
+	    $this->vars->def('rrdtype'. $index, $match[2]);
+	    $this->vars->def('rrdwhat'. $index, $match[3]);
+	    $this->vars->def('title'. $index,
+			     $match[2].'('.$match[3].') of '. $this->vars->get('name'));
         } else {
 	    if (isset($symon['graph_debug'])) {
 		$this->_display();

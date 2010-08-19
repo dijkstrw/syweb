@@ -1,4 +1,4 @@
-V= 0.58
+V= 0.60
 
 dist:
 	@workdir=`basename ${.CURDIR}`; \

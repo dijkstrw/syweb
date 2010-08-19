@@ -1,4 +1,4 @@
-13/01/2010 - 0.60
+14/06/2010 - 0.60
 
    - insert abs() around % usage; php % operator uses sign of the
      divident (Yeb Havinga)
@@ -6,6 +6,10 @@
    - class_cache.inc tried to be smart by double checking cached files
      found. This made it fail when many requests are served concurrently
      and some files had disappeared the second time it looked.
+
+   - cpu/cpuiow graphs can now also autocombine many cpus into one graph.
+
+   - all combined graphs will now show their constituents when clicked.
 
 23/11/2009 - 0.59
 
