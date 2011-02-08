@@ -602,6 +602,25 @@ GPRINT:value:LAST:%3.2lf %s\n
 ';
 	break;
 
+    case 'load':
+  return '
+-t %title%
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:load1=%rrdfile%:load1:AVERAGE
+CDEF:nodata=load1,UN,0,*
+COMMENT:min       avg       max       last\n
+LINE1:nodata#FF0000
+LINE1:load1#00FF00:load1
+GPRINT:load1:MIN:%3.2lf %s
+GPRINT:load1:AVERAGE:%3.2lf %s
+GPRINT:load1:MAX:%3.2lf %s
+GPRINT:load1:LAST:%3.2lf %s\n
+';
+  break;
+
     case 'df':
         # todo: make free/avail choosable
 	$show = 'blocks';
@@ -796,7 +815,7 @@ VRULE:-1#000000
 
     case 'flukso':
 	return '
--v watts
+-v watt
 -t %title%
 -w %width%
 -h %heigth%

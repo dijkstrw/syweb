@@ -1,3 +1,7 @@
+08/02/2011 - 0.61
+
+   - added graph load (Tim Kuijsten)
+
 14/06/2010 - 0.60
 
    - insert abs() around % usage; php % operator uses sign of the

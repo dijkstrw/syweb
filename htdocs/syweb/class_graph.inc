@@ -156,6 +156,12 @@ class Graph {
 	    $this->vars->def('rrdwhich'. $index, $match[4]);
 	    $this->vars->def('title'. $index,
 			     $match[2].'('.$match[3].'.'.$match[4].') of '. $this->vars->get('name'));
+        } else if (preg_match("/^(.*\/)?(load)([0-9]{0,2}).rrd$/",
+		       $filename, $match)) {
+            /* load_<name>.<name>.rrd */
+	    $this->vars->def('rrdtype'. $index, $match[2]);
+	    $this->vars->def('title'. $index,
+			     $match[2].' of '. $this->vars->get('name'));
 	} else if (preg_match("/^(.*\/)?(smart)_([a-z][a-z0-9]+).rrd$/",
                        $filename, $match)) {
             /* smart_<name>.rrd */
