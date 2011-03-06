@@ -1,21 +1,26 @@
+05/03/2011 - 0.62
+
+   - Alpha calculation for single cpus in cpu(iow) graphs was off by one
+     (Stuart Henderson)
+
 04/03/2011 - 0.61
 
-   - added graph load (Tim Kuijsten)
+   - Added graph load (Tim Kuijsten)
 
-   - added graph for flukso probe
+   - Added graph for flukso probe
 
 14/06/2010 - 0.60
 
-   - insert abs() around % usage; php % operator uses sign of the
+   - Insert abs() around % usage; php % operator uses sign of the
      divident (Yeb Havinga)
 
    - class_cache.inc tried to be smart by double checking cached files
      found. This made it fail when many requests are served concurrently
      and some files had disappeared the second time it looked.
 
-   - cpu/cpuiow graphs can now also autocombine many cpus into one graph.
+   - Cpu/cpuiow graphs can now also autocombine many cpus into one graph.
 
-   - all combined graphs will now show their constituents when clicked.
+   - All combined graphs will now show their constituents when clicked.
 
 23/11/2009 - 0.59
 
@@ -59,7 +64,7 @@
 
    - Holop Ferenc's alternate index.php is now the default one
 
-   - sensor template regexp in class_graph now matches correctly
+   - Sensor template regexp in class_graph now matches correctly
 
 25/06/2006 - 0.54
 
@@ -67,17 +72,18 @@
 
 21/09/2005 - 0.53
 
-   - df layout contributed by Marc Winiger. setup.inc has a new configuration
+   - Df layout contributed by Marc Winiger. setup.inc has a new configuration
      option to select whether the df graphs should show bytes or 512 byte
      blocks.
 
 07/07/2005 - 0.52
 
-   - pfq and io files can now be combined into single graphs
+   - Pfq and io files can now be combined into single graphs
 
-   - class names are no longer lowercase in php5 (first reported by Steven Stremciuc)
+   - Class names are no longer lowercase in php5 (first reported by Steven
+     Stremciuc)
 
-   - allow if_vlan999.rrd (Stuart Henderson)
+   - Allow if_vlan999.rrd (Stuart Henderson)
 
    - Gaby Vanhegan contributed even more layouts
 
@@ -85,42 +91,42 @@
 
    - configtest.php can accept other layouts using ?layout=
 
-   - cpu[123].rrd is now recognised (Tiago Andre Cunha)
+   - Cpu[123].rrd is now recognised (Tiago Andre Cunha)
 
 04/02/2005 - 0.5
 
-   - pf.layout now also shows daily averages (Gaby Vanhegan)
+   - Pf.layout now also shows daily averages (Gaby Vanhegan)
 
-   - unrecognised rrdfiles are not graphed (use configtest.php for debugging)
+   - Unrecognised rrdfiles are not graphed (use configtest.php for debugging)
 
-   - php open tags (Holop Ferenc)
+   - Php open tags (Holop Ferenc)
 
-   - alternate index1.php (Holop Ferenc)
+   - Alternate index1.php (Holop Ferenc)
 
-   - textual: INSTALL (Hiddo Hut)
+   - Textual: INSTALL (Hiddo Hut)
 
-   - default layout is now sorted alphabetically (Jan Sipke
+   - Default layout is now sorted alphabetically (Jan Sipke
      van der Veen)
 
-   - port changes (Nikolay Sturm)
+   - Port changes (Nikolay Sturm)
 
-   - proc rrd files may now contain dots
+   - Proc rrd files may now contain dots
 
 26/02/2004 - 0.4
 
-   - added graph for new io and tidied the layouts
+   - Added graph for new io and tidied the layouts
 
-   - added syweb port
+   - Added syweb port
 
-   - graph and layout do not work for graphs with numeric ids above 9
+   - Graph and layout do not work for graphs with numeric ids above 9
      (Stephan Tesch)
 
-   - removed typos (Franciszek Holop)
+   - Removed typos (Franciszek Holop)
 
 23/11/2003 - 0.3
 
-   - added mbuf and sensor graphs
+   - Added mbuf and sensor graphs
 
-   - proc graph has a better display
+   - Proc graph has a better display
 
-   - layout now complains about rrds in host_tree root
+   - Layout now complains about rrds in host_tree root
