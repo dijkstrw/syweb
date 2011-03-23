@@ -112,6 +112,8 @@ class Graph {
          * filename forms are so diverse that one regexp is possible, but hard
          * to maintain
          */
+	global $symon;
+
         if (preg_match("/^(.*\/)?(mem|pf|debug|mbuf).rrd$/",
 		       $filename, $match)) {
             /* simple form; rrdtype only */
@@ -140,14 +142,17 @@ class Graph {
 	    $this->vars->def('rrdwhich'. $index, $match[4]);
 	    $this->vars->def('title'. $index,
 			     $match[2].'('.$match[3].'/'.$match[4].') of '. $this->vars->get('name'));
-        } else if (preg_match("/^(.*\/)?(io|iops|df)([0-9]{0,2})_([a-z_\.-]+)([0-9]{0,4}[a-z]{0,1}[0-9]{0,1}[a-z]{0,1}).rrd$/",
+        } else if (preg_match("/^(.*\/)?(io|iops|df)([0-9]{0,2})_([A-Za-z0-9_\.-]+).rrd$/",
 		       $filename, $match)) {
-            /* <diskstream><version>_<identifier><disknumber>.rrd */
+            /* <diskstream><version>_<identifier>.rrd */
 	    $this->vars->def('rrdtype'. $index, $match[2].$match[3]);
+            if ($symon['options']['driveserial'] &&
+                (preg_match("/[_-]([A-Za-z0-9]{8,})$/", $match[4], $submatch))) {
+                $match[4] = $submatch[1];
+            }
 	    $this->vars->def('rrdwhat'. $index, $match[4]);
-	    $this->vars->def('rrdwhich'. $index, $match[5]);
 	    $this->vars->def('title'. $index,
-			     $match[2].'('.$match[4].$match[5].') of '. $this->vars->get('name'));
+			     $match[2].'('.$match[4].') of '. $this->vars->get('name'));
         } else if (preg_match("/^(.*\/)?(sensor)_([a-z]+[0-9]{1,2}).([a-z]+[0-9]{1,2}).rrd$/",
 		       $filename, $match)) {
             /* sensor_<name>.<name>.rrd */
@@ -162,10 +167,14 @@ class Graph {
 	    $this->vars->def('rrdtype'. $index, $match[2]);
 	    $this->vars->def('title'. $index,
 			     $match[2].' of '. $this->vars->get('name'));
-	} else if (preg_match("/^(.*\/)?(smart)_([a-z][a-z0-9]+).rrd$/",
+	} else if (preg_match("/^(.*\/)?(smart)_([a-zA-Z][A-Za-z0-9_-]+).rrd$/",
                        $filename, $match)) {
             /* smart_<name>.rrd */
 	    $this->vars->def('rrdtype'. $index, $match[2]);
+            if ($symon['options']['driveserial'] &&
+                (preg_match("/[_-]([A-Za-z0-9]{8,})$/", $match[3], $submatch))) {
+                $match[3] = $submatch[1];
+            }
 	    $this->vars->def('rrdwhat'. $index, $match[3]);
 	    $this->vars->def('title'. $index,
 			     $match[2].'('.$match[3].') of '. $this->vars->get('name'));

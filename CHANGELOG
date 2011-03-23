@@ -1,3 +1,11 @@
+23/03/2011 - 0.63
+
+   - Removed complicated io/iops/df/smart id parsing to allow linux style
+     /dev/disk/by-*/* labels
+
+   - Added a config option that translates "ata-manufacturer_model_serial" into
+     "serial"
+
 05/03/2011 - 0.62
 
    - Alpha calculation for single cpus in cpu(iow) graphs was off by one

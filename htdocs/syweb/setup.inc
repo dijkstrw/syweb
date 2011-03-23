@@ -65,6 +65,12 @@ $symon['options']['df']='bytes';
 $symon['options']['smart']='raw';
 /* $symon['options']['smart']='cooked'; */
 
+/* io, iops, df and smart can use /dev/disk/by-id/ under linux yielding
+ * 'ata-Hitachi_HDS722020ALA330_JK12345678900A' like identifiers. driveserial
+ * will isolate the last part of the underscore separated id under the
+ * assumption it is the driveserial. */
+$symon['options']['driveserial']=1;
+
 /* DEFAULT USER CONFIGURATION ENDS HERE */
 
 /* Troubleshooting section */

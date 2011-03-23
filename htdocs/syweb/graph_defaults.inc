@@ -951,7 +951,7 @@ CDEF:nodata=bf0,UN,0,*
 COMMENT:min          avg          max          last\n
 LINE1:nodata#FF0000
 ';
-	    $top = 'AREA:bf0' . $color .':%rrdwhat0%%rrdwhich0% free
+	    $top = 'AREA:bf0' . $color .':%rrdwhat0% free
 GPRINT:bf0:MIN:%6.2lf %s
 GPRINT:bf0:AVERAGE:%6.2lf %s
 GPRINT:bf0:MAX:%6.2lf %s
@@ -962,7 +962,7 @@ GPRINT:bf0:LAST:%6.2lf %s\n
 
 		$def .= 'DEF:bf'. $item. '=%rrdfile'. $item. '%:bfree:AVERAGE
 ';
-		$top .= 'STACK:bf' . $item . $color .':%rrdwhat'. $item .'%%rrdwhich' . $item .'% free
+		$top .= 'STACK:bf' . $item . $color .':%rrdwhat'. $item .'% free
 GPRINT:bf'. $item. ':MIN:%6.2lf %s
 GPRINT:bf'. $item. ':AVERAGE:%6.2lf %s
 GPRINT:bf'. $item. ':MAX:%6.2lf %s
@@ -985,7 +985,7 @@ CDEF:nodata=bf0,UN,0,*
 COMMENT:min         avg        max        last\n
 LINE1:nodata#FF0000
 ';
-	    $top = 'AREA:f0' . $color .':%rrdwhat0%%rrdwhich0% free
+	    $top = 'AREA:f0' . $color .':%rrdwhat0% free
 GPRINT:f0:MIN:%6.2lf %sB
 GPRINT:f0:AVERAGE:%6.2lf %sB
 GPRINT:f0:MAX:%6.2lf %sB
@@ -997,7 +997,7 @@ GPRINT:f0:LAST:%6.2lf %sB\n
 		$def .= 'DEF:bf'. $item. '=%rrdfile'. $item. '%:bfree:AVERAGE
 CDEF:f'. $item .'=bf'. $item .',512,*
 ';
-		$top .= 'STACK:f' . $item . $color .':%rrdwhat'. $item .'%%rrdwhich' . $item .'% free
+		$top .= 'STACK:f' . $item . $color .':%rrdwhat'. $item .'% free
 GPRINT:f'. $item. ':MIN:%6.2lf %sB
 GPRINT:f'. $item. ':AVERAGE:%6.2lf %sB
 GPRINT:f'. $item. ':MAX:%6.2lf %sB
@@ -1026,13 +1026,13 @@ CDEF:nodata=rb0,UN,0,*
 COMMENT:min          avg          max          last\n
 LINE1:nodata#FF0000
 ';
-	$top = 'AREA:rb0' . $color .':%rrdwhat0%%rrdwhich0% read
+	$top = 'AREA:rb0' . $color .':%rrdwhat0% read
 GPRINT:rb0:MIN:%6.2lf %sBps
 GPRINT:rb0:AVERAGE:%6.2lf %sBps
 GPRINT:rb0:MAX:%6.2lf %sBps
 GPRINT:rb0:LAST:%6.2lf %sBps\n
 ';
-	$bottom = 'AREA:nwb0'. $ncolor .':%rrdwhat0%%rrdwhich0% write
+	$bottom = 'AREA:nwb0'. $ncolor .':%rrdwhat0% write
 GPRINT:wb0:MIN:%6.2lf %sBps
 GPRINT:wb0:AVERAGE:%6.2lf %sBps
 GPRINT:wb0:MAX:%6.2lf %sBps
@@ -1046,13 +1046,13 @@ GPRINT:wb0:LAST:%6.2lf %sBps\n
 DEF:wb'. $item. '=%rrdfile'. $item. '%:wbytes:AVERAGE
 CDEF:nwb'. $item. '=wb'. $item. ',-1,*
 ';
-	    $top .= 'STACK:rb' . $item . $color .':%rrdwhat'. $item .'%%rrdwhich' . $item .'% read
+	    $top .= 'STACK:rb' . $item . $color .':%rrdwhat'. $item .'% read
 GPRINT:rb'. $item. ':MIN:%6.2lf %sBps
 GPRINT:rb'. $item. ':AVERAGE:%6.2lf %sBps
 GPRINT:rb'. $item. ':MAX:%6.2lf %sBps
 GPRINT:rb'. $item. ':LAST:%6.2lf %sBps\n
 ';
-	    $bottom .= 'STACK:nwb'. $item . $ncolor .':%rrdwhat'. $item. '%%rrdwhich'. $item. '% write
+	    $bottom .= 'STACK:nwb'. $item . $ncolor .':%rrdwhat'. $item. '% write
 GPRINT:wb'. $item. ':MIN:%6.2lf %sBps
 GPRINT:wb'. $item. ':AVERAGE:%6.2lf %sBps
 GPRINT:wb'. $item. ':MAX:%6.2lf %sBps
@@ -1080,13 +1080,13 @@ CDEF:nodata=rb0,UN,0,*
 COMMENT:min       avg       max       last\n
 LINE1:nodata#FF0000
 ';
-	$top = 'AREA:rb0' . $color .':%rrdwhat0%%rrdwhich0% read
+	$top = 'AREA:rb0' . $color .':%rrdwhat0% read
 GPRINT:rb0:MIN:%6.2lf %s
 GPRINT:rb0:AVERAGE:%6.2lf %s
 GPRINT:rb0:MAX:%6.2lf %s
 GPRINT:rb0:LAST:%6.2lf %s\n
 ';
-	$bottom = 'AREA:nwb0'. $ncolor .':%rrdwhat0%%rrdwhich0% write
+	$bottom = 'AREA:nwb0'. $ncolor .':%rrdwhat0% write
 GPRINT:wb0:MIN:%6.2lf %s
 GPRINT:wb0:AVERAGE:%6.2lf %s
 GPRINT:wb0:MAX:%6.2lf %s
@@ -1100,13 +1100,13 @@ GPRINT:wb0:LAST:%6.2lf %s\n
 DEF:wb'. $item. '=%rrdfile'. $item. '%:wxfer:AVERAGE
 CDEF:nwb'. $item. '=wb'. $item. ',-1,*
 ';
-	    $top .= 'STACK:rb' . $item . $color .':%rrdwhat'. $item .'%%rrdwhich' . $item .'% read
+	    $top .= 'STACK:rb' . $item . $color .':%rrdwhat'. $item .'% read
 GPRINT:rb'. $item. ':MIN:%6.2lf %s
 GPRINT:rb'. $item. ':AVERAGE:%6.2lf %s
 GPRINT:rb'. $item. ':MAX:%6.2lf %s
 GPRINT:rb'. $item. ':LAST:%6.2lf %s\n
 ';
-	    $bottom .= 'STACK:nwb'. $item . $ncolor .':%rrdwhat'. $item. '%%rrdwhich'. $item. '% write
+	    $bottom .= 'STACK:nwb'. $item . $ncolor .':%rrdwhat'. $item. '% write
 GPRINT:wb'. $item. ':MIN:%6.2lf %s
 GPRINT:wb'. $item. ':AVERAGE:%6.2lf %s
 GPRINT:wb'. $item. ':MAX:%6.2lf %s
