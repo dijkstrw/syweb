@@ -1,3 +1,7 @@
+14/01/2012 - 0.64
+
+   - mem reported 'b' for bit instead of 'B' for byte
+
 23/03/2011 - 0.63
 
    - Removed complicated io/iops/df/smart id parsing to allow linux style
