@@ -1,4 +1,7 @@
-14/01/2012 - 0.64
+16/02/2012 - 0.64
+
+   - Added graph pfs for pf states; ln -s pf.rrd pfs.rrd for them to show up in
+     your graphs.
 
    - mem reported 'b' for bit instead of 'B' for byte
 

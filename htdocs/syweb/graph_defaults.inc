@@ -414,6 +414,48 @@ GPRINT:outb:LAST:%6.2lf %sbps\n
 ';
 	break;
 
+    case 'pfs':
+	return '
+-t %title%
+-v states
+-w %width%
+-h %heigth%
+-s %start%
+-e %end%
+DEF:entries=%rrdfile%:states_entries:AVERAGE
+DEF:searches=%rrdfile%:states_searches:AVERAGE
+DEF:inserts=%rrdfile%:states_inserts:AVERAGE
+DEF:removals=%rrdfile%:states_removals:AVERAGE
+CDEF:nodata=entries,UN,0,*
+COMMENT:            
+COMMENT:min     
+COMMENT:avg     
+COMMENT:max     
+COMMENT:last\n
+LINE1:nodata#FF0000
+AREA:entries#00FF00:entries
+GPRINT:entries:MIN:%6.2lf %s
+GPRINT:entries:AVERAGE:%6.2lf %s
+GPRINT:entries:MAX:%6.2lf %s
+GPRINT:entries:LAST:%6.2lf\n
+LINE1:searches#00FFFF:searches
+GPRINT:searches:MIN:%6.2lf %s
+GPRINT:searches:AVERAGE:%6.2lf %s
+GPRINT:searches:MAX:%6.2lf %s
+GPRINT:searches:LAST:%6.2lf %s\n
+LINE1:inserts#0000FF:inserts
+GPRINT:inserts:MIN:%6.2lf %s
+GPRINT:inserts:AVERAGE:%6.2lf %s
+GPRINT:inserts:MAX:%6.2lf %s
+GPRINT:inserts:LAST:%6.2lf %s\n
+LINE1:removals#FF00FF:removals
+GPRINT:removals:MIN:%6.2lf %s
+GPRINT:removals:AVERAGE:%6.2lf %s
+GPRINT:removals:MAX:%6.2lf %s
+GPRINT:removals:LAST:%6.2lf %s\n
+';
+	break;
+
     case 'pfq':
 	return '
 -t %title%

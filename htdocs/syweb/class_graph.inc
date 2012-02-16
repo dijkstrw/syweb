@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (c) 2003-2010 Willem Dijkstra
+ * Copyright (c) 2003-2012 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -114,7 +114,7 @@ class Graph {
          */
 	global $symon;
 
-        if (preg_match("/^(.*\/)?(mem|pf|debug|mbuf).rrd$/",
+        if (preg_match("/^(.*\/)?(mem|pf|pfs|debug|mbuf).rrd$/",
 		       $filename, $match)) {
             /* simple form; rrdtype only */
 	    $this->vars->def('rrdtype'. $index, $match[2]);
