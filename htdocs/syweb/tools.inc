@@ -57,8 +57,8 @@ function normalise_filename($filename) {
     if (preg_match("/^([^\.]+)/", $filename, $match)) {
 	$filename = $match[1];
     }
-    /* remove all but lowercase and digits */
-    $filename = preg_replace("/[^a-z0-9_]/", '', $filename);
+    /* remove all but lowercase, digits and minus */
+    $filename = preg_replace("/[^a-z0-9_-]/", '', $filename);
 
     return $filename;
 }
