@@ -1,3 +1,7 @@
+07/12/2012 - 
+
+   - Sort host list in index.php (Fabio Pardi)
+
 05/09/2012 - 0.65
 
    - Allow '-' in rrd filenames.

@@ -171,6 +171,7 @@ $hidden = '';
 	$gts = $l->getgrouptitles();
 
 	$n = count($gts);
+	sort($gts);
 
 	if ($n > 1) {
 		echo '<div class="groups" width="100%">', "\n";
