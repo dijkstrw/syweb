@@ -126,7 +126,7 @@ class Graph {
 	    $this->vars->def('rrdtype'. $index, $match[2]);
 	    $this->vars->def('title'. $index,
 			     $match[2].'('.$match[3].') of '. $this->vars->get('name'));
-        } else if (preg_match("/^(.*\/)?(if|pfq|proc)_([a-z\.-]+)([0-9]{0,4}).rrd$/",
+        } else if (preg_match("/^(.*\/)?(if|pfq|proc)_([A-Za-z\.-]+)([0-9]{0,4}).rrd$/",
 		       $filename, $match)) {
             /* <name>_<identifier><number>.rrd */
 	    $this->vars->def('rrdtype'. $index, $match[2]);

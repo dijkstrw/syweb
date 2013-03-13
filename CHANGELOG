@@ -2,6 +2,13 @@
 
    - Sort host list in index.php (Fabio Pardi)
 
+   - Allow capitals in process names. (Stuart Henderson)
+
+   - Only list .layout files if we have read permissions. (Stuart Henderson)
+
+   - Add config variable layout_first: makes showing layout files first instead
+     of hosts selectable. (Stuart Henderson)
+
 05/09/2012 - 0.65
 
    - Allow '-' in rrd filenames.

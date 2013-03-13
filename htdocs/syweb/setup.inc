@@ -14,6 +14,7 @@
  * isolate_hosts :  show a single host only when the default layout is selected
  * layout_dir :     location of layout files - remove this value to
  *                  disable user layouts
+ * layout_first :   display layout files before host layouts
  *
  */
 
@@ -46,6 +47,7 @@ $symon['layout_dir']='/usr/local/www/symon';
 
 $symon['cache_duration']=20;
 $symon['host_layouts']=1;
+$symon['layout_first']=0;
 $symon['isolate_hosts']=0;
 
 $symon['combine']['cpu']=1;
