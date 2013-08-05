@@ -1,5 +1,7 @@
 07/12/2012 - 
 
+   - Add rrdtool required fonts to install_rrdtool.sh (Jyry Suuntala)
+
    - Sort host list in index.php (Fabio Pardi)
 
    - Allow capitals in process names. (Stuart Henderson)

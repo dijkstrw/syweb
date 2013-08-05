@@ -28,10 +28,11 @@ if [ "${LIBS}x" = x ]; then
 fi
 
 cd ${PREFIX}
-mkdir -p bin usr/lib usr/libexec
+mkdir -p bin usr/lib usr/libexec usr/local/share/rrdtool/fonts
 cp -f $LIBS usr/lib
 cp -f ${RRD_CMD} bin
 cp -f /usr/libexec/ld.so usr/libexec
 cp -f /bin/sh bin/sh
-echo rrdtool and libs installed in apache root
+cp -f /usr/local/share/rrdtool/fonts/DejaVuSansMono-Roman.ttf usr/local/share/rrdtool/fonts
+echo rrdtool, fonts and libs installed in apache root
 exit 1
