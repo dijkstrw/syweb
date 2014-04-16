@@ -81,6 +81,7 @@ $symon['options']['driveserial']=1;
 /* $symon['graph_debug']=1;   // make graph dump state on screen */
 /* $symon['lexer_debug']=1;   // make lexer dump state on screen */
 /* $symon['metric_debug']=1; // make metric frontend dump state on screen */
+
 /* make php verbose */
 ini_set('display_errors', 1);
 ini_set('log_errors', 1);
