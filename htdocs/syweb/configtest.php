@@ -23,6 +23,7 @@ ini_set("error_reporting" , E_ALL);
 $symon['rrdtool_debug']=1;
 $symon['layout_debug']=1;
 $symon['graph_debug']=1;
+$symon['metric_debug']=1;
 
 print '<pre>Printing apache configuration: ';
 print "\xa".' server = ';
@@ -78,3 +79,9 @@ if ($layout == 'default') {
 }
 $l->_test();
 print "\xa"."done</pre>";
+
+print "<pre>Testing metrics: ";
+$machines = $l->getgrouptitles();
+require_once("class_metric.inc");
+$m = new Metric($machines[0], "cpu", -500, -5, 5);
+$m->render();

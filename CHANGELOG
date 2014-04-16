@@ -1,4 +1,4 @@
-07/12/2012 - 
+16/04/2014 - 0.66
 
    - Add rrdtool required fonts to install_rrdtool.sh (Jyry Suuntala)
 
@@ -10,6 +10,8 @@
 
    - Add config variable layout_first: makes showing layout files first instead
      of hosts selectable. (Stuart Henderson)
+
+   - Added metric class; export rrdtool data as json metrics.
 
 05/09/2012 - 0.65
 

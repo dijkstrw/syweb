@@ -54,6 +54,15 @@ class Session {
 	return $this->vars;
     }
 
+    function getrequest($name) {
+        $value = NULL;
+	if (isset($_REQUEST[$name])) {
+	    $value = urldecode($_REQUEST[$name]);
+	}
+
+        return $value;
+    }
+
     function getform($name) {
 	global $symon;
 

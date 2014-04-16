@@ -41,9 +41,9 @@ $symon['layout_dir']='/usr/local/www/symon';
 
 /* running Linux, apache not chrooted: */
 $symon['rrdtool_path']='/usr/bin/rrdtool';
-$symon['cache_dir']='/usr/local/www/symon/cache';
-$symon['host_tree']='/usr/local/www/symon/rrds';
-$symon['layout_dir']='/usr/local/www/symon';
+$symon['cache_dir']='/var/www/symon/cache';
+$symon['host_tree']='/var/www/symon/rrds';
+$symon['layout_dir']='/var/www/symon';
 
 $symon['cache_duration']=20;
 $symon['host_layouts']=1;
@@ -80,7 +80,7 @@ $symon['options']['driveserial']=1;
 /* $symon['layout_debug']=1;  // make layout dump state on screen */
 /* $symon['graph_debug']=1;   // make graph dump state on screen */
 /* $symon['lexer_debug']=1;   // make lexer dump state on screen */
-
+/* $symon['metric_debug']=1; // make metric frontend dump state on screen */
 /* make php verbose */
 ini_set('display_errors', 1);
 ini_set('log_errors', 1);

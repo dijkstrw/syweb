@@ -5,6 +5,7 @@ Syweb is a frontend to symon/symux. Syweb was built to deal with:
 3. caching of recently drawn graphs
 4. complex rrdtool graphs without big urls
 5. wildly varying graphs/layouts that users want to see
+6. wildly varying metrics users want to export to other tools
 
 Each of the above will be described in short below.
 
@@ -43,3 +44,11 @@ experiment. Layouts can also be used to group all network interfaces on one
 page, only show the cpu usage of zeus and belial, etc. Take a look at the
 layouts in the contrib directory and at the layout that gets generated when you
 run configtest.php.
+
+6. Export metrics
+
+rrdtool data can be exported as json metrics for use in other tools. syweb
+supports the definition of metric templates, in the same manner as graph
+templates. The default metric templates show also show how a number of rrdtool
+files can be combined to report a single item, for instance when reporting
+about many cores.

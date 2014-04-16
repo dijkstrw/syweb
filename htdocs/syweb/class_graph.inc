@@ -39,7 +39,8 @@ require_once('class_session.inc');
 require_once('class_cache.inc');
 require_once('setup.inc');
 require_once('class_vars.inc');
-require_once('graph_defaults.inc');
+require_once('graph_template.inc');
+require_once('tools.inc');
 
 class Graph {
     var $template;
@@ -71,12 +72,12 @@ class Graph {
 	$this->vars->addvars($this->group_vars);
 
 	if ($this->vars->defp('rrdfile')) {
-	    $this->_parse_filename($this->vars->get('rrdfile'));
+            $this->vars->addvars(parse_filename($this->vars->get('name'), $this->vars->get('rrdfile')));
 	} else if ($this->vars->defp('rrdfile0')) {
 	    $n = 0;
-	    $this->_parse_filename($this->vars->get('rrdfile0'));
+            $this->vars->addvars(parse_filename($this->vars->get('name'), $this->vars->get('rrdfile0')));
 	    while ($this->vars->defp('rrdfile'.$n)) {
-		$this->_parse_filename($this->vars->get('rrdfile'.$n), $n);
+                $this->vars->addvars(parse_filename($this->vars->get('name'), $this->vars->get('rrdfile'.$n), $n));
 		$n++;
 	    }
 	}
@@ -102,93 +103,6 @@ class Graph {
 	    if (isset($symon['graph_debug'])) {
 		$this->_display();
 		warning('graph: template not set');
-	    }
-	}
-    }
-
-    function _parse_filename($filename, $index='') {
-        /*
-         * cut up the filename matching to several statements; the current
-         * filename forms are so diverse that one regexp is possible, but hard
-         * to maintain
-         */
-	global $symon;
-
-        if (preg_match("/^(.*\/)?(mem|pf|pfs|debug|mbuf).rrd$/",
-		       $filename, $match)) {
-            /* simple form; rrdtype only */
-	    $this->vars->def('rrdtype'. $index, $match[2]);
-	    $this->vars->def('title'. $index,
-			     $match[2] . ' of ' . $this->vars->get('name'));
-        } else if (preg_match("/^(.*\/)?(cpu|cpuiow)([0-9]{0,2}).rrd$/",
-		       $filename, $match)) {
-            /* <name><number>.rrd */
-	    $this->vars->def('rrdtype'. $index, $match[2]);
-	    $this->vars->def('title'. $index,
-			     $match[2].'('.$match[3].') of '. $this->vars->get('name'));
-        } else if (preg_match("/^(.*\/)?(if|pfq|proc)_([A-Za-z\.-]+)([0-9]{0,4}).rrd$/",
-		       $filename, $match)) {
-            /* <name>_<identifier><number>.rrd */
-	    $this->vars->def('rrdtype'. $index, $match[2]);
-	    $this->vars->def('rrdwhat'. $index, $match[3]);
-	    $this->vars->def('rrdwhich'. $index, $match[4]);
-	    $this->vars->def('title'. $index,
-			     $match[2].'('.$match[3].$match[4].') of '. $this->vars->get('name'));
-        } else if (preg_match("/^(.*\/)?(pfq)_([a-z0-9\.-]+)_([a-z0-9_\.-]+).rrd$/",
-		       $filename, $match)) {
-            /* pfq_<identifier1>_<identifier2>.rrd */
-	    $this->vars->def('rrdtype'. $index, $match[2]);
-	    $this->vars->def('rrdwhat'. $index, $match[3]);
-	    $this->vars->def('rrdwhich'. $index, $match[4]);
-	    $this->vars->def('title'. $index,
-			     $match[2].'('.$match[3].'/'.$match[4].') of '. $this->vars->get('name'));
-        } else if (preg_match("/^(.*\/)?(io|iops|df)([0-9]{0,2})_([A-Za-z0-9_\.-]+).rrd$/",
-		       $filename, $match)) {
-            /* <diskstream><version>_<identifier>.rrd */
-	    $this->vars->def('rrdtype'. $index, $match[2].$match[3]);
-            if ($symon['options']['driveserial'] &&
-                (preg_match("/[_-]([A-Za-z0-9]{8,})$/", $match[4], $submatch))) {
-                $match[4] = $submatch[1];
-            }
-	    $this->vars->def('rrdwhat'. $index, $match[4]);
-	    $this->vars->def('title'. $index,
-			     $match[2].'('.$match[4].') of '. $this->vars->get('name'));
-        } else if (preg_match("/^(.*\/)?(sensor)_([a-z]+[0-9]{1,2}).([a-z]+[0-9]{1,2}).rrd$/",
-		       $filename, $match)) {
-            /* sensor_<name>.<name>.rrd */
-	    $this->vars->def('rrdtype'. $index, $match[2]);
-	    $this->vars->def('rrdwhat'. $index, $match[3]);
-	    $this->vars->def('rrdwhich'. $index, $match[4]);
-	    $this->vars->def('title'. $index,
-			     $match[2].'('.$match[3].'.'.$match[4].') of '. $this->vars->get('name'));
-        } else if (preg_match("/^(.*\/)?(load)([0-9]{0,2}).rrd$/",
-		       $filename, $match)) {
-            /* load_<name>.<name>.rrd */
-	    $this->vars->def('rrdtype'. $index, $match[2]);
-	    $this->vars->def('title'. $index,
-			     $match[2].' of '. $this->vars->get('name'));
-	} else if (preg_match("/^(.*\/)?(smart)_([a-zA-Z][A-Za-z0-9_-]+).rrd$/",
-                       $filename, $match)) {
-            /* smart_<name>.rrd */
-	    $this->vars->def('rrdtype'. $index, $match[2]);
-            if ($symon['options']['driveserial'] &&
-                (preg_match("/[_-]([A-Za-z0-9]{8,})$/", $match[3], $submatch))) {
-                $match[3] = $submatch[1];
-            }
-	    $this->vars->def('rrdwhat'. $index, $match[3]);
-	    $this->vars->def('title'. $index,
-			     $match[2].'('.$match[3].') of '. $this->vars->get('name'));
-        } else if (preg_match("/^(.*\/)?(flukso)_([0-9a-f]{32}).rrd$/",
-		       $filename, $match)) {
-            /* sensor_<name>.<name>.rrd */
-	    $this->vars->def('rrdtype'. $index, $match[2]);
-	    $this->vars->def('rrdwhat'. $index, $match[3]);
-	    $this->vars->def('title'. $index,
-			     $match[2].'('.$match[3].') of '. $this->vars->get('name'));
-        } else {
-	    if (isset($symon['graph_debug'])) {
-		$this->_display();
-		warning('graph: cannot determine rrd type from filename "'.$filename.'"');
 	    }
 	}
     }

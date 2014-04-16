@@ -30,6 +30,7 @@
  */
 
 require_once("setup.inc");
+require_once("class_vars.inc");
 
 function hash2cmdline(&$args) {
     reset($args);
@@ -61,6 +62,94 @@ function normalise_filename($filename) {
     $filename = preg_replace("/[^a-z0-9_-]/", '', $filename);
 
     return $filename;
+}
+
+function parse_filename($name, $filename, $index='') {
+    /*
+     * cut up the filename matching to several statements; the current
+     * filename forms are so diverse that one regexp is possible, but hard
+     * to maintain
+     */
+    global $symon;
+
+    $r = new Vars();
+
+    if (preg_match("/^(.*\/)?(mem|pf|pfs|debug|mbuf).rrd$/",
+                   $filename, $match)) {
+        /* simple form; rrdtype only */
+        $r->def('rrdtype'. $index, $match[2]);
+        $r->def('title'. $index,
+                         $match[2] . ' of ' . $name);
+    } else if (preg_match("/^(.*\/)?(cpu|cpuiow)([0-9]{0,2}).rrd$/",
+                          $filename, $match)) {
+        /* <name><number>.rrd */
+        $r->def('rrdtype'. $index, $match[2]);
+        $r->def('title'. $index,
+                         $match[2].'('.$match[3].') of '. $name);
+    } else if (preg_match("/^(.*\/)?(if|pfq|proc)_([A-Za-z\.-]+)([0-9]{0,4}).rrd$/",
+                          $filename, $match)) {
+        /* <name>_<identifier><number>.rrd */
+        $r->def('rrdtype'. $index, $match[2]);
+        $r->def('rrdwhat'. $index, $match[3]);
+        $r->def('rrdwhich'. $index, $match[4]);
+        $r->def('title'. $index,
+                         $match[2].'('.$match[3].$match[4].') of '. $name);
+    } else if (preg_match("/^(.*\/)?(pfq)_([a-z0-9\.-]+)_([a-z0-9_\.-]+).rrd$/",
+                          $filename, $match)) {
+        /* pfq_<identifier1>_<identifier2>.rrd */
+        $r->def('rrdtype'. $index, $match[2]);
+        $r->def('rrdwhat'. $index, $match[3]);
+        $r->def('rrdwhich'. $index, $match[4]);
+        $r->def('title'. $index,
+                         $match[2].'('.$match[3].'/'.$match[4].') of '. $name);
+    } else if (preg_match("/^(.*\/)?(io|iops|df)([0-9]{0,2})_([A-Za-z0-9_\.-]+).rrd$/",
+                          $filename, $match)) {
+        /* <diskstream><version>_<identifier>.rrd */
+        $r->def('rrdtype'. $index, $match[2].$match[3]);
+        if ($symon['options']['driveserial'] &&
+            (preg_match("/[_-]([A-Za-z0-9]{8,})$/", $match[4], $submatch))) {
+            $match[4] = $submatch[1];
+        }
+        $r->def('rrdwhat'. $index, $match[4]);
+        $r->def('title'. $index,
+                         $match[2].'('.$match[4].') of '. $name);
+    } else if (preg_match("/^(.*\/)?(sensor)_([a-z]+[0-9]{1,2}).([a-z]+[0-9]{1,2}).rrd$/",
+                          $filename, $match)) {
+        /* sensor_<name>.<name>.rrd */
+        $r->def('rrdtype'. $index, $match[2]);
+        $r->def('rrdwhat'. $index, $match[3]);
+        $r->def('rrdwhich'. $index, $match[4]);
+        $r->def('title'. $index,
+                         $match[2].'('.$match[3].'.'.$match[4].') of '. $name);
+    } else if (preg_match("/^(.*\/)?(load)([0-9]{0,2}).rrd$/",
+                          $filename, $match)) {
+        /* load_<name>.<name>.rrd */
+        $r->def('rrdtype'. $index, $match[2]);
+        $r->def('title'. $index,
+                         $match[2].' of '. $name);
+    } else if (preg_match("/^(.*\/)?(smart)_([a-zA-Z][A-Za-z0-9_-]+).rrd$/",
+                          $filename, $match)) {
+        /* smart_<name>.rrd */
+        $r->def('rrdtype'. $index, $match[2]);
+        if ($symon['options']['driveserial'] &&
+            (preg_match("/[_-]([A-Za-z0-9]{8,})$/", $match[3], $submatch))) {
+            $match[3] = $submatch[1];
+        }
+        $r->def('rrdwhat'. $index, $match[3]);
+        $r->def('title'. $index,
+                         $match[2].'('.$match[3].') of '. $name);
+    } else if (preg_match("/^(.*\/)?(flukso)_([0-9a-f]{32}).rrd$/",
+                          $filename, $match)) {
+        /* sensor_<name>.<name>.rrd */
+        $r->def('rrdtype'. $index, $match[2]);
+        $r->def('rrdwhat'. $index, $match[3]);
+        $r->def('title'. $index,
+                         $match[2].'('.$match[3].') of '. $name);
+    } else {
+        warning('cannot determine rrd type from filename "'.$filename.'"');
+    }
+
+    return $r;
 }
 
 function save($filename, &$data) {

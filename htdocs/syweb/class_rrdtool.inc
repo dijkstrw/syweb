@@ -78,8 +78,45 @@ class RRDTool {
 	$cmdline = $symon['rrdtool_path'] . ' graph '. $filename .
 	    hash2cmdline($args) . ' 2>&1';
 
-	$result = $this->exec($cmdline);
+	$result = $this->_exec($cmdline);
 
+	if (isset($symon['rrdtool_debug'])) {
+	    $output = "\xa rrdtool graph debug output \xa cmdline: '$cmdline'\xa errors:'".$this->get_error()."'\xa output:'".$this->get_output()."'";
+	    error_log($output);
+	}
+
+	return $result;
+    }
+
+    function export($args) {
+        global $symon;
+
+	if (!is_array($args)) {
+	    $temp = preg_split("/\n/", $args);
+	} else {
+	    $temp = $args;
+	}
+
+	$args = array();
+	reset($temp);
+        $step = "5";
+	foreach ($temp as $t) {
+	    if ($t == '') continue;
+            if (substr($t, 0, 6) == '--step') {
+                $step = substr($t, 7);
+                continue;
+            }
+	    if (preg_match("/^\s+$/s", $t)) continue;
+
+	    array_push($args, $t);
+	}
+
+	$cmdline = $symon['rrdtool_path'] . ' xport --json --step '. $step . ' ' .
+	    hash2cmdline($args) . ' 2>&1';
+
+	$result = $this->_exec($cmdline, false);
+
+        print $this->get_output();
 	if (isset($symon['rrdtool_debug'])) {
 	    $output = "\xa rrdtool graph debug output \xa cmdline: '$cmdline'\xa errors:'".$this->get_error()."'\xa output:'".$this->get_output()."'";
 	    error_log($output);
@@ -99,8 +136,7 @@ class RRDTool {
     function _test() {
 	global $symon;
 
-	$cmdline = $symon['rrdtool_path'] . ' -v';
-	if ($this->exec($cmdline) == 0) {
+	if ($this->exec('-v') == 0) {
 	    runtime_error('apache or php setup faulty: cannot execute '.$symon['rrdtool_path']);
 	    return 0;
 	} else {
@@ -121,6 +157,12 @@ class RRDTool {
     }
 
     function exec($cmdline) {
+        global $symon;
+
+        return $this->_exec($symon['rrdtool_path'] . ' ' . $cmdline);
+    }
+
+    function _exec($cmdline, $html=true) {
 	global $runtime;
 
 	$this->error = '';
@@ -138,7 +180,11 @@ class RRDTool {
 	} else {
 	    foreach($reta as $value) {
 		if ($value != "") {
-		    $this->output .= '<p>'.$value.'</p>';
+                    if ($html) {
+                        $this->output .= '<p>'.$value.'</p>';
+                    } else {
+                        $this->output .= $value;
+                    }
 		}
 	    }
 	    if (strstr($this->output, '<p>ERROR:')) {

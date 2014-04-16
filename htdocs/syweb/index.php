@@ -169,10 +169,10 @@ $hidden = '';
 </table>
 
 <?php
-   $l = new Layout($layout, $session->get('grep'));
+        $l = new Layout();
 
-	// get machines
-	$gts = $l->getgrouptitles();
+// get machines
+        $gts = $l->getgrouptitles();
 
 	$n = count($gts);
 	sort($gts);
