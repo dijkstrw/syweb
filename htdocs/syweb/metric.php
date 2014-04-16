@@ -5,6 +5,7 @@ require_once("class_metric.inc");
 require_once("metric_template.inc");
 
 header('Content-Type: application/json');
+header('Access-Control-Allow-Origin: *');
 
 $req_list = $session->getrequest("list");
 if (isset($req_list)) {
