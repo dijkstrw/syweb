@@ -86,7 +86,7 @@ function parse_filename($name, $filename, $index='') {
         $r->def('rrdtype'. $index, $match[2]);
         $r->def('title'. $index,
                          $match[2].'('.$match[3].') of '. $name);
-    } else if (preg_match("/^(.*\/)?(if|pfq|proc)_([A-Za-z\.-]+)([0-9]{0,4}).rrd$/",
+    } else if (preg_match("/^(.*\/)?(if|pfq|proc)_([A-Za-z\.-]+)([\.0-9]{0,4}).rrd$/",
                           $filename, $match)) {
         /* <name>_<identifier><number>.rrd */
         $r->def('rrdtype'. $index, $match[2]);
