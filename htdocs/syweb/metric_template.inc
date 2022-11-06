@@ -1,10 +1,8 @@
 <?php
 function get_metric_single_template($graph_type) {
-    global $symon;
-
-    switch (strtolower($graph_type)) {
-    case "cpu":
-	return '
+    switch (strtolower((string) $graph_type)) {
+    case 'cpu':
+        return '
 --step %step%
 -s %start%
 -e %stop%
@@ -19,10 +17,10 @@ XPORT:C:system
 XPORT:D:interrupt
 XPORT:E:idle
 ';
-	break;
+        break;
 
-    case "cpuiow":
-	return '
+    case 'cpuiow':
+        return '
 --step %step%
 -s %start%
 -e %stop%
@@ -39,10 +37,10 @@ XPORT:D:interrupt
 XPORT:E:idle
 XPORT:F:iowait
 ';
-	break;
+        break;
 
     case 'io':
-	return '
+        return '
 --step %step%
 -s %start%
 -e %stop%
@@ -55,10 +53,10 @@ XPORT:wx:wxfer
 XPORT:rb:rbytes
 XPORT:wb:wbytes
 ';
-	break;
-
+        break;
+        
     case 'if':
-	return '
+        return '
 --step %step%
 -s %start%
 -e %stop%
@@ -73,10 +71,10 @@ CDEF:outb=out,8,*
 XPORT:inb:ibits
 XPORT:outb:obits
 ';
-	break;
+        break;
 
     case 'mem':
-	return '
+        return '
 --step %step%
 -s %start%
 -e %stop%
@@ -91,22 +89,22 @@ XPORT:C:free
 XPORT:D:swap_used
 XPORT:E:swap_total
 ';
-	break;
-
+        break;
+        
     case 'load':
-  return '
+        return '
 --step %step%
 -s %start%
 -e %stop%
 DEF:load1=%rrdfile%:load1:AVERAGE
 XPORT:load1:load1
 ';
-  break;
-
+        break;
+                            
     default:
-	return "";
-	break;
-    }
+        return '';
+        break;
+    };
 }
 
 function get_metric_combined_template($graph_type, $number) {
@@ -120,17 +118,15 @@ function get_metric_combined_template($graph_type, $number) {
 
     switch ($graph_type) {
     case "cpu":
-        $rrd = array('us' => 'user', 'ni' => 'nice', 'sy' => 'system',
-                     'in' => 'interrupt' , 'id' => 'idle');
+        $rrd = ['us' => 'user', 'ni' => 'nice', 'sy' => 'system', 'in' => 'interrupt', 'id' => 'idle'];
         break;
 
     case "cpuiow":
-        $rrd = array('us' => 'user', 'ni' => 'nice', 'sy' => 'system',
-                     'in' => 'interrupt' , 'id' => 'idle', 'io' => 'iowait');
+        $rrd = ['us' => 'user', 'ni' => 'nice', 'sy' => 'system', 'in' => 'interrupt', 'id' => 'idle', 'io' => 'iowait'];
         break;
 
     case 'io':
-        $rrd = array('rx' => 'rxfer', 'wx' => 'wxfer', 'rb' => 'rbytes', 'wb' => 'wbytes');
+        $rrd = ['rx' => 'rxfer', 'wx' => 'wxfer', 'rb' => 'rbytes', 'wb' => 'wbytes'];
         break;
     }
 

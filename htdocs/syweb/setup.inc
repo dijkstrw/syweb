@@ -18,12 +18,12 @@
  *
  */
 
-/* running OpenBSD, apache chrooted:
+/* running OpenBSD, apache chrooted: */
 $symon['rrdtool_path']='/bin/rrdtool';
 $symon['cache_dir']='/symon/cache';
 $symon['host_tree']='/symon/rrds';
 $symon['layout_dir']='/symon';
-*/
+
 
 /* running OpenBSD, apache not chrooted:
 $symon['rrdtool_path']='/usr/local/bin/rrdtool';
@@ -39,12 +39,13 @@ $symon['host_tree']='/usr/local/www/symon/rrds';
 $symon['layout_dir']='/usr/local/www/symon';
 */
 
-/* running Linux, apache not chrooted: */
+/* running Linux, apache not chrooted:
 $symon['rrdtool_path']='/usr/bin/rrdtool';
 $symon['cache_dir']='/var/www/symon/cache';
 $symon['host_tree']='/var/www/symon/rrds';
 $symon['layout_dir']='/var/www/symon';
-
+*/
+    
 $symon['cache_duration']=20;
 $symon['host_layouts']=1;
 $symon['layout_first']=0;
@@ -91,85 +92,52 @@ ini_set('error_reporting' , E_ALL);
 $symon['graph_max_wait']=30;
 
 /* constraints for rrdtool command line arguments */
-$symon['constraints'] = array(
-    '--width'  => array('max' => 2048, 'min' => 32, 'default' => 300),
-    '-w'       => array('max' => 2048, 'min' => 32, 'default' => 300),
-    '--heigth' => array('max' => 2048, 'min' => 32, 'default' => 225),
-    '-h'       => array('max' => 2048, 'min' => 32, 'default' => 225),
-    '--start'  => array('max' => 4294967296,    'min' => -4294967296,  'default' => -86400),
-    '-s'       => array('max' => 4294967296,    'min' => -4294967296,  'default' => -86400),
-    '--end'    => array('max' => 4294967296,    'min' => -4294967296,  'default' => -1),
-    '-e'       => array('max' => 4294967296,    'min' => -4294967296,  'default' => -1),
-    );
+$symon['constraints'] = ['--width'  => ['max' => 2048, 'min' => 32, 'default' => 300],
+                         '-w'       => ['max' => 2048, 'min' => 32, 'default' => 300],
+                         '--heigth' => ['max' => 2048, 'min' => 32, 'default' => 225],
+                         '-h'       => ['max' => 2048, 'min' => 32, 'default' => 225],
+                         '--start'  => ['max' => 4_294_967_296, 'min' => -4_294_967_296, 'default' => -86400],
+                         '-s'       => ['max' => 4_294_967_296, 'min' => -4_294_967_296, 'default' => -86400],
+                         '--end'    => ['max' => 4_294_967_296, 'min' => -4_294_967_296, 'default' => -1],
+                         '-e'       => ['max' => 4_294_967_296, 'min' => -4_294_967_296, 'default' => -1]];
 
 /* setup defaults for form variables */
-$symon['defaults'] = array(
-    'size' => array(
-        'type'        => 'named',
-        'default'     => 'normal',
-        'namedvalues' => array(
-            'small'     => array( 'width' =>  200, 'heigth' => 125 ),
-            'normal'    => array( 'width' =>  400, 'heigth' => 225 ),
-            'big'       => array( 'width' =>  800, 'heigth' => 450 ),
-            'huge'      => array( 'width' => 1000, 'heigth' => 575 ),
-            'custom'    => ''
-            )
-        ),
-    'timespan' => array(
-        'type'        => 'named',
-        'default'     => 'last 24 hours',
-        'namedvalues' => array(
-            'last 5 minutes'  => array( 'start' => -360, 'end' => -1 ),
-            'last hour'       => array( 'start' => -3600, 'end' => -1 ),
-            'last 4 hours'    => array( 'start' => -14400, 'end' => -1 ),
-            'last 24 hours'   => array( 'start' => -86400, 'end' => -1 ),
-            'last week'       => array( 'start' => -604800, 'end' => -1 ),
-            'last month'      => array( 'start' => -2419200, 'end' => -1 ),
-//          'six months' => array( 'start' => -14515200, 'end' => -1 ),
-            'custom'     => ''
-            )
-        ),
-    'layout' => array(
-        'type'        => 'named',
-        'default'     => 'default',
-        'namedvalues' => array(
-            'default'    => ''
-            )
-        ),
-    'start' => array(
-        'type'        => 'integer',
-        'default'     => $symon['constraints']['--start']['default'],
-        'bounds'      => $symon['constraints']['--start'],
-        ),
-    'end' => array(
-        'type'        => 'integer',
-        'default'     => $symon['constraints']['--end']['default'],
-        'bounds'      => $symon['constraints']['--end'],
-        ),
-    'width' => array(
-        'type'        => 'integer',
-        'default'     => $symon['constraints']['--width']['default'],
-        'bounds'      => $symon['constraints']['--width'],
-        ),
-    'heigth' => array(
-        'type'        => 'integer',
-        'default'     => $symon['constraints']['--heigth']['default'],
-        'bounds'      => $symon['constraints']['--heigth'],
-        ),
-    'grep' => array(
-        'type'        => 'enum',
-        'default'     => '',
-        'enum'        => array( 1 => 'cpu', 'cpuiow', 'io1', 'io', 'iops', 'if', 'mem', 'pf', 'pfq', 'proc', 'mbuf', 'sensor', 'df', 'smart')
-        ),
-    'split' => array(
-        'type'        => 'enum',
-        'default'     => '',
-        'namedvalues' => array()
-        )
-    );
+$symon['defaults'] = [
+    'size' => ['type'        => 'named',
+               'default'     => 'normal',
+               'namedvalues' => ['small'     => ['width' =>  200, 'heigth' => 125],
+                                 'normal'    => ['width' =>  400, 'heigth' => 225],
+                                 'big'       => ['width' =>  800, 'heigth' => 450],
+                                 'huge'      => ['width' => 1000, 'heigth' => 575],
+                                 'custom'    => '']],
+    'timespan' => ['type'        => 'named',
+                   'default'     => 'last 24 hours',
+                   'namedvalues' => ['last 5 minutes'  => ['start' => -360, 'end' => -1],
+                                     'last hour'       => ['start' => -3600, 'end' => -1],
+                                     'last 4 hours'    => ['start' => -14400, 'end' => -1],
+                                     'last 24 hours'   => ['start' => -86400, 'end' => -1],
+                                     'last week'       => ['start' => -604800, 'end' => -1],
+                                     'last month'      => ['start' => -2_419_200, 'end' => -1],
+                                     //          'six months' => array( 'start' => -14515200, 'end' => -1 ),
+                                     'custom'     => '']],
+    'layout' => ['type'        => 'named',
+                 'default'     => 'default',
+                 'namedvalues' => ['default'    => '']],
+    'start' => ['type'        => 'integer', 'default'     => $symon['constraints']['--start']['default'],
+                'bounds'      => $symon['constraints']['--start']],
+    'end' => ['type'        => 'integer',
+              'default'     => $symon['constraints']['--end']['default'],
+              'bounds'      => $symon['constraints']['--end']],
+    'width' => ['type'        => 'integer', 'default'     => $symon['constraints']['--width']['default'],
+                'bounds'      => $symon['constraints']['--width']],
+    'heigth' => ['type'        => 'integer', 'default'     => $symon['constraints']['--heigth']['default'],
+                 'bounds'      => $symon['constraints']['--heigth']],
+    'grep' => ['type'        => 'enum', 'default'     => '',
+               'enum'        => [1 => 'cpu', 'cpuiow', 'io1', 'io', 'iops', 'if', 'mem', 'pf', 'pfq', 'proc', 'mbuf', 'sensor', 'df', 'smart']],
+    'split' => ['type'        => 'enum', 'default'     => '', 'namedvalues' => []]];
 
-if (count($symon['combine']) > 0) {
-    $all = array();
+if ((is_countable($symon['combine']) ? count($symon['combine']) : 0) > 0) {
+    $all = [];
     foreach ($symon['combine'] as $item => $value) {
         if ($value == 1) {
             $symon['defaults']['split']['namedvalues'][$item] = $item;
@@ -182,57 +150,24 @@ if (count($symon['combine']) > 0) {
 $symon['loadbuffer'] = 81920;
 
 /* color codes for combine graphs */
-$symon['colors'] = array(
-    's1' => array('#570043',
-                  '#6B1A52',
-                  '#481D85',
-                  '#6B2F98',
-                  '#76325E',
-                  '#78449D',
-                  '#87486D',
-                  '#8F5975',
-                  '#8F5DAE',
-                  '#9F73B6',
-                  '#A17386',
-                  '#A57C72',
-                  '#B18AC2',
-                  '#C2AACD'),
-    's2' => array('#005743',
-                  '#1A6B52',
-                  '#1D4885',
-                  '#2F6B98',
-                  '#32765E',
-                  '#44789D',
-                  '#48876D',
-                  '#598F75',
-                  '#5D8FAE',
-                  '#739FB6',
-                  '#73A186',
-                  '#7CA572',
-                  '#8AB1C2',
-                  '#AAC2CD'),
-    's3' => array('#FF9275',
-                  '#FFA484',
-                  '#FFFFCC',
-                  '#B5C393',
-                  '#78AD87'),
-    's4' => array('#EB4C17',
-                  '#4B93AF',
-                  '#C5DAE7',
-                  '#332C64',
-                  '#C9E89B'));
+$symon['colors'] = ['s1' => ['#570043','#6B1A52','#481D85','#6B2F98','#76325E','#78449D','#87486D','#8F5975','#8F5DAE','#9F73B6','#A17386','#A57C72','#B18AC2','#C2AACD'],
+                    's2' => ['#005743','#1A6B52','#1D4885','#2F6B98','#32765E','#44789D','#48876D','#598F75','#5D8FAE','#739FB6','#73A186','#7CA572','#8AB1C2','#AAC2CD'],
+                    's3' => ['#FF9275','#FFA484','#FFFFCC','#B5C393','#78AD87'],
+                    's4' => ['#EB4C17','#4B93AF','#C5DAE7','#332C64','#C9E89B']];
 
 $symon['color']['io'] = $symon['colors']['s1'];
 $symon['color']['pfq'] = $symon['colors']['s2'];
 $symon['color']['iops'] = $symon['colors']['s3'];
 $symon['color']['df'] = $symon['colors']['s4'];
 $symon['color']['smart'] = $symon['colors']['s1'];
-$symon['color']['cpu'] = array(
+$symon['color']['cpu'] = [
     'user' => '#00FF00',
     'nice' => '#00FFFF',
     'system' => '#DDA0DD',
     'interrupt' => '#9932CC',
-    'idle' => '#F5FFFA', /* not shown for combined graphs */
-    'iowait' => '#CC3232');
+    'idle' => '#F5FFFA',
+    /* not shown for combined graphs */
+    'iowait' => '#CC3232',
+];
 $symon['color']['cpuiow'] = $symon['color']['cpu'];
 ?>

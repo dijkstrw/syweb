@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (c) 2003-2010 Willem Dijkstra
+ * Copyright (c) 2003-2022 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -34,25 +34,24 @@
  */
 
 function get_template(&$vars) {
+    $symon = [];
     if ($vars->defp('rrdfile0')) {
-	return get_combined_template($vars);
+        return get_combined_template($vars);
+    } elseif (!$vars->defp('rrdtype')) {
+        if (isset($symon['graph_debug'])) {
+            warning('graph: cannot load graph template; rrdtype not set');
+   	    }
     } else {
-	if (!$vars->defp('rrdtype')) {
-	    if (isset($symon['graph_debug'])) {
-		warning('graph: cannot load graph template; rrdtype not set');
-	    }
-	} else {
-	    return get_single_template($vars->get('rrdtype'));
-	}
-    }
+   	    return get_single_template($vars->get('rrdtype'));
+   	}
 }
 
 function get_single_template($graph_type) {
     global $symon;
 
-    switch (strtolower($graph_type)) {
+    switch (strtolower((string) $graph_type)) {
     case "cpu":
-	return '
+        return '
 -u 100
 --rigid
 -v % cpu
@@ -95,10 +94,10 @@ GPRINT:E:AVERAGE:%6.2lf %%
 GPRINT:E:MAX:%6.2lf %%
 GPRINT:E:LAST:%6.2lf %%\n
 ';
-	break;
+        break;
 
     case "cpuiow":
-	return '
+        return '
 -u 100
 --rigid
 -v % cpu
@@ -147,10 +146,10 @@ GPRINT:F:AVERAGE:%6.2lf %%
 GPRINT:F:MAX:%6.2lf %%
 GPRINT:F:LAST:%6.2lf %%\n
 ';
-	break;
+        break;
 
     case 'io1':
-	return '
+        return '
 -v bytes/s
 -t %title%
 -w %width%
@@ -179,10 +178,10 @@ GPRINT:A:AVERAGE:%6.2lf
 GPRINT:A:MAX:%6.2lf
 GPRINT:A:LAST:%6.2lf\n
 ';
-	break;
+        break;
 
     case 'io':
-	return '
+        return '
 -v bytes/s
 -t %title%
 -w %width%
@@ -226,7 +225,7 @@ GPRINT:seeks:MAX:%6.2lf
 GPRINT:seeks:LAST:%6.2lf\n
 ';
     case 'iops':
-	return '
+        return '
 -v io/s
 -t %title%
 -w %width%
@@ -250,10 +249,10 @@ GPRINT:wb0:AVERAGE:%6.2lf %s
 GPRINT:wb0:MAX:%6.2lf %s
 GPRINT:wb0:LAST:%6.2lf %s\n
 ';
-	break;
+        break;
 
     case 'if':
-	return '
+        return '
 -v bits/s
 -t %title%
 -w %width%
@@ -337,10 +336,10 @@ STACK:n80#6A2990: <80%
 STACK:n90#0571B0: <90%
 STACK:n100#000000: <100%
 ';
-	break;
+        break;
 
     case 'mem':
-	return '
+        return '
 -v bytes
 -b 1024
 -t %title%
@@ -382,10 +381,10 @@ GPRINT:E:AVERAGE:%6.2lf %sB
 GPRINT:E:MAX:%6.2lf %sB
 GPRINT:E:LAST:%6.2lf %sB\n
 ';
-	break;
+        break;
 
     case 'pf':
-	return '
+        return '
 -t %title%
 -v bits/s
 -w %width%
@@ -412,10 +411,10 @@ GPRINT:outb:AVERAGE:%6.2lf %sbps
 GPRINT:outb:MAX:%6.2lf %sbps
 GPRINT:outb:LAST:%6.2lf %sbps\n
 ';
-	break;
+        break;
 
     case 'pfs':
-	return '
+        return '
 -t %title%
 -v states
 -w %width%
@@ -454,10 +453,10 @@ GPRINT:removals:AVERAGE:%6.2lf %s
 GPRINT:removals:MAX:%6.2lf %s
 GPRINT:removals:LAST:%6.2lf %s\n
 ';
-	break;
+        break;
 
     case 'pfq':
-	return '
+        return '
 -t %title%
 -v bits/s
 -w %width%
@@ -483,10 +482,10 @@ GPRINT:dropped:AVERAGE:%6.2lf %sbps
 GPRINT:dropped:MAX:%6.2lf %sbps
 GPRINT:dropped:LAST:%6.2lf %sbps\n
 ';
-	break;
+        break;
 
     case 'proc':
-	return '
+        return '
 -t %title%
 -v ticks/s
 -w %width%
@@ -542,8 +541,10 @@ GPRINT:rsssz:AVERAGE:%6.2lf %s
 GPRINT:rsssz:MAX:%6.2lf %s
 GPRINT:rsssz:LAST:%6.2lf %s\n
 ';
+        break;
+
     case 'mbuf':
-	return '
+        return '
 -t %title%
 -w %width%
 -h %heigth%
@@ -623,10 +624,10 @@ GPRINT:m_wait:AVERAGE:%6.2lf %s
 GPRINT:m_wait:MAX:%6.2lf %s
 GPRINT:m_wait:LAST:%6.2lf %s\n
 ';
-	break;
+        break;
 
     case 'sensor':
-	return '
+        return '
 -t %title%
 -w %width%
 -h %heigth%
@@ -642,10 +643,10 @@ GPRINT:value:AVERAGE:%3.2lf %s
 GPRINT:value:MAX:%3.2lf %s
 GPRINT:value:LAST:%3.2lf %s\n
 ';
-	break;
+        break;
 
     case 'load':
-  return '
+        return '
 -t %title%
 -w %width%
 -h %heigth%
@@ -661,19 +662,17 @@ GPRINT:load1:AVERAGE:%3.2lf %s
 GPRINT:load1:MAX:%3.2lf %s
 GPRINT:load1:LAST:%3.2lf %s\n
 ';
-  break;
+        break;
 
     case 'df':
         # todo: make free/avail choosable
-	$show = 'blocks';
-	if (isset($symon['options']['df'])) {
-	    if ($symon['options']['df'] != 'blocks') {
-		$show = 'bytes';
-	    }
-	}
+        $show = 'blocks';
+        if (isset($symon['options']['df']) && $symon['options']['df'] != 'blocks') {
+            $show = 'bytes';
+        }
 
-	if ($show == 'blocks') {
-	return '
+        if ($show == 'blocks') {
+            return '
 -v blocks
 -b 1024
 -t %title%
@@ -705,8 +704,8 @@ GPRINT:Bused:AVERAGE:%6.2lf %s
 GPRINT:Bused:MAX:%6.2lf %s
 GPRINT:Bused:LAST:%6.2lf %s\n
 ';
-	} else {
-	return '
+        } else {
+            return '
 -v bytes
 -b 1024
 -t %title%
@@ -769,10 +768,8 @@ GPRINT:Bused:LAST:%6.2lf %s\n
          */
     case 'smart':
         $show = 'raw';
-        if (isset($symon['options']['smart'])) {
-            if ($symon['options']['smart'] == 'cooked') {
-                $show = 'cooked';
-            }
+        if (isset($symon['options']['smart']) && $symon['options']['smart'] == 'cooked') {
+            $show = 'cooked';
         }
         if ($show == 'cooked') {
             return '
@@ -823,9 +820,8 @@ GPRINT:temp:LAST:\t%6.2lf %s\n
 VRULE:-1#000000
 ';
         } else {
-            $size = count($symon['color']['smart']);
-            $items = array( 'read_error_rate', 'realloc_sectors', 'spin_retries', 'air_flow_temp', 'temperature', 'realloc', 'cur_pending',
-                            'uncorr', 'sread_error_rate', 'gsense_error_rate', 'temperature2', 'freefall' );
+            $size = is_countable($symon['color']['smart']) ? count($symon['color']['smart']) : 0;
+            $items = ['read_error_rate', 'realloc_sectors', 'spin_retries', 'air_flow_temp', 'temperature', 'realloc', 'cur_pending', 'uncorr', 'sread_error_rate', 'gsense_error_rate', 'temperature2', 'freefall'];
             $def = '
 -v smart value
 -t %title%
@@ -835,11 +831,11 @@ VRULE:-1#000000
 -e %end%
 ';
             $top = '';
-            for ($item = 0; $item < count($items); $item++) {
+            foreach ($items as $item => $item) {
                 $color = $symon['color']['smart'][$item % $size];
-                $def .= 'DEF:i' .$item. '=%rrdfile%:' .$items[$item]. ':AVERAGE
+                $def .= 'DEF:i' .$item. '=%rrdfile%:' .$item. ':AVERAGE
 ';
-                $top .= 'LINE1:i' .$item . $color . ':' . $items[$item] .'
+                $top .= 'LINE1:i' .$item . $color . ':' . $item .'
 GPRINT:i' . $item . ':MIN:%6.2lf %s\g
 GPRINT:i' . $item . ':AVERAGE:\t%6.2lf %s\g
 GPRINT:i' . $item . ':MAX:\t%6.2lf %s\g
@@ -856,7 +852,7 @@ VRULE:-1#000000
         break;
 
     case 'flukso':
-	return '
+        return '
 -v watt
 -t %title%
 -w %width%
@@ -873,26 +869,28 @@ GPRINT:value:AVERAGE:%3.2lf %s
 GPRINT:value:MAX:%3.2lf %s
 GPRINT:value:LAST:%3.2lf %s\n
 ';
+        break;
 
     default:
-	return "";
-	break;
+        return "";
+        break;
     }
 }
+
 function get_combined_template($graph_type, $number) {
+    $cdef = [];
     global $symon;
-    $graph_type = strtolower($graph_type);
+    $graph_type = strtolower((string) $graph_type);
 
     switch ($graph_type) {
     case 'cpu':
     case 'cpuiow':
         $alpha = sprintf("%02x", 0xbf + floor(0x40 / $number));
-        $rrd = array('us' => 'user', 'ni' => 'nice', 'sy' => 'system',
-                     'in' => 'interrupt' , 'id' => 'idle');
+        $rrd = ['us' => 'user', 'ni' => 'nice', 'sy' => 'system', 'in' => 'interrupt', 'id' => 'idle'];
         if ($graph_type == 'cpuiow')
             $rrd['io'] = 'iowait';
 
-	$def = '-u 100
+        $def = '-u 100
 --rigid
 -v % cpu
 -t %title%
@@ -921,7 +919,7 @@ LINE1:nodata#FF0000
 
                 /* draw full color legend and average lines */
                 if ($item == 0) {
-                    if ($key == 'io') $d = 'nio'; else $d = $key;
+                    $d = $key == 'io' ? 'nio' : $key;
                     $legend .= sprintf('LINE1:%s%s:%s
 ', $d, $color, $long);
                     $legend .= sprintf('GPRINT:%s:MIN: %%6.2lf %%%%
@@ -949,7 +947,7 @@ GPRINT:%s:LAST:%%6.2lf %%%%\n
 
         if ($number > 0) {
             $t = sprintf(',%d,/', $number);
-            foreach ($cdef as $type => $s)
+            foreach (array_keys($cdef) as $type)
                 $cdef[$type] .= $t;
         }
 
@@ -970,17 +968,15 @@ CDEF:nio=100,io,-';
         break;
 
     case 'df':
-	$size = count($symon['color']['df']);
-	$color = $symon['color']['df'][0];
-	$show = 'blocks';
-	if (isset($symon['options']['df'])) {
-	    if ($symon['options']['df'] != 'blocks') {
-		$show = 'bytes';
-	    }
-	}
+        $size = is_countable($symon['color']['df']) ? count($symon['color']['df']) : 0;
+        $color = $symon['color']['df'][0];
+        $show = 'blocks';
+        if (isset($symon['options']['df']) && $symon['options']['df'] != 'blocks') {
+            $show = 'bytes';
+        }
 
-	if ($show == 'blocks') {
-	    $def= '
+        if ($show == 'blocks') {
+            $def= '
 -v blocks
 -b 1024
 -t %title%
@@ -993,27 +989,27 @@ CDEF:nodata=bf0,UN,0,*
 COMMENT:min          avg          max          last\n
 LINE1:nodata#FF0000
 ';
-	    $top = 'AREA:bf0' . $color .':%rrdwhat0% free
+            $top = 'AREA:bf0' . $color .':%rrdwhat0% free
 GPRINT:bf0:MIN:%6.2lf %s
 GPRINT:bf0:AVERAGE:%6.2lf %s
 GPRINT:bf0:MAX:%6.2lf %s
 GPRINT:bf0:LAST:%6.2lf %s\n
 ';
-	    for ($item = 1; $item < $number; $item++) {
-		$color = $symon['color']['df'][$item % $size];
+            for ($item = 1; $item < $number; $item++) {
+                $color = $symon['color']['df'][$item % $size];
 
-		$def .= 'DEF:bf'. $item. '=%rrdfile'. $item. '%:bfree:AVERAGE
+                $def .= 'DEF:bf'. $item. '=%rrdfile'. $item. '%:bfree:AVERAGE
 ';
-		$top .= 'STACK:bf' . $item . $color .':%rrdwhat'. $item .'% free
+                $top .= 'STACK:bf' . $item . $color .':%rrdwhat'. $item .'% free
 GPRINT:bf'. $item. ':MIN:%6.2lf %s
 GPRINT:bf'. $item. ':AVERAGE:%6.2lf %s
 GPRINT:bf'. $item. ':MAX:%6.2lf %s
 GPRINT:bf'. $item. ':LAST:%6.2lf %s\n
 ';
-	    }
-	    return $def . $top;
-	} else {
-	    $def= '
+            }
+            return $def . $top;
+        } else {
+            $def= '
 -v bytes
 -b 1024
 -t %title%
@@ -1027,34 +1023,34 @@ CDEF:nodata=bf0,UN,0,*
 COMMENT:min         avg        max        last\n
 LINE1:nodata#FF0000
 ';
-	    $top = 'AREA:f0' . $color .':%rrdwhat0% free
+            $top = 'AREA:f0' . $color .':%rrdwhat0% free
 GPRINT:f0:MIN:%6.2lf %sB
 GPRINT:f0:AVERAGE:%6.2lf %sB
 GPRINT:f0:MAX:%6.2lf %sB
 GPRINT:f0:LAST:%6.2lf %sB\n
 ';
-	    for ($item = 1; $item < $number; $item++) {
-		$color = $symon['color']['df'][$item % $size];
+            for ($item = 1; $item < $number; $item++) {
+                $color = $symon['color']['df'][$item % $size];
 
-		$def .= 'DEF:bf'. $item. '=%rrdfile'. $item. '%:bfree:AVERAGE
+                $def .= 'DEF:bf'. $item. '=%rrdfile'. $item. '%:bfree:AVERAGE
 CDEF:f'. $item .'=bf'. $item .',512,*
 ';
-		$top .= 'STACK:f' . $item . $color .':%rrdwhat'. $item .'% free
+                $top .= 'STACK:f' . $item . $color .':%rrdwhat'. $item .'% free
 GPRINT:f'. $item. ':MIN:%6.2lf %sB
 GPRINT:f'. $item. ':AVERAGE:%6.2lf %sB
 GPRINT:f'. $item. ':MAX:%6.2lf %sB
 GPRINT:f'. $item. ':LAST:%6.2lf %sB\n
 ';
-	    }
-	    return $def . $top;
-	}
-	break;
+            }
+            return $def . $top;
+        }
+        break;
 
     case 'io':
-	$size = count($symon['color']['io']);
-	$color = $symon['color']['io'][0];
-	$ncolor = $symon['color']['io'][$size - 1];
-	$def= '
+        $size = is_countable($symon['color']['io']) ? count($symon['color']['io']) : 0;
+        $color = $symon['color']['io'][0];
+        $ncolor = $symon['color']['io'][$size - 1];
+        $def= '
 -v bytes/s
 -t %title%
 -w %width%
@@ -1068,47 +1064,47 @@ CDEF:nodata=rb0,UN,0,*
 COMMENT:min          avg          max          last\n
 LINE1:nodata#FF0000
 ';
-	$top = 'AREA:rb0' . $color .':%rrdwhat0% read
+        $top = 'AREA:rb0' . $color .':%rrdwhat0% read
 GPRINT:rb0:MIN:%6.2lf %sBps
 GPRINT:rb0:AVERAGE:%6.2lf %sBps
 GPRINT:rb0:MAX:%6.2lf %sBps
 GPRINT:rb0:LAST:%6.2lf %sBps\n
 ';
-	$bottom = 'AREA:nwb0'. $ncolor .':%rrdwhat0% write
+        $bottom = 'AREA:nwb0'. $ncolor .':%rrdwhat0% write
 GPRINT:wb0:MIN:%6.2lf %sBps
 GPRINT:wb0:AVERAGE:%6.2lf %sBps
 GPRINT:wb0:MAX:%6.2lf %sBps
 GPRINT:wb0:LAST:%6.2lf %sBps\n
 ';
-	for ($item = 1; $item < $number; $item++) {
-	    $color = $symon['color']['io'][$item % $size];
-	    $ncolor = $symon['color']['io'][abs(($size - $item - 1) % $size)];
+        for ($item = 1; $item < $number; $item++) {
+            $color = $symon['color']['io'][$item % $size];
+            $ncolor = $symon['color']['io'][abs(($size - $item - 1) % $size)];
 
-	    $def .= 'DEF:rb'. $item. '=%rrdfile'. $item. '%:rbytes:AVERAGE
+            $def .= 'DEF:rb'. $item. '=%rrdfile'. $item. '%:rbytes:AVERAGE
 DEF:wb'. $item. '=%rrdfile'. $item. '%:wbytes:AVERAGE
 CDEF:nwb'. $item. '=wb'. $item. ',-1,*
 ';
-	    $top .= 'STACK:rb' . $item . $color .':%rrdwhat'. $item .'% read
+            $top .= 'STACK:rb' . $item . $color .':%rrdwhat'. $item .'% read
 GPRINT:rb'. $item. ':MIN:%6.2lf %sBps
 GPRINT:rb'. $item. ':AVERAGE:%6.2lf %sBps
 GPRINT:rb'. $item. ':MAX:%6.2lf %sBps
 GPRINT:rb'. $item. ':LAST:%6.2lf %sBps\n
 ';
-	    $bottom .= 'STACK:nwb'. $item . $ncolor .':%rrdwhat'. $item. '% write
+            $bottom .= 'STACK:nwb'. $item . $ncolor .':%rrdwhat'. $item. '% write
 GPRINT:wb'. $item. ':MIN:%6.2lf %sBps
 GPRINT:wb'. $item. ':AVERAGE:%6.2lf %sBps
 GPRINT:wb'. $item. ':MAX:%6.2lf %sBps
 GPRINT:wb'. $item. ':LAST:%6.2lf %sBps\n
 ';
-	}
-	return $def . $top . $bottom;
-	break;
+        }
+        return $def . $top . $bottom;
+        break;
 
     case 'iops':
-	$size = count($symon['color']['iops']);
-	$color = $symon['color']['iops'][0];
-	$ncolor = $symon['color']['iops'][$size - 1];
-	$def= '
+        $size = is_countable($symon['color']['iops']) ? count($symon['color']['iops']) : 0;
+        $color = $symon['color']['iops'][0];
+        $ncolor = $symon['color']['iops'][$size - 1];
+        $def= '
 -v io/s
 -t %title%
 -w %width%
@@ -1122,47 +1118,47 @@ CDEF:nodata=rb0,UN,0,*
 COMMENT:min       avg       max       last\n
 LINE1:nodata#FF0000
 ';
-	$top = 'AREA:rb0' . $color .':%rrdwhat0% read
+        $top = 'AREA:rb0' . $color .':%rrdwhat0% read
 GPRINT:rb0:MIN:%6.2lf %s
 GPRINT:rb0:AVERAGE:%6.2lf %s
 GPRINT:rb0:MAX:%6.2lf %s
 GPRINT:rb0:LAST:%6.2lf %s\n
 ';
-	$bottom = 'AREA:nwb0'. $ncolor .':%rrdwhat0% write
+        $bottom = 'AREA:nwb0'. $ncolor .':%rrdwhat0% write
 GPRINT:wb0:MIN:%6.2lf %s
 GPRINT:wb0:AVERAGE:%6.2lf %s
 GPRINT:wb0:MAX:%6.2lf %s
 GPRINT:wb0:LAST:%6.2lf %s\n
 ';
-	for ($item = 1; $item < $number; $item++) {
-	    $color = $symon['color']['iops'][$item % $size];
-	    $ncolor = $symon['color']['iops'][abs(($size - $item - 1) % $size)];
+        for ($item = 1; $item < $number; $item++) {
+            $color = $symon['color']['iops'][$item % $size];
+            $ncolor = $symon['color']['iops'][abs(($size - $item - 1) % $size)];
 
-	    $def .= 'DEF:rb'. $item. '=%rrdfile'. $item. '%:rxfer:AVERAGE
+            $def .= 'DEF:rb'. $item. '=%rrdfile'. $item. '%:rxfer:AVERAGE
 DEF:wb'. $item. '=%rrdfile'. $item. '%:wxfer:AVERAGE
 CDEF:nwb'. $item. '=wb'. $item. ',-1,*
 ';
-	    $top .= 'STACK:rb' . $item . $color .':%rrdwhat'. $item .'% read
+            $top .= 'STACK:rb' . $item . $color .':%rrdwhat'. $item .'% read
 GPRINT:rb'. $item. ':MIN:%6.2lf %s
 GPRINT:rb'. $item. ':AVERAGE:%6.2lf %s
 GPRINT:rb'. $item. ':MAX:%6.2lf %s
 GPRINT:rb'. $item. ':LAST:%6.2lf %s\n
 ';
-	    $bottom .= 'STACK:nwb'. $item . $ncolor .':%rrdwhat'. $item. '% write
+            $bottom .= 'STACK:nwb'. $item . $ncolor .':%rrdwhat'. $item. '% write
 GPRINT:wb'. $item. ':MIN:%6.2lf %s
 GPRINT:wb'. $item. ':AVERAGE:%6.2lf %s
 GPRINT:wb'. $item. ':MAX:%6.2lf %s
 GPRINT:wb'. $item. ':LAST:%6.2lf %s\n
 ';
-	}
-	return $def . $top . $bottom;
-	break;
+        }
+        return $def . $top . $bottom;
+        break;
 
     case "pfq":
-	$size = count($symon['color']['pfq']);
-	$color = $symon['color']['pfq'][0];
-	$ncolor = $symon['color']['pfq'][$size - 1];
-	$def = '
+        $size = is_countable($symon['color']['pfq']) ? count($symon['color']['pfq']) : 0;
+        $color = $symon['color']['pfq'][0];
+        $ncolor = $symon['color']['pfq'][$size - 1];
+        $def = '
 -v bytes/s
 -t %title%
 -w %width%
@@ -1175,44 +1171,43 @@ CDEF:idb0=0,db0,-
 CDEF:nodata=sb0,UN,0,*
 COMMENT:min          avg          max         last\n
 ';
-	$top = 'AREA:sb0'. $color. ':%rrdwhat0%/%rrdwhich0% sent
+        $top = 'AREA:sb0'. $color. ':%rrdwhat0%/%rrdwhich0% sent
 GPRINT:sb0:MIN:%6.2lf %sbps
 GPRINT:sb0:AVERAGE:%6.2lf %sbps
 GPRINT:sb0:MAX:%6.2lf %sbps
 GPRINT:sb0:LAST:%6.2lf %sbps\n
 ';
-	$bottom = 'AREA:idb0'. $ncolor. ':%rrdwhat0%/%rrdwhich0% drop
+        $bottom = 'AREA:idb0'. $ncolor. ':%rrdwhat0%/%rrdwhich0% drop
 GPRINT:db0:MIN:%6.2lf %sbps
 GPRINT:db0:AVERAGE:%6.2lf %sbps
 GPRINT:db0:MAX:%6.2lf %sbps
 GPRINT:db0:LAST:%6.2lf %sbps\n
 ';
 
-	for ($item = 1; $item < $number; $item++) {
-	    $color = $symon['color']['pfq'][$item % $size];
-	    $ncolor = $symon['color']['pfq'][abs(($size - $item - 1) % $size)];
+        for ($item = 1; $item < $number; $item++) {
+            $color = $symon['color']['pfq'][$item % $size];
+            $ncolor = $symon['color']['pfq'][abs(($size - $item - 1) % $size)];
 
-	    $def .= 'DEF:sb'. $item. '=%rrdfile'. $item. '%:sent_bytes:AVERAGE
+            $def .= 'DEF:sb'. $item. '=%rrdfile'. $item. '%:sent_bytes:AVERAGE
 DEF:db'. $item. '=%rrdfile'. $item. '%:drop_bytes:AVERAGE
 CDEF:idb'. $item. '=0,db'. $item .',-
 ';
 
-	    $top .= 'STACK:sb'. $item . $color .':%rrdwhat'. $item .'%/%rrdwhich'. $item. '% sent
+            $top .= 'STACK:sb'. $item . $color .':%rrdwhat'. $item .'%/%rrdwhich'. $item. '% sent
 GPRINT:sb'. $item .':MIN:%6.2lf %sbps
 GPRINT:sb'. $item .':AVERAGE:%6.2lf %sbps
 GPRINT:sb'. $item .':MAX:%6.2lf %sbps
 GPRINT:sb'. $item .':LAST:%6.2lf %sbps\n
 ';
-	    $bottom .= 'STACK:idb'. $item . $ncolor .':%rrdwhat'. $item. '%/%rrdwhich'. $item. '% drop
+            $bottom .= 'STACK:idb'. $item . $ncolor .':%rrdwhat'. $item. '%/%rrdwhich'. $item. '% drop
 GPRINT:db'. $item .':MIN:%6.2lf %sbps
 GPRINT:db'. $item .':AVERAGE:%6.2lf %sbps
 GPRINT:db'. $item .':MAX:%6.2lf %sbps
 GPRINT:db'. $item .':LAST:%6.2lf %sbps\n
 ';
-	}
-	return $def . $top . $bottom;
-	break;
+        }
+        return $def . $top . $bottom;
+        break;
     }
 }
-
 ?>

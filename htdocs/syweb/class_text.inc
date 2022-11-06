@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (c) 2003-2010 Willem Dijkstra
+ * Copyright (c) 2003-2022 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -34,33 +34,32 @@
  *
  * Layout item that holds text to be printed verbatim
  */
-require_once('class_vars.inc');
-require_once('class_lexer.inc');
+require_once(__DIR__ . '/class_vars.inc');
+require_once(__DIR__ . '/class_lexer.inc');
 
 class Text {
-    var $text;
-
-    function Text($text='') {
-	$this->text = $text;
+    function __construct($text='')
+    {
+        $this->text = $text;
     }
 
     function parse(&$lexer) {
-	$token = $lexer->next_token();
-	$this->text = $token;
+        $token = $lexer->next_token();
+        $this->text = $token;
     }
 
     function render() {
-	print $this->text;
+        print $this->text;
     }
 
     function _display() {
-	print "<pre>";
-	print "\xa text \"".$this->text."\";";
-	print "</pre>";
+        print "<pre>";
+        print "\xa text \"".$this->text."\";";
+        print "</pre>";
     }
 
     function _test() {
-	$this->_display();
+        $this->_display();
     }
 }
 ?>

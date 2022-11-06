@@ -1,15 +1,15 @@
 <?php
-require_once("class_session.inc");
-require_once("class_layout.inc");
-require_once("class_metric.inc");
-require_once("metric_template.inc");
+require_once(__DIR__ . "/class_session.inc");
+require_once(__DIR__ . "/class_layout.inc");
+require_once(__DIR__ . "/class_metric.inc");
+require_once(__DIR__ . "/metric_template.inc");
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
 $req_list = $session->getrequest("list");
 if (isset($req_list)) {
-    $layout_hosts = array();
+    $layout_hosts = [];
     $host_dir = dir($symon['host_tree']);
     while ($host = $host_dir->read()) {
         if ($host != "." &&
@@ -19,7 +19,7 @@ if (isset($req_list)) {
         }
     }
     sort($layout_hosts);
-    print json_encode($layout_hosts);
+    print json_encode($layout_hosts, JSON_THROW_ON_ERROR);
     return;
 }
 

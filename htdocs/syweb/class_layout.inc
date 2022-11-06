@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (c) 2003-2010 Willem Dijkstra
+ * Copyright (c) 2003-2022 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -36,19 +36,19 @@
  * - provide a default layout with basic graphs on the host tree if no layout
  *   was specified
  */
-require_once('class_vars.inc');
-require_once('class_graph.inc');
-require_once('class_text.inc');
-require_once('class_lexer.inc');
-require_once('setup.inc');
-require_once('tools.inc');
+require_once(__DIR__ . '/class_vars.inc');
+require_once(__DIR__ . '/class_graph.inc');
+require_once(__DIR__ . '/class_text.inc');
+require_once(__DIR__ . '/class_lexer.inc');
+require_once(__DIR__ . '/setup.inc');
+require_once(__DIR__ . '/tools.inc');
 
 class Layout {
-    var $groups;
-    var $groupvars;
+    public $groups;
+    public $groupvars;
 
-    function Layout() {
-	global $symon;
+    function __construct() {
+        global $symon;
         global $session;
 
         $name = $session->get("layout");
@@ -59,17 +59,17 @@ class Layout {
         $grep = $session->get("grep");
         $timesize = $session->getparm_timesize();
 
-	$this->_reset();
+        $this->_reset();
 
-	if ($name != '') {
-	    if (!isset($symon["layout_dir"])) {
-		config_error("layout_dir", "is not set");
-		return 0;
-	    }
-	    if (!is_dir($symon["layout_dir"])) {
-		config_error("layout_dir", "does not point to a directory");
-		return 0;
-	    }
+        if ($name != '') {
+            if (!isset($symon["layout_dir"])) {
+                config_error("layout_dir", "is not set");
+                return 0;
+            }
+            if (!is_dir($symon["layout_dir"])) {
+                config_error("layout_dir", "does not point to a directory");
+                return 0;
+            }
 
             if (isset($symon["host_layouts"]) &&
                 ($symon["host_layouts"] > 0) &&
@@ -78,42 +78,42 @@ class Layout {
             } else {
                 $this->_load($name);
             }
-	} else {
-	    $this->_generate_default($grep, $timesize);
-	}
+        } else {
+            $this->_generate_default($grep, $timesize);
+        }
 
-	if (!isset($this->groups)) {
-	    runtime_error('layout: no valid layout selected');
-	    return 0;
-	}
+        if ($this->groups === null) {
+            runtime_error('layout: no valid layout selected');
+            return 0;
+        }
     }
 
     function _generate_default($grep, $timesize) {
-	global $symon;
+        global $symon;
 
-	if (!is_dir($symon["host_tree"])) {
-	    config_error("host_tree", "does not point to a directory");
-	    return 0;
-	}
+        if (!is_dir($symon["host_tree"])) {
+            config_error("host_tree", "does not point to a directory");
+            return 0;
+        }
 
-	$root_dir = dir($symon["host_tree"]);
-	while ($host = $root_dir->read()) {
+        $root_dir = dir($symon["host_tree"]);
+        while ($host = $root_dir->read()) {
             $this->_generate_host($host, $grep, $timesize);
         }
 
-	if (!isset($this->groups)) {
-	    runtime_error('layout: need $symon["host_tree"]/hostname/cpu0.rrd like files to generate the default layout - none found.');
-	    return 0;
-	}
+        if ($this->groups === null) {
+            runtime_error('layout: need $symon["host_tree"]/hostname/cpu0.rrd like files to generate the default layout - none found.');
+            return 0;
+        }
     }
 
     function _generate_host($machine, $grep, $timesize) {
-	global $symon;
+        global $symon;
 
-	if (!is_dir($symon["host_tree"])) {
-	    config_error("host_tree", "does not point to a directory");
-	    return 0;
-	}
+        if (!is_dir($symon["host_tree"])) {
+            config_error("host_tree", "does not point to a directory");
+            return 0;
+        }
 
         if (is_file($symon["host_tree"]."/".$machine)) {
             runtime_error('$symon["host_tree"] should contain machine directories, not files. ($symon["host_tree"]/cpu0.rrd => $symon["host_tree"]/localhost/cpu0.rrd)');
@@ -129,7 +129,7 @@ class Layout {
             $this->_add_group($groupvars);
             /* get all graphs */
             $graph_dir = dir($symon["host_tree"].'/'.$machine);
-            $files = array();
+            $files = [];
             while ($item = $graph_dir->read()) {
                 if ($item != '.' &&
                     $item != '..' &&
@@ -142,8 +142,8 @@ class Layout {
             /* get combined graphs */
             foreach ($symon['combine'] as $type => $enabled) {
                 if ($enabled) {
-                    $combine = array();
-                    $newfiles = array();
+                    $combine = [];
+                    $newfiles = [];
                     foreach ($files as $key => $item) {
                         if (preg_match("/^".$type."[0-9_]/", $item)) {
                             $combine[] = $item;
@@ -154,12 +154,12 @@ class Layout {
 
                     $files = $newfiles;
 
-                    if (count($combine)) {
+                    if ($combine !== []) {
                         $v = new Vars();
                         foreach ($combine as $key => $item) {
                             $v->set('rrdfile'.$key, $symon["host_tree"].'/'.$machine.'/'.$item);
                         }
-			$v->set('title', $type.' of '.$machine);
+                        $v->set('title', $type.' of '.$machine);
                         $v->set('drilldown', 'layout='.$machine.'&grep='.$type.'&split='.$type.'&'.$timesize);
                         $g = new Graph($groupvars);
                         $g->set_graph_vars($v);
@@ -180,153 +180,148 @@ class Layout {
     }
 
     function _add_group(&$vars) {
-	if (strtolower(get_class($vars)) != 'vars') {
-	    print_r($vars);
-	    runtime_error('layout: internal: add_group(vars) - vars are not variables');
-	}
+        if (strtolower(get_class($vars)) != 'vars') {
+            print_r($vars);
+            runtime_error('layout: internal: add_group(vars) - vars are not variables');
+        }
 
-	if (!$vars->defp('name')) {
-	    $this->_display();
-	    runtime_error('layout: need a valid group name for a group to add');
-	}
+        if (!$vars->defp('name')) {
+            $this->_display();
+            runtime_error('layout: need a valid group name for a group to add');
+        }
 
-	$name = $vars->get('name');
-	if (isset($this->groupvars[$name])) {
-	    $this->_display();
-	    runtime_error("layout: group $name redefined");
-	}
-	$this->groupvars[$name] = $vars;
-	$this->groups[$name] = array();
+        $name = $vars->get('name');
+        if (isset($this->groupvars[$name])) {
+            $this->_display();
+            runtime_error("layout: group $name redefined");
+        }
+        $this->groupvars[$name] = $vars;
+        $this->groups[$name] = [];
     }
 
     function _add_item($groupname, &$value) {
-	if (!isset($this->groupvars[$groupname])) {
-	    $this->_display();
-	    runtime_error("layout: cannot add item $value : group $groupname has not been defined");
-	}
-	array_push($this->groups[$groupname], $value);
+        if (!isset($this->groupvars[$groupname])) {
+            $this->_display();
+            runtime_error("layout: cannot add item $value : group $groupname has not been defined");
+        }
+        $this->groups[$groupname][] = $value;
     }
 
     function _reset() {
-	/* reset current layout */
-	unset($this->groups);
-	unset($this->groupvars);
+        /* reset current layout */
+        unset($this->groups);
+        unset($this->groupvars);
     }
 
     function _load($name) {
-	global $symon;
+        $groupname = null;
+        global $symon;
 
-	if ($name == '' || $name == 'default' || $name == 'empty') {
-	    runtime_error('layout: need a valid layout name to load');
-	    return 0;
-	}
+        if ($name == '' || $name == 'default' || $name == 'empty') {
+            runtime_error('layout: need a valid layout name to load');
+            return 0;
+        }
 
-	$name = normalise_filename($name);
-	$file = $symon["layout_dir"].'/'.$name.'.layout';
+        $name = normalise_filename($name);
+        $file = $symon["layout_dir"].'/'.$name.'.layout';
 
-	$lexer = new Lexer();
-	$lexer->load($name);
-	$groupvars = 0;
+        $lexer = new Lexer();
+        $lexer->load($name);
+        $groupvars = 0;
 
-	$token = $lexer->next_token();
-	do {
-	    if ($token === 0) {
-		$token_string = '';
-	    } else {
-		$token_string = $token;
-	    }
+        $token = $lexer->next_token();
+        do {
+            $token_string = $token === 0 ? '' : $token;
 
-	    switch ($token_string) {
-	    case 'group':
-		$groupvars = new Vars();
-		$groupvars->parse($lexer);
-		$lexer->parse_semicolon();
-		$this->_add_group($groupvars);
-		$groupname = $groupvars->get('name');
-		break;
+            switch ($token_string) {
+            case 'group':
+                $groupvars = new Vars();
+                $groupvars->parse($lexer);
+                $lexer->parse_semicolon();
+                $this->_add_group($groupvars);
+                $groupname = $groupvars->get('name');
+                break;
 
-	    case 'graph':
-		$graph = new Graph($groupvars);
-		$graph->parse($lexer);
-		$lexer->parse_semicolon();
-		$this->_add_item($groupname, $graph);
-		break;
+            case 'graph':
+                $graph = new Graph($groupvars);
+                $graph->parse($lexer);
+                $lexer->parse_semicolon();
+                $this->_add_item($groupname, $graph);
+                break;
 
-	    case 'text':
-		$text = new Text();
-		$text->parse($lexer);
-		$lexer->parse_semicolon();
-		$this->_add_item($groupname, $text);
-		break;
+            case 'text':
+                $text = new Text();
+                $text->parse($lexer);
+                $lexer->parse_semicolon();
+                $this->_add_item($groupname, $text);
+                break;
 
-	    default:
-		$lexer->parse_error('Expected group|graph|text');
-		break;
-	    }
+            default:
+                $lexer->parse_error('Expected group|graph|text');
+                break;
+            }
 
-	    $token = $lexer->next_token();
-	} while (!$lexer->is_eof());
+            $token = $lexer->next_token();
+        } while (!$lexer->is_eof());
 
-	if (isset($symon['layout_debug'])) {
-	    $this->_display();
-	}
+        if (isset($symon['layout_debug'])) {
+            $this->_display();
+        }
     }
 
     function render() {
-	reset($this->groups);
-	if (is_array($this->groups)) {
-	    foreach($this->groups as $group => $items) {
-		if ($group != '') {
-			print '<div class="group">
+        reset($this->groups);
+        if (is_array($this->groups)) {
+            foreach($this->groups as $group => $items) {
+                if ($group != '') {
+                    print '<div class="group">
 <h3 class="header"><a name="'. $group . '">'. $group. '</a></h3>
 </div>
 ';
-		}
-		reset($items);
-		foreach($items as $item) {
-		    $item->render();
-		}
-		print '<div class="item-footer"></div>
+                }
+                reset($items);
+                foreach($items as $item) {
+                    $item->render();
+                }
+                print '<div class="item-footer"></div>
 ';
-	    }
-	}
+            }
+        }
     }
 
     function getgrouptitles() {
-	$a = array();
-	if (is_array($this->groups)) {
-	    reset($this->groups);
-	    foreach($this->groups as $group => $value) {
-		array_push($a, $group);
-	    }
-	}
-	return $a;
+        $a = [];
+        if (is_array($this->groups)) {
+            reset($this->groups);
+            $a = array_keys($this->groups);
+        }
+        return $a;
     }
 
     function _display() {
-	print "<pre>";
-	if (is_array($this->groups)) {
-	    reset($this->groups);
-	    foreach($this->groups as $group => $items) {
-		print "\xa\xa group ";
-		$vars = $this->groupvars[$group]->tostring();
-		if (strlen($vars) > 0) {
-		    print $vars;
-		}
-		print ";";
-		foreach ($items as $key => $value) {
-		    print $value->_display();
-		}
-	    }
-	}
-	print "</pre>";
+        print "<pre>";
+        if (is_array($this->groups)) {
+            reset($this->groups);
+            foreach($this->groups as $group => $items) {
+                print "\xa\xa group ";
+                $vars = $this->groupvars[$group]->tostring();
+                if (strlen((string) $vars) > 0) {
+                    print $vars;
+                }
+                print ";";
+                foreach ($items as $key => $value) {
+                    print $value->_display();
+                }
+            }
+        }
+        print "</pre>";
     }
 
     function _test() {
-	print "\xa layout definition:";
-	$this->_display();
-	print "\xa\xa render layout:";
-	$this->render();
+        print "\xa layout definition:";
+        $this->_display();
+        print "\xa\xa render layout:";
+        $this->render();
     }
 }
 ?>

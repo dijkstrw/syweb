@@ -1,13 +1,13 @@
 <?php
-require_once("class_session.inc");
-require_once("class_layout.inc");
+require_once(__DIR__ . "/class_session.inc");
+require_once(__DIR__ . "/class_layout.inc");
 
-$layouts = array();
+$layouts = [];
 
 /* generate single host layouts */
 if (isset($symon['host_layouts']) &&
     ($symon['host_layouts'] > 0)) {
-    $layout_hosts = array();
+    $layout_hosts = [];
     $host_dir = dir($symon['host_tree']);
     while ($host = $host_dir->read()) {
         if ($host != "." &&
@@ -21,25 +21,25 @@ if (isset($symon['host_layouts']) &&
 }
 /* layouts from disk */
 if (isset($symon['layout_dir'])) {
-    $layout_files = array();
+    $layout_files = [];
     $layout_dir = dir($symon['layout_dir']);
     while ($layout = $layout_dir->read()) {
-	$file_layout = $symon['layout_dir'].'/'.$layout;
-	$extension = get_extension($layout);
-	$layout = basename($layout, '.layout');
-	if (is_readable($file_layout) && $extension == 'layout') {
+        $file_layout = $symon['layout_dir'].'/'.$layout;
+        $extension = get_extension($layout);
+        $layout = basename($layout, '.layout');
+        if (is_readable($file_layout) && $extension == 'layout') {
             $layout_files[] = $layout;
-	}
+        }
     }
     sort($layout_files);
     if (isset($symon['layout_first']) &&
         ($symon['layout_first'] == 1))
-        $layouts = array_merge($layout_files, $layouts);
+        $layouts = [...$layout_files, ...$layouts];
     else
-        $layouts = array_merge($layouts, $layout_files);
+        $layouts = [...$layouts, ...$layout_files];
 }
 
-if (count($layouts) > 0) {
+if ($layouts !== []) {
     foreach ($layouts as $layout) {
         $symon['defaults']['layout']['namedvalues'][$layout] = $layout;
     }
@@ -75,47 +75,54 @@ $hidden = '';
    <table align="right" class="controls">
     <tr>
 <?php
-    if (count($layouts) > 0) {
+if ($layouts !== []) {
 ?>
      <td class="boldright">layout</td>
      <td>
       <select size=1 name="layout">
-<?php	$session->printoptions('layout',
-	    $symon['defaults']['layout']['namedvalues']); ?>
+<?php
+$session->printoptions('layout',
+                       $symon['defaults']['layout']['namedvalues']);
+?>
       </select>
      </td>
-<?php   } ?>
+<?php
+}
+?>
     <td class="boldright">timespan</td>
     <td>
      <select size=1 name="timespan">
-<?php	$values = array();
+<?php
+$values = [];
+foreach ($symon['defaults']['timespan']['namedvalues'] as
+         $key => $value) {
+    $values[$key] = $key;
+}
 
-	foreach ($symon['defaults']['timespan']['namedvalues'] as
-	    $key => $value) {
-		$values[$key] = $key;
-	}
-
-	$session->printoptions('timespan', $values); ?>
+$session->printoptions('timespan', $values);
+?>
      </select>
     </td>
 
     <td class="boldright">size</td>
     <td>
      <select size=1 name="size">
-<?php	$values = array();
+<?php
+$values = [];
+foreach ($symon['defaults']['size']['namedvalues'] as $key => $value) {
+    $values[$key] = $key;
+}
 
-	foreach ($symon['defaults']['size']['namedvalues'] as $key => $value) {
-		$values[$key] = $key;
-	}
-
-	$session->printoptions('size', $values); ?>
+$session->printoptions('size', $values);
+?>
      </select>
     </td>
 
     <td><input type="submit" value="redraw"></td>
   </tr>
 <?php
-	if ($session->get('timespan') == 'custom') { ?>
+if ($session->get('timespan') == 'custom') {
+?>
   <tr>
     <td>&nbsp;</td>
     <td class="boldright">timespan:</td>
@@ -127,14 +134,15 @@ $hidden = '';
 		echo $session->get("end") ?>"></td>
   </tr>
 <?php
-	} else {
-		$hidden = '<input type="hidden" name="start" value="' .
-		    $session->get("start") . '">' . "\n" .
-		    '<input type="hidden" name="end" value="' .
-		    $session->get("end") . '">';
-	}
+} else {
+    $hidden = '<input type="hidden" name="start" value="' .
+            $session->get("start") . '">' . "\n" .
+            '<input type="hidden" name="end" value="' .
+            $session->get("end") . '">';
+}
 
-	if ($session->get('size') == 'custom') { ?>
+if ($session->get('size') == 'custom') {
+?>
   <tr>
     <td>&nbsp;</td>
     <td class="boldright">size:</td>
@@ -146,21 +154,21 @@ $hidden = '';
 		echo $session->get("heigth") ?>"></td>
   </tr>
 <?php
-	} else {
-		$hidden .= '<input type="hidden" name="width" value="' .
+} else {
+    $hidden .= '<input type="hidden" name="width" value="' .
 		    $session->get("width") . '">' . "\n" .
 		    '<input type="hidden" name="heigth" value="' .
 		    $session->get("heigth") . '">';
-	}
+}
 
-        if ($session->get("split"))
-            echo '<input type="hidden" name="split" value="'.$session->get("split").'">';
-        if ($session->get("grep"))
-            echo '<input type="hidden" name="grep" value="'.$session->get("grep").'">';
+if ($session->get("split"))
+    echo '<input type="hidden" name="split" value="'.$session->get("split").'">';
+if ($session->get("grep"))
+    echo '<input type="hidden" name="grep" value="'.$session->get("grep").'">';
 
-	if ($hidden) {
-		echo $hidden;
-	}
+if ($hidden !== '' && $hidden !== '0') {
+    echo $hidden;
+}
 ?>
    </table>
   </form>
@@ -169,32 +177,32 @@ $hidden = '';
 </table>
 
 <?php
-        $l = new Layout();
+$l = new Layout();
 
-// get machines
-        $gts = $l->getgrouptitles();
+/* get machines */
+$gts = $l->getgrouptitles();
 
-	$n = count($gts);
-	sort($gts);
+$n = is_countable($gts) ? count($gts) : 0;
+sort($gts);
 
-	if ($n > 1) {
-		echo '<div class="groups" width="100%">', "\n";
+if ($n > 1) {
+    echo '<div class="groups" width="100%">', "\n";
 
-		for ($i = 0; $i < $n; $i++) {
-			echo '<a href="index.php#' . $gts[$i] . '">' .
-			    $gts[$i] . '</a>';
+    for ($i = 0; $i < $n; $i++) {
+        echo '<a href="index.php#' . $gts[$i] . '">' .
+            $gts[$i] . '</a>';
 
-			if ($i != $n - 1) {
-				echo ' || ';
-			}
-		}
+        if ($i != $n - 1) {
+            echo ' || ';
+        }
+    }
 
-		echo "</div>\n";
-	}
+    echo "</div>\n";
+}
 ?>
 
 <?php
-	$l->render($session);
+	$l->render();
 ?>
 </body>
 </html>

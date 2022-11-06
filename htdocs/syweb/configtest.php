@@ -1,17 +1,17 @@
 <?php
-require_once("setup.inc");
-require_once("tools.inc");
+require_once(__DIR__ . "/setup.inc");
+require_once(__DIR__ . "/tools.inc");
 
 if (isset($symon['layout_dir'])) {
     $layout_dir = dir($symon['layout_dir']);
-    $layouts = array();
+    $layouts = [];
     while ($layout = $layout_dir->read()) {
-	$file_layout = $symon['layout_dir'].'/'.$layout;
-	$extension = get_extension($layout);
-	$layout = basename($layout, '.layout');
-	if (is_file($file_layout) && $extension == 'layout') {
-	    $symon['defaults']['layout']['namedvalues'][$layout] = $layout;
-	}
+        $file_layout = $symon['layout_dir'].'/'.$layout;
+        $extension = get_extension($layout);
+        $layout = basename($layout, '.layout');
+        if (is_file($file_layout) && $extension == 'layout') {
+            $symon['defaults']['layout']['namedvalues'][$layout] = $layout;
+        }
     }
     $symon['defaults']['layout']['namedvalues']['default'] = 'default';
 }
@@ -27,61 +27,58 @@ $symon['metric_debug']=1;
 
 print '<pre>Printing apache configuration: ';
 print "\xa".' server = ';
-if (isset($HTTP_SERVER_VARS["SERVER_SIGNATURE"])) {
-	if (preg_match("/.*Apache\/([0-9.]+)/i", $HTTP_SERVER_VARS["SERVER_SIGNATURE"], $match)) {
+if (isset($_SERVER["SERVER_SIGNATURE"])) {
+	if (preg_match("/.*Apache\/([0-9.]+)/i", (string) $_SERVER["SERVER_SIGNATURE"], $match)) {
 		print "apache v".$match[1];
 	} else {
-		print "unknown (".$HTTP_SERVER_VARS["SERVER_SIGNATURE"].")";
+		print "unknown (".$_SERVER["SERVER_SIGNATURE"].")";
 	}
 } else {
 	print "unknown";
 }
 print "\xa".' php = ' . PHP_VERSION;
 print "\xa".' document_root = ';
-if (isset($HTTP_SERVER_VARS["DOCUMENT_ROOT"])) {
-	print $HTTP_SERVER_VARS["DOCUMENT_ROOT"].' ';
-	if ($HTTP_SERVER_VARS["DOCUMENT_ROOT"] == '/htdocs') {
+if (isset($_SERVER["DOCUMENT_ROOT"])) {
+	print $_SERVER["DOCUMENT_ROOT"].' ';
+	if ($_SERVER["DOCUMENT_ROOT"] == '/htdocs') {
 		print "(chrooted?)";
 	}
 }
 print "\xa".'done</pre>';
 
 print "<pre>Testing session: ";
-require_once("class_session.inc");
+require_once(__DIR__ . "/class_session.inc");
 $session->_test();
 print "\xa"."done</pre>";
 
 print "<pre>Testing rrdtool: ";
-require_once("class_rrdtool.inc");
+require_once(__DIR__ . "/class_rrdtool.inc");
 $r = new RRDTool();
 $r->_test();
 print "\xa"."done</pre>";
 
 print "<pre>Testing cache: ";
-require_once("class_cache.inc");
+require_once(__DIR__ . "/class_cache.inc");
 $cache->_test();
 print "\xa"."done</pre>";
 
 print "<pre>Testing lexer: ";
-require_once("class_lexer.inc");
+require_once(__DIR__ . "/class_lexer.inc");
 $lp = new Lexer();
 $lp->_test();
 print "\xa"."done</pre>";
 
 print "<pre>Testing layout: ";
-require_once("class_layout.inc");
+require_once(__DIR__ . "/class_layout.inc");
 $layout = $session->get('layout');
 print $layout;
-if ($layout == 'default') {
-    $l = new Layout('', $session->get('grep'));
-} else {
-    $l = new Layout($layout, $session->get('grep'));
-}
+$l = $layout == 'default' ? new Layout('', $session->get('grep')) : new Layout($layout, $session->get('grep'));
 $l->_test();
 print "\xa"."done</pre>";
 
 print "<pre>Testing metrics: ";
 $machines = $l->getgrouptitles();
-require_once("class_metric.inc");
+require_once(__DIR__ . "/class_metric.inc");
 $m = new Metric($machines[0], "cpu", -500, -5, 5);
 $m->render();
+?>

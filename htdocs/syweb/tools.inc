@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (c) 2003-2010 Willem Dijkstra
+ * Copyright (c) 2003-2022 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -29,34 +29,34 @@
  *
  */
 
-require_once("setup.inc");
-require_once("class_vars.inc");
+require_once(__DIR__ . "/setup.inc");
+require_once(__DIR__ . "/class_vars.inc");
 
 function hash2cmdline(&$args) {
     reset($args);
     $cmdline = '';
 
     foreach($args as $key => $value) {
-	$cmdline .= " ".escapeshellarg($value);
+        $cmdline .= " ".escapeshellarg((string) $value);
     }
 
     return $cmdline;
 }
 
 function get_extension($filename) {
-    preg_match("/\.([^\.]+)$/", $filename, $match);
+    preg_match("/\.([^\.]+)$/", (string) $filename, $match);
     if (isset($match[1])) {
-	return $match[1];
+        return $match[1];
     } else {
-	return '';
+        return '';
     }
 }
 
 function normalise_filename($filename) {
     /* remove basename and trailing extension from filename */
-    $filename = basename($filename);
+    $filename = basename((string) $filename);
     if (preg_match("/^([^\.]+)/", $filename, $match)) {
-	$filename = $match[1];
+        $filename = $match[1];
     }
     /* remove all but lowercase, digits and minus */
     $filename = preg_replace("/[^a-z0-9_-]/", '', $filename);
@@ -75,35 +75,35 @@ function parse_filename($name, $filename, $index='') {
     $r = new Vars();
 
     if (preg_match("/^(.*\/)?(mem|pf|pfs|debug|mbuf).rrd$/",
-                   $filename, $match)) {
+                   (string) $filename, $match)) {
         /* simple form; rrdtype only */
         $r->def('rrdtype'. $index, $match[2]);
         $r->def('title'. $index,
-                         $match[2] . ' of ' . $name);
-    } else if (preg_match("/^(.*\/)?(cpu|cpuiow)([0-9]{0,2}).rrd$/",
-                          $filename, $match)) {
+                $match[2] . ' of ' . $name);
+    } elseif (preg_match("/^(.*\\/)?(cpu|cpuiow)(\\d{0,2}).rrd\$/",
+                         (string) $filename, $match)) {
         /* <name><number>.rrd */
         $r->def('rrdtype'. $index, $match[2]);
         $r->def('title'. $index,
-                         $match[2].'('.$match[3].') of '. $name);
-    } else if (preg_match("/^(.*\/)?(if|pfq|proc)_([A-Za-z\.-]+)([\.0-9]{0,4}).rrd$/",
-                          $filename, $match)) {
+                $match[2].'('.$match[3].') of '. $name);
+    } elseif (preg_match("/^(.*\/)?(if|pfq|proc)_([A-Za-z\.-]+)([\.0-9]{0,4}).rrd$/",
+                         (string) $filename, $match)) {
         /* <name>_<identifier><number>.rrd */
         $r->def('rrdtype'. $index, $match[2]);
         $r->def('rrdwhat'. $index, $match[3]);
         $r->def('rrdwhich'. $index, $match[4]);
         $r->def('title'. $index,
-                         $match[2].'('.$match[3].$match[4].') of '. $name);
-    } else if (preg_match("/^(.*\/)?(pfq)_([a-z0-9\.-]+)_([a-z0-9_\.-]+).rrd$/",
-                          $filename, $match)) {
+                $match[2].'('.$match[3].$match[4].') of '. $name);
+    } elseif (preg_match("/^(.*\/)?(pfq)_([a-z0-9\.-]+)_([a-z0-9_\.-]+).rrd$/",
+                         (string) $filename, $match)) {
         /* pfq_<identifier1>_<identifier2>.rrd */
         $r->def('rrdtype'. $index, $match[2]);
         $r->def('rrdwhat'. $index, $match[3]);
         $r->def('rrdwhich'. $index, $match[4]);
         $r->def('title'. $index,
-                         $match[2].'('.$match[3].'/'.$match[4].') of '. $name);
-    } else if (preg_match("/^(.*\/)?(io|iops|df)([0-9]{0,2})_([A-Za-z0-9_\.-]+).rrd$/",
-                          $filename, $match)) {
+                $match[2].'('.$match[3].'/'.$match[4].') of '. $name);
+    } elseif (preg_match("/^(.*\\/)?(io|iops|df)(\\d{0,2})_([A-Za-z0-9_\\.-]+).rrd\$/",
+                         (string) $filename, $match)) {
         /* <diskstream><version>_<identifier>.rrd */
         $r->def('rrdtype'. $index, $match[2].$match[3]);
         if ($symon['options']['driveserial'] &&
@@ -112,23 +112,23 @@ function parse_filename($name, $filename, $index='') {
         }
         $r->def('rrdwhat'. $index, $match[4]);
         $r->def('title'. $index,
-                         $match[2].'('.$match[4].') of '. $name);
-    } else if (preg_match("/^(.*\/)?(sensor)_([a-z]+[0-9]{1,2}).([a-z]+[0-9]{1,2}).rrd$/",
-                          $filename, $match)) {
+                $match[2].'('.$match[4].') of '. $name);
+    } elseif (preg_match("/^(.*\\/)?(sensor)_([a-z]+\\d{1,2}).([a-z]+\\d{1,2}).rrd\$/",
+                         (string) $filename, $match)) {
         /* sensor_<name>.<name>.rrd */
         $r->def('rrdtype'. $index, $match[2]);
         $r->def('rrdwhat'. $index, $match[3]);
         $r->def('rrdwhich'. $index, $match[4]);
         $r->def('title'. $index,
-                         $match[2].'('.$match[3].'.'.$match[4].') of '. $name);
-    } else if (preg_match("/^(.*\/)?(load)([0-9]{0,2}).rrd$/",
-                          $filename, $match)) {
+                $match[2].'('.$match[3].'.'.$match[4].') of '. $name);
+    } elseif (preg_match("/^(.*\\/)?(load)(\\d{0,2}).rrd\$/",
+                         (string) $filename, $match)) {
         /* load_<name>.<name>.rrd */
         $r->def('rrdtype'. $index, $match[2]);
         $r->def('title'. $index,
-                         $match[2].' of '. $name);
-    } else if (preg_match("/^(.*\/)?(smart)_([a-zA-Z][A-Za-z0-9_-]+).rrd$/",
-                          $filename, $match)) {
+                $match[2].' of '. $name);
+    } elseif (preg_match("/^(.*\/)?(smart)_([a-zA-Z][A-Za-z0-9_-]+).rrd$/",
+                         (string) $filename, $match)) {
         /* smart_<name>.rrd */
         $r->def('rrdtype'. $index, $match[2]);
         if ($symon['options']['driveserial'] &&
@@ -137,14 +137,14 @@ function parse_filename($name, $filename, $index='') {
         }
         $r->def('rrdwhat'. $index, $match[3]);
         $r->def('title'. $index,
-                         $match[2].'('.$match[3].') of '. $name);
-    } else if (preg_match("/^(.*\/)?(flukso)_([0-9a-f]{32}).rrd$/",
-                          $filename, $match)) {
+                $match[2].'('.$match[3].') of '. $name);
+    } elseif (preg_match("/^(.*\/)?(flukso)_([0-9a-f]{32}).rrd$/",
+                         (string) $filename, $match)) {
         /* sensor_<name>.<name>.rrd */
         $r->def('rrdtype'. $index, $match[2]);
         $r->def('rrdwhat'. $index, $match[3]);
         $r->def('title'. $index,
-                         $match[2].'('.$match[3].') of '. $name);
+                $match[2].'('.$match[3].') of '. $name);
     } else {
         warning('cannot determine rrd type from filename "'.$filename.'"');
     }
@@ -156,17 +156,13 @@ function save($filename, &$data) {
     $fh = fopen($filename, 'w');
 
     if (!$fh) {
-	runtime_error('tools: cannot open file "'.$filename.'" for writing');
-	return 0;
+        runtime_error('tools: cannot open file "'.$filename.'" for writing');
+        return 0;
     }
 
-    if (is_array($data)) {
-	$mydata = join("\xa", $data);
-    } else {
-	$mydata = $data;
-    }
+    $mydata = is_array($data) ? implode("\xa", $data) : $data;
 
-    $result = fwrite($fh, $mydata);
+    $result = fwrite($fh, (string) $mydata);
 
     fflush($fh);
     fclose($fh);
@@ -180,8 +176,8 @@ function load($filename) {
     $fh = fopen($filename, 'r');
 
     if (!$fh) {
-	runtime_error('tools: cannot open file "'.$filename.'" for reading');
-	return 0;
+        runtime_error('tools: cannot open file "'.$filename.'" for reading');
+        return 0;
     }
 
     $data = fread($fh, $symon['loadbuffer']);
@@ -191,14 +187,14 @@ function load($filename) {
     return $data;
 }
 
-function config_error($item, $problem) {
+function config_error($item, $problem): never {
     global $symon;
     print("\xa\xa".'<b>check setup.inc: $symon["'.$item.'"]="'.
-	$symon[$item].'" '.$problem);
+          $symon[$item].'" '.$problem);
     exit(1);
 }
 
-function runtime_error($problem) {
+function runtime_error($problem): never {
     print("\xa\xa<b>".$problem.'</b>');
     error_log($problem);
     exit(1);
@@ -207,5 +203,12 @@ function runtime_error($problem) {
 function warning($problem) {
     print("\xa\xa<b>".$problem.'</b>');
     error_log($problem);
+}
+
+/* Polyfill for PHP 4 - PHP 7 */
+if (!function_exists('str_contains')) {
+    function str_contains (string $haystack, string $needle) {
+        return empty($needle) || strpos($haystack, $needle) !== false;
+    }
 }
 ?>

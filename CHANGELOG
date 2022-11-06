@@ -1,6 +1,11 @@
-04/02/2015 -
+06/11/2022 - 0.67
+
+   - Update php to 8.0. We include a polyfill for one function if
+     running under 7.4.
 
    - Allow . in interface names for vlans (Damien Degois)
+
+   - Update README and install_rrdtool.sh.
 
 16/04/2014 - 0.66
 

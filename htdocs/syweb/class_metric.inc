@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (c) 2003-2014 Willem Dijkstra
+ * Copyright (c) 2003-2022 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -34,20 +34,20 @@
  *
  * Generates rrdtool recipes by rewriting a template using a set of variables.
  */
-require_once('class_session.inc');
-require_once('class_cache.inc');
-require_once('setup.inc');
-require_once('class_vars.inc');
-require_once('metric_template.inc');
-require_once('tools.inc');
-require_once('class_rrdtool.inc');
+require_once(__DIR__ . '/class_session.inc');
+require_once(__DIR__ . '/class_cache.inc');
+require_once(__DIR__ . '/setup.inc');
+require_once(__DIR__ . '/class_vars.inc');
+require_once(__DIR__ . '/metric_template.inc');
+require_once(__DIR__ . '/tools.inc');
+require_once(__DIR__ . '/class_rrdtool.inc');
 
 class Metric {
-    var $template;
-    var $vars;
-    var $definition;
+    public $template;
+    public $vars;
+    public $definition;
 
-    function Metric($machine, $type, $start, $stop, $step) {
+    function __construct($machine, $type, $start, $stop, $step) {
         $this->vars = new Vars();
         $this->vars->set('start', $start);
         $this->vars->set('stop', $stop);
@@ -56,12 +56,12 @@ class Metric {
     }
 
     function _generate_host($machine, $grep) {
-	global $symon;
+        global $symon;
 
-	if (!is_dir($symon["host_tree"])) {
-	    config_error("host_tree", "does not point to a directory");
-	    return 0;
-	}
+        if (!is_dir($symon["host_tree"])) {
+            config_error("host_tree", "does not point to a directory");
+            return 0;
+        }
 
         if (is_file($symon["host_tree"]."/".$machine)) {
             runtime_error('$symon["host_tree"] should contain machine directories, not files. ($symon["host_tree"]/cpu0.rrd => $symon["host_tree"]/localhost/cpu0.rrd)');
@@ -74,7 +74,7 @@ class Metric {
             $this->vars->set('dir', $symon["host_tree"].'/'.$machine);
             $this->vars->set('name', $machine);
             $rrd_dir = dir($symon["host_tree"].'/'.$machine);
-            $files = array();
+            $files = [];
             while ($item = $rrd_dir->read()) {
                 if ($item != '.' &&
                     $item != '..' &&
@@ -87,8 +87,8 @@ class Metric {
             /* get combined metrics */
             foreach ($symon['combine'] as $type => $enabled) {
                 if ($enabled) {
-                    $combine = array();
-                    $newfiles = array();
+                    $combine = [];
+                    $newfiles = [];
                     foreach ($files as $key => $item) {
                         if (preg_match("/^".$type."[0-9_]/", $item)) {
                             $combine[] = $item;
@@ -99,7 +99,7 @@ class Metric {
 
                     $files = $newfiles;
 
-                    if (count($combine)) {
+                    if ($combine !== []) {
                         foreach ($combine as $key => $item) {
                             $this->vars->set('rrdfile'.$key, $symon["host_tree"].'/'.$machine.'/'.$item);
                         }
@@ -114,182 +114,174 @@ class Metric {
     }
 
     function _makevars() {
-	global $session;
-	global $symon;
+        $n = null;
+        $template = null;
+        global $session;
+        global $symon;
 
-	$this->definition = '';
+        $this->definition = '';
 
-	if ($this->vars->defp('rrdfile')) {
+        if ($this->vars->defp('rrdfile')) {
             $this->vars->addvars(parse_filename($this->vars->get('name'), $this->vars->get('rrdfile')));
-	} else if ($this->vars->defp('rrdfile0')) {
-	    $n = 0;
+        } elseif ($this->vars->defp('rrdfile0')) {
+            $n = 0;
             $this->vars->addvars(parse_filename($this->vars->get('name'), $this->vars->get('rrdfile0')));
-	    while ($this->vars->defp('rrdfile'.$n)) {
+            while ($this->vars->defp('rrdfile'.$n)) {
                 $this->vars->addvars(parse_filename($this->vars->get('name'), $this->vars->get('rrdfile'.$n), $n));
-		$n++;
-	    }
+                $n++;
+            }
         }
 
-	if (!$this->vars->defp('template')) {
-	    if ($this->vars->defp('rrdtype0')) {
-		$template = get_metric_combined_template($this->vars->get('rrdtype0'), $n);
-	    } else if ($this->vars->defp('rrdtype')) {
-		$template = get_metric_single_template($this->vars->get('rrdtype'));
-	    } else {
-		warning('metric: cannot load template: filename does not yield a type ('. $this->vars->get('rrdfile'));
-		if (isset($symon['metric_debug'])) {
-		    $this->_display();
-		}
-	    }
-	} else {
-	    $template = $this->vars->get('template');
-	}
+        if (!$this->vars->defp('template')) {
+            if ($this->vars->defp('rrdtype0')) {
+                $template = get_metric_combined_template($this->vars->get('rrdtype0'), $n);
+            } elseif ($this->vars->defp('rrdtype')) {
+                $template = get_metric_single_template($this->vars->get('rrdtype'));
+            } else {
+                warning('metric: cannot load template: filename does not yield a type ('. $this->vars->get('rrdfile'));
+                if (isset($symon['metric_debug'])) {
+                    $this->_display();
+                }
+            }
+        } else {
+            $template = $this->vars->get('template');
+        }
 
-	if ($template != "") {
-	    $this->template = preg_split("/\n/", $template);
-	} else {
-	    if (isset($symon['metric_debug'])) {
-		$this->_display();
-		warning('metric: template not set');
-	    }
-	}
+        if ($template != "") {
+            $this->template = preg_split("/\n/", (string) $template);
+        } elseif (isset($symon['metric_debug'])) {
+            $this->_display();
+            warning('metric: template not set');
+        }
     }
 
     function render() {
-	global $cache;
-	global $symon;
+        global $cache;
+        global $symon;
 
-	$this->_makevars();
+        $this->_makevars();
 
-	if (isset($symon['metric_debug'])) {
-	    print "<pre>";
-	    $this->_display();
-	    print "</pre>";
-	}
+        if (isset($symon['metric_debug'])) {
+            print "<pre>";
+            $this->_display();
+            print "</pre>";
+        }
 
-	$this->_preprocess();
+        $this->_preprocess();
 
-	if (isset($symon['metric_debug'])) {
-	    print "<pre>\xa preprocessed template = ";
-	    if (isset($this->definition) && $this->definition != "") {
-		foreach ($this->definition as $line) {
-		    print "\xa    '$line'";
-		}
-	    }
-	    print "</pre>";
-	}
+        if (isset($symon['metric_debug'])) {
+            print "<pre>\xa preprocessed template = ";
+            if ($this->definition !== null && $this->definition != "") {
+                foreach ($this->definition as $line) {
+                    print "\xa    '$line'";
+                }
+            }
+            print "</pre>";
+        }
 
-	$this->_constrain();
+        $this->_constrain();
 
-	if (isset($symon['metric_debug'])) {
-	    print "<pre>\xa constrained = ";
-	    if (isset($this->definition) && $this->definition != "") {
-		foreach ($this->definition as $line) {
-		    print "\xa    '$line'";
-		}
-	    }
-	    print "</pre>";
-	}
+        if (isset($symon['metric_debug'])) {
+            print "<pre>\xa constrained = ";
+            if ($this->definition !== null && $this->definition != "") {
+                foreach ($this->definition as $line) {
+                    print "\xa    '$line'";
+                }
+            }
+            print "</pre>";
+        }
         $r = new RRDTool();
         $r->export($this->definition);
     }
 
     /* fill template with variables */
     function _preprocess() {
-	$definition = '';
-	if (!isset($this->template) || !is_array($this->template)) {
-	    return;
-	}
-	reset($this->template);
+        $definition = '';
+        if ($this->template === null || !is_array($this->template)) {
+            return;
+        }
+        reset($this->template);
 
-	foreach ($this->template as $t) {
-	    $startpos = strpos($t, "%", 0);
-	    if ($startpos + 1 > strlen($t)) {
-		$endpos = false;
-	    } else {
-		$endpos = strpos($t, "%", $startpos + 1);
-	    }
-	    while ($startpos !== false && $endpos !== false) {
-		$leader = substr($t, 0, $startpos);
-		$key = substr($t, $startpos + 1, $endpos - $startpos - 1);
-		$tailer = substr($t, $endpos + 1);
+        foreach ($this->template as $t) {
+            $startpos = strpos((string) $t, "%", 0);
+            $endpos = $startpos + 1 > strlen((string) $t) ? false : strpos((string) $t, "%", $startpos + 1);
+            while ($startpos !== false && $endpos !== false) {
+                $leader = substr((string) $t, 0, $startpos);
+                $key = substr((string) $t, $startpos + 1, $endpos - $startpos - 1);
+                $tailer = substr((string) $t, $endpos + 1);
 
-		$definition .= $leader;
+                $definition .= $leader;
 
-		if ($this->vars->defp($key)) {
-		    $definition .= $this->vars->get($key);
-		} else {
-		    $definition .= "%" . $key;
-		    $tailer = "%" . $tailer;
-		}
+                if ($this->vars->defp($key)) {
+                    $definition .= $this->vars->get($key);
+                } else {
+                    $definition .= "%" . $key;
+                    $tailer = "%" . $tailer;
+                }
 
-		$t = $tailer;
+                $t = $tailer;
 
-		$startpos=strpos($t, "%", 0);
-		if ($startpos + 1 > strlen($t)) {
-		    $endpos = false;
-		} else {
-		    $endpos = strpos($t, "%", $startpos + 1);
-		}
-	    }
+                $startpos=strpos($t, "%", 0);
+                $endpos = $startpos + 1 > strlen($t) ? false : strpos($t, "%", $startpos + 1);
+            }
 
-	    $definition .= $t . "\n";
-	}
+            $definition .= $t . "\n";
+        }
 
-	$this->definition = preg_split("/\n/", $definition);
+        $this->definition = preg_split("/\n/", $definition);
     }
 
     function _constrain() {
-	global $symon;
+        global $symon;
 
-	$definition = '';
-	if (!is_array($this->definition)) {
-	    return 1;
-	}
+        $definition = '';
+        if (!is_array($this->definition)) {
+            return 1;
+        }
 
-	reset($this->definition);
-	foreach ($this->definition as $t) {
-	    if (preg_match("/^([^-]*)(-[^ ]+) ([^ ]+)(.*)$/", $t)) {
-		while (preg_match("/^([^-]*)(-[^ ]+) ([^ ]+)(.*)$/", $t, $match)) {
-		    $definition .= $match[1];
-		    foreach ($symon['constraints'] as $k => $v) {
-			if ($k == $match[2]) {
-			    if (is_array($symon['constraints'][$k])
-				&& isset($symon['constraints'][$k]["max"])
-				&& ($match[3] > $symon['constraints'][$k]["max"])) {
-				$match[3] = $symon['constraints'][$k]["max"];
-			    }
-			    if (is_array($symon['constraints'][$k])
-				&& isset($symon['constraints'][$k]["min"])
-				&& ($match[3] < $symon['constraints'][$k]["min"])) {
-				$match[3] = $symon['constraints'][$k]["min"];
-			    }
-			}
-		    }
-		    $definition .= $match[2].' '.$match[3];
-		    $t = $match[4];
-		}
-	    }
-	    $definition .= $t . "\n";
-	}
-	$this->definition = preg_split("/\n/", $definition);
+        reset($this->definition);
+        foreach ($this->definition as $t) {
+            if (preg_match("/^([^-]*)(-[^ ]+) ([^ ]+)(.*)$/", (string) $t)) {
+                while (preg_match("/^([^-]*)(-[^ ]+) ([^ ]+)(.*)$/", (string) $t, $match)) {
+                    $definition .= $match[1];
+                    foreach ($symon['constraints'] as $k => $v) {
+                        if ($k == $match[2]) {
+                            if (is_array($symon['constraints'][$k])
+                                && isset($symon['constraints'][$k]["max"])
+                                && ($match[3] > $symon['constraints'][$k]["max"])) {
+                                $match[3] = $symon['constraints'][$k]["max"];
+                            }
+                            if (is_array($symon['constraints'][$k])
+                                && isset($symon['constraints'][$k]["min"])
+                                && ($match[3] < $symon['constraints'][$k]["min"])) {
+                                $match[3] = $symon['constraints'][$k]["min"];
+                            }
+                        }
+                    }
+                    $definition .= $match[2].' '.$match[3];
+                    $t = $match[4];
+                }
+            }
+            $definition .= $t . "\n";
+        }
+        $this->definition = preg_split("/\n/", $definition);
     }
 
     function _display() {
-	print "\xa metric ";
-	if (isset($this->template)) {
-	    print "\xa  template=";
-	    foreach ($this->template as $line) {
-		print "\xa    '$line'";
-	    }
-	}
-	if (isset($this->vars)) {
-	    $vars = $this->vars->tostring();
-	    if (strlen($vars) > 0) {
-		print $vars;
-	    }
-	    print ";";
-	}
+        print "\xa metric ";
+        if ($this->template !== null) {
+            print "\xa  template=";
+            foreach ($this->template as $line) {
+                print "\xa    '$line'";
+            }
+        }
+        if ($this->vars !== null) {
+            $vars = $this->vars->tostring();
+            if (strlen((string) $vars) > 0) {
+                print $vars;
+            }
+            print ";";
+        }
     }
 }
 ?>

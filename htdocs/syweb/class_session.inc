@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (c) 2003-2010 Willem Dijkstra
+ * Copyright (c) 2003-2022 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -40,120 +40,115 @@
  * Currently this class does not persist user supplied information across
  * multiple requests.
  */
-require_once("class_vars.inc");
-require_once("tools.inc");
+require_once(__DIR__ . "/class_vars.inc");
+require_once(__DIR__ . "/tools.inc");
 
 class Session {
-    var $vars;
+    public $vars;
 
-    function Session() {
-	$this->vars = new Vars();
+    function __construct() {
+        $this->vars = new Vars();
     }
 
     function getvars() {
-	return $this->vars;
+        return $this->vars;
     }
 
     function getrequest($name) {
         $value = NULL;
-	if (isset($_REQUEST[$name])) {
-	    $value = urldecode($_REQUEST[$name]);
-	}
+        if (isset($_REQUEST[$name])) {
+            $value = urldecode((string) $_REQUEST[$name]);
+        }
 
         return $value;
     }
 
     function getform($name) {
-	global $symon;
+        global $symon;
 
-	if (isset($_REQUEST[$name])) {
-	    $value = urldecode($_REQUEST[$name]);
-	}
+        if (isset($_REQUEST[$name])) {
+            $value = urldecode((string) $_REQUEST[$name]);
+        }
 
-	if (!isset($value)) {
-	    $value = $this->getformdefault($name);
-	} else {
-	    $value = $this->getformconstrained($name, $value);
-	}
+        $value = isset($value) ? $this->getformconstrained($name, $value) : $this->getformdefault($name);
 
-	/* unroll items if named var selected */
-	if ($symon['defaults'][$name]['type'] == 'named') {
-	    $s = $symon['defaults'][$name]['namedvalues'][$value];
-	    if (is_array($s)) {
-		foreach ($s as $k => $v) {
+        /* unroll items if named var selected */
+        if ($symon['defaults'][$name]['type'] == 'named') {
+            $s = $symon['defaults'][$name]['namedvalues'][$value];
+            if (is_array($s)) {
+                foreach ($s as $k => $v) {
                     $this->vars->set($k, $v);
-		}
-	    }
-	}
+                }
+            }
+        }
 
-	$this->vars->set($name, $value);
+        $this->vars->set($name, $value);
 
-	return $value;
+        return $value;
     }
 
     function get($n) {
-	if ($this->vars->defp($n)) {
-	    return $this->vars->get($n);
-	}
+        if ($this->vars->defp($n)) {
+            return $this->vars->get($n);
+        }
     }
 
     function printoptions($name, $options) {
-	foreach($options as $k => $v) {
-	    print '    <option ';
-	    if ($this->vars->defp($name) &&
-		$this->vars->get($name) == $k) {
-		print 'selected ';
-	    }
-	    print 'value="'.$k.'">'.$v."</option>\xa";
-	}
+        foreach($options as $k => $v) {
+            print '    <option ';
+            if ($this->vars->defp($name) &&
+                $this->vars->get($name) == $k) {
+                print 'selected ';
+            }
+            print 'value="'.$k.'">'.$v."</option>\xa";
+        }
     }
 
     function getformdefault($name) {
-	global $symon;
+        global $symon;
 
-	if (!isset($symon['defaults'][$name]['default'])) {
-	    runtime_error('session: unknown variable "'.$name.'" requested');
-	}
+        if (!isset($symon['defaults'][$name]['default'])) {
+            runtime_error('session: unknown variable "'.$name.'" requested');
+        }
 
-	$value = $symon['defaults'][$name]['default'];
-
-	return $value;
+        return $symon['defaults'][$name]['default'];
     }
 
     function getformconstrained($name, $value) {
-	global $symon;
+        global $symon;
 
-	if (!isset($symon['defaults'][$name])) {
-	    runtime_error('session: unknown variable "'.$name.'" requested');
-	}
+        if (!isset($symon['defaults'][$name])) {
+            runtime_error('session: unknown variable "'.$name.'" requested');
+        }
 
-	switch ($symon['defaults'][$name]['type']) {
+        switch ($symon['defaults'][$name]['type']) {
         case 'enum':
             if (isset($symon['defaults'][$name]['enum'])) {
                 if (array_search($value, $symon['defaults'][$name]['enum'], false) == false) {
                     $value = $this->getformdefault($name);
                 }
-            } else if (isset($symon['defaults'][$name]['namedvalues']) &&
-                       !isset($symon['defaults'][$name]['namedvalues'][$value]))
-		$value = $this->getformdefault($name);
-	    break;
-	case 'named':
-	    if (!isset($symon['defaults'][$name]['namedvalues'][$value])) {
-		$value = $this->getformdefault($name);
-	    }
-	    break;
-	case 'integer':
-	    if ($value < $symon['defaults'][$name]['bounds']['min'] ||
-		$value > $symon['defaults'][$name]['bounds']['max']) {
-		$value = $this->getformdefault($name);
-	    }
-	    break;
-	default:
-	    runtime_error('session: unknown variable type "'.$symon['defaults'][$name]['type'].'" requested');
-	    break;
-	}
+            } elseif (isset($symon['defaults'][$name]['namedvalues']) &&
+                      !isset($symon['defaults'][$name]['namedvalues'][$value])) {
+                $value = $this->getformdefault($name);
+            }
+            break;
+        case 'named':
+            if (!isset($symon['defaults'][$name]['namedvalues'][$value])) {
+                $value = $this->getformdefault($name);
+            }
+            break;
+        case 'integer':
+            if ($value < $symon['defaults'][$name]['bounds']['min'] ||
+                $value > $symon['defaults'][$name]['bounds']['max']) {
+                $value = $this->getformdefault($name);
+            }
+            break;
+        default:
+            runtime_error('session: unknown variable type "'.$symon['defaults'][$name]['type'].'" requested');
+            break;
+        }
 
-	return $value;
+        return $value;
     }
 
     function load() {
@@ -181,11 +176,11 @@ class Session {
     }
 
     function getparm_timesize() {
-        $parm="timespan=".urlencode($this->get('timespan'));
+        $parm="timespan=".urlencode((string) $this->get('timespan'));
         if ($this->get('timespan') == 'custom')
             $parm.="&start=".$this->get('start')."&end=".$this->get('end');
 
-        $parm.="&size=".urlencode($this->get('size'));
+        $parm.="&size=".urlencode((string) $this->get('size'));
         if ($this->get('size') == 'custom')
             $parm.="&width=".$this->get('width')."&heigth=".$this->get('heigth');
 
@@ -193,11 +188,11 @@ class Session {
     }
 
     function purge() {
-	$vars = new Vars();
+        $vars = new Vars();
     }
 
     function _display() {
-	$this->vars->_display();
+        $this->vars->_display();
     }
 
     function _test() {

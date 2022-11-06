@@ -28,11 +28,27 @@ if [ "${LIBS}x" = x ]; then
 fi
 
 cd ${PREFIX}
-mkdir -p bin usr/lib usr/libexec usr/local/share/rrdtool/fonts
-cp -f $LIBS usr/lib
+for lib in ${LIBS}; do
+    libdir=`dirname ${lib}`
+    mkdir -p ${PREFIX}${libdir}
+    cp ${lib} ${PREFIX}${libdir}
+done
+
+mkdir -p bin usr/lib usr/libexec var/run usr/local/share/fonts etc/fonts
 cp -f ${RRD_CMD} bin
 cp -f /usr/libexec/ld.so usr/libexec
 cp -f /bin/sh bin/sh
-cp -f /usr/local/share/rrdtool/fonts/DejaVuSansMono-Roman.ttf usr/local/share/rrdtool/fonts
+cp -f cp /usr/X11R6/lib/X11/fonts/TTF/DejaVuSansMono* usr/local/share/fonts
+cat >etc/fonts/fonts.conf <<EOF
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<fontconfig>
+	<description>Minimal configuration file</description>
+	<dir>/usr/local/share/fonts</dir>
+</fontconfig>
+EOF
+chown www:daemon var/run
+cp /sbin/ldconfig bin/ldconfig
+chroot -u www /var/www ldconfig /usr/lib /usr/local/lib /usr/X11R6/lib
+rm bin/ldconfig
 echo rrdtool, fonts and libs installed in apache root
-exit 1

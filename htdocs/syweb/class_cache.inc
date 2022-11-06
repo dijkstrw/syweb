@@ -1,6 +1,6 @@
 <?php
 /*
- * Copyright (c) 2003-2010 Willem Dijkstra
+ * Copyright (c) 2003-2022 Willem Dijkstra
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -47,193 +47,185 @@
  * Use obtain_file_cache(key) to get a direct filename to a cache entry with
  * key <key>.
  */
-require_once("setup.inc");
-require_once("tools.inc");
+require_once(__DIR__ . "/setup.inc");
+require_once(__DIR__ . "/tools.inc");
 
 class Cache {
-    var $db;
-    var $timestamp;
+    public $db;
+    public $timestamp;
 
-    function Cache() {
-	global $symon;
+    function __construct() {
+        global $symon;
 
-	if (!isset($symon["cache_duration"])) {
-	    config_error("cache_duration", "is not set");
-	    return 0;
-	}
-	if (!isset($symon["cache_dir"])) {
-	    config_error("cache_dir", "is not set");
-	    return 0;
-	}
-	if (!is_dir($symon["cache_dir"])) {
-	    config_error("cache_dir", "does not point to a directory");
-	    return 0;
-	}
+        if (!isset($symon["cache_duration"])) {
+            config_error("cache_duration", "is not set");
+            return 0;
+        }
+        if (!isset($symon["cache_dir"])) {
+            config_error("cache_dir", "is not set");
+            return 0;
+        }
+        if (!is_dir($symon["cache_dir"])) {
+            config_error("cache_dir", "does not point to a directory");
+            return 0;
+        }
 
-	return $this->_load();
+        return $this->_load();
     }
 
     function _load() {
-	global $symon;
+        global $symon;
 
-	$ts = time();
-	$this->timestamp = $ts - ($ts % $symon["cache_duration"]);
+        $ts = time();
+        $this->timestamp = $ts - ($ts % $symon["cache_duration"]);
 
-	$dir = dir($symon["cache_dir"]);
-	while ($file = $dir->read()) {
-	    if ($file == '.' || $file == '..') {
-		continue;
-	    }
-	    $this->_cache($file);
-	}
+        $dir = dir($symon["cache_dir"]);
+        while ($file = $dir->read()) {
+            if ($file == '.' || $file == '..') {
+                continue;
+            }
+            $this->_cache($file);
+        }
     }
 
     function _cache($filename) {
-	global $symon;
+        global $symon;
 
-	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i",
-		       $filename, $match)) {
-	    $this->db[$match[2]] = $filename;
-	    if (($this->timestamp > $match[1]) &&
-		(!isset($symon['cache_keepstale']))) {
-		$this->expire_key($match[2]);
-	    }
-	} else {
-	    runtime_error("'".$filename."' is not a cache file");
-	    return 0;
-	}
+        if (preg_match("/^(\\d+)_([0-9a-f]+)(\\.[a-z]+)?\$/i",
+                       (string) $filename, $match)) {
+            $this->db[$match[2]] = $filename;
+            if (($this->timestamp > $match[1]) &&
+                (!isset($symon['cache_keepstale']))) {
+                $this->expire_key($match[2]);
+            }
+        } else {
+            runtime_error("'".$filename."' is not a cache file");
+            return 0;
+        }
     }
 
     function _iscached($filename) {
-	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i",
-		       $filename, $match)) {
-	    return isset($this->db[$match[2]]);
-	} else {
-	    if (preg_match("/^([0-9a-f]+)(\.[a-z]+)?$/i",
-			   $filename, $match)) {
-		return isset($this->db[$match[1]]);
-	    } else {
-		return isset($this->db[$filename]);
+        if (preg_match("/^(\\d+)_([0-9a-f]+)(\\.[a-z]+)?\$/i",
+                       (string) $filename, $match)) {
+            return isset($this->db[$match[2]]);
+        } elseif (preg_match("/^([0-9a-f]+)(\.[a-z]+)?$/i",
+                             (string) $filename, $match)) {
+            return isset($this->db[$match[1]]);
+        } else {
+            return isset($this->db[$filename]);
 	    }
-	}
     }
 
     function _get($filename) {
-	if (preg_match("/^([0-9]+)_([0-9a-f]+)(\.[a-z]+)?$/i",
-		       $filename, $match)) {
-	    if (isset($this->db[$match[2]])) {
-		return $this->db[$match[2]];
-	    }
-	} else {
-	    if (preg_match("/^([0-9a-f]+)(\.[a-z]+)?$/i",
-			   $filename, $match)) {
-		if (isset($this->db[$match[1]])) {
-		    return $this->db[$match[1]];
-		}
-	    } else {
-		if (isset($this->db[$filename])) {
-		    return $this->db[$filename];
-		}
-	    }
-	}
+        if (preg_match("/^(\\d+)_([0-9a-f]+)(\\.[a-z]+)?\$/i",
+                       (string) $filename, $match)) {
+            if (isset($this->db[$match[2]])) {
+                return $this->db[$match[2]];
+            }
+        } elseif (preg_match("/^([0-9a-f]+)(\.[a-z]+)?$/i",
+                             (string) $filename, $match)) {
+            if (isset($this->db[$match[1]])) {
+                return $this->db[$match[1]];
+            }
+        } elseif (isset($this->db[$filename])) {
+            return $this->db[$filename];
+        }
 
-	return undef;
+        return \UNDEF;
     }
 
     function insert(&$content, $extension = '') { /* variadric */
-	$args = '';
-	$maxargs = func_num_args();
-	$arg_list = func_get_args();
-	for ($i = 0; $i < $maxargs; $i++) {
-	    if (is_array($arg_list[$i])) {
-		$args .= join($arg_list[$i]);
-	    } elseif (is_scalar($arg_list[$i])) {
-		$args .= $arg_list[$i];
-	    } else {
-		runtime_error('cache: wrong type of argument '.gettype($arg_list[$i]) .' in "insert"');
-	    }
-	}
+        $args = '';
+        $maxargs = func_num_args();
+        $arg_list = func_get_args();
+        for ($i = 0; $i < $maxargs; $i++) {
+            if (is_array($arg_list[$i])) {
+                $args .= implode($arg_list[$i]);
+            } elseif (is_scalar($arg_list[$i])) {
+                $args .= $arg_list[$i];
+            } else {
+                runtime_error('cache: wrong type of argument '.gettype($arg_list[$i]) .' in "insert"');
+            }
+        }
 
-	$key = md5($args);
+        $key = md5($args);
 
-	if (!$this->_iscached($key)) {
-	    $this->_cache($this->timestamp . '_' . $key . $extension);
-	    $filename = $this->getfilename($key);
-	    if (strlen($content) > 0) {
-		save($filename, $content);
-	    }
-	}
+        if (!$this->_iscached($key)) {
+            $this->_cache($this->timestamp . '_' . $key . $extension);
+            $filename = $this->getfilename($key);
+            if (strlen((string) $content) > 0) {
+                save($filename, $content);
+            }
+        }
 
-	return $key;
+        return $key;
     }
 
     function obtain_filecache($key) {
-	if (!$this->_iscached($key)) {
-	    $this->_cache($this->timestamp . '_' . $key);
-	}
+        if (!$this->_iscached($key)) {
+            $this->_cache($this->timestamp . '_' . $key);
+        }
 
-	return $this->getfilename($key);
+        return $this->getfilename($key);
     }
 
     function getfilename($key) {
-	global $symon;
+        global $symon;
 
-	if ($this->_iscached($key)) {
-	    $filename = $this->_get($key);
-	    return $symon["cache_dir"].'/'.$filename;
-	} else {
-	    return '';
-	}
+        if ($this->_iscached($key)) {
+            $filename = $this->_get($key);
+            return $symon["cache_dir"].'/'.$filename;
+        } else {
+            return '';
+        }
     }
 
     function expire_key($key) {
-	global $runtime_args;
+        global $runtime_args;
 
-	$filename = $this->getfilename($key);
-	if (is_file($filename)) {
-	    if (!unlink($filename)) {
-		runtime_error("'".$filename."' cannot be deleted");
-	    }
-	}
+        $filename = $this->getfilename($key);
+        if (is_file($filename) && !unlink($filename)) {
+            runtime_error("'".$filename."' cannot be deleted");
+        }
 
-	unset($this->db[$key]);
+        unset($this->db[$key]);
     }
 
     function _expire_all() {
-	if (is_array($this->db)) {
-	    foreach($this->db as $key => $value) {
-		$this->expire_key($key);
-	    }
-	}
+        if (is_array($this->db)) {
+            foreach(array_keys($this->db) as $key) {
+                $this->expire_key($key);
+            }
+        }
     }
 
     function _display() {
-	if (is_array($this->db)) {
-	    foreach($this->db as $key => $value) {
-		print "\xa ".$key.'='.$value;
-	    }
-	}
+        if (is_array($this->db)) {
+            foreach($this->db as $key => $value) {
+                print "\xa ".$key.'='.$value;
+            }
+        }
     }
 
     function _test() {
-	$r1 = 'this is recipe 1';
-	$r2 = 'this is recipe 2';
+        $r1 = 'this is recipe 1';
+        $r2 = 'this is recipe 2';
 
-	print "\xa display current cache";
-	$this->_display();
+        print "\xa display current cache";
+        $this->_display();
 
-	print "\xa flushing cache";
-	$this->_expire_all();
+        print "\xa flushing cache";
+        $this->_expire_all();
 
-	print "\xa insert tests 1 2 3";
-	$c1 = $this->insert($r1);
-	$c2 = $this->insert($r1, '.txt');
-	$c3 = $this->insert($r2);
+        print "\xa insert tests 1 2 3";
+        $c1 = $this->insert($r1);
+        $c2 = $this->insert($r1, '.txt');
+        $c3 = $this->insert($r2);
 
-	print "\xa display current cache\xa";
-	$this->_display();
-	print "\xa flushing cache";
-	$this->_expire_all();
+        print "\xa display current cache\xa";
+        $this->_display();
+        print "\xa flushing cache";
+        $this->_expire_all();
     }
 }
 
