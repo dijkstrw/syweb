@@ -94,6 +94,14 @@ function parse_filename($name, $filename, $index='') {
         $r->def('rrdwhich'. $index, $match[4]);
         $r->def('title'. $index,
                 $match[2].'('.$match[3].$match[4].') of '. $name);
+    } elseif (preg_match("/^(.*\/)?(if)_(en)(p[0-9]{0,4}s[\.0-9]{0,4}).rrd$/",
+                         (string) $filename, $match)) {
+        /* <name>_<identifier><number>.rrd */
+        $r->def('rrdtype'. $index, $match[2]);
+        $r->def('rrdwhat'. $index, $match[3]);
+        $r->def('rrdwhich'. $index, $match[4]);
+        $r->def('title'. $index,
+                $match[2].'('.$match[3].$match[4].') of '. $name);
     } elseif (preg_match("/^(.*\/)?(pfq)_([a-z0-9\.-]+)_([a-z0-9_\.-]+).rrd$/",
                          (string) $filename, $match)) {
         /* pfq_<identifier1>_<identifier2>.rrd */
